@@ -141,14 +141,14 @@ export function NewReportModal({
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-700">Género gramatical</label>
+                  <label className="block text-xs font-medium text-slate-700">Género</label>
                   <select
                     value={gender}
                     onChange={(e) => setGender(e.target.value as Gender)}
                     className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
                   >
-                    <option value="M">Masculino (el niño / evaluado)</option>
-                    <option value="F">Femenino (la niña / evaluada)</option>
+                    <option value="M">Masculino</option>
+                    <option value="F">Femenino</option>
                     <option value="X">Neutro</option>
                   </select>
                 </div>
@@ -202,7 +202,7 @@ export function NewReportModal({
             <button
               type="submit"
               disabled={creating}
-              className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800 disabled:opacity-50"
+              className="rounded-lg bg-brand-700 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-800 disabled:opacity-50"
             >
               {creating ? "Creando..." : "Crear y abrir"}
             </button>

@@ -22,7 +22,7 @@ export function Navbar({ userEmail }: { userEmail?: string }) {
       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
         <div className="flex items-center gap-6">
           <Link href="/dashboard" className="flex items-center gap-2 font-semibold text-slate-900">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-700 text-sm font-bold text-white">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-700 text-sm font-bold text-white">
               In
             </span>
             <span className="text-lg tracking-tight">Informia</span>
@@ -33,7 +33,7 @@ export function Navbar({ userEmail }: { userEmail?: string }) {
               href="/dashboard"
               className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 font-medium transition ${
                 pathname.startsWith("/dashboard") || pathname.startsWith("/reports")
-                  ? "bg-blue-50 text-blue-700"
+                  ? "bg-brand-50 text-brand-700"
                   : "text-slate-600 hover:bg-slate-100"
               }`}
             >
@@ -44,7 +44,7 @@ export function Navbar({ userEmail }: { userEmail?: string }) {
               href="/settings"
               className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 font-medium transition ${
                 pathname.startsWith("/settings")
-                  ? "bg-blue-50 text-blue-700"
+                  ? "bg-brand-50 text-brand-700"
                   : "text-slate-600 hover:bg-slate-100"
               }`}
             >

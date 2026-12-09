@@ -12,12 +12,12 @@ export function StepReportEditor() {
 
   return (
     <section className="space-y-4">
-      <div className="no-print flex flex-col justify-between gap-3 rounded-xl border border-blue-200 bg-blue-50/70 p-4 sm:flex-row sm:items-center">
-        <div className="flex items-start gap-2.5 text-xs text-blue-900">
-          <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-blue-700" />
+      <div className="no-print flex flex-col justify-between gap-3 rounded-xl border border-brand-200 bg-brand-50/70 p-4 sm:flex-row sm:items-center">
+        <div className="flex items-start gap-2.5 text-xs text-brand-900">
+          <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-brand-700" />
           <div>
             <p className="font-semibold">Anonimización automática activa</p>
-            <p className="text-blue-800/90">
+            <p className="text-brand-800/90">
               Antes de llamar a Gemini, el backend reemplaza nombre, apellido y escuela por marcadores neutros y los restaura al volver.
             </p>
           </div>
@@ -28,7 +28,7 @@ export function StepReportEditor() {
             type="button"
             onClick={() => void generateWithAI()}
             disabled={generating}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-blue-700 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-brand-700 px-4 py-2 text-xs font-semibold text-white hover:bg-brand-800 disabled:opacity-50"
           >
             {generating ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
             {report.generated_sections.length > 0 ? "Regenerar todo el informe" : "Generar informe con IA"}
@@ -62,7 +62,7 @@ export function StepReportEditor() {
                   type="text"
                   value={sec.title}
                   onChange={(e) => updateSection(idx, { title: e.target.value })}
-                  className="flex-1 text-sm font-bold uppercase text-blue-950 focus:outline-none"
+                  className="flex-1 text-sm font-bold uppercase text-brand-950 focus:outline-none"
                 />
                 {sec.linked_test_code && (
                   <span className="rounded bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">
@@ -75,7 +75,7 @@ export function StepReportEditor() {
                 rows={Math.max(4, Math.min(14, sec.content.split("\n").length + 2))}
                 value={sec.content}
                 onChange={(e) => updateSection(idx, { content: e.target.value })}
-                className="w-full rounded-lg border border-slate-200 p-3 text-sm leading-relaxed text-slate-800 focus:border-blue-600 focus:outline-none"
+                className="w-full rounded-lg border border-slate-200 p-3 text-sm leading-relaxed text-slate-800 focus:border-brand-600 focus:outline-none"
               />
 
               <div className="no-print flex flex-col gap-2 border-t border-slate-100 pt-2.5 sm:flex-row sm:items-center">
@@ -86,7 +86,7 @@ export function StepReportEditor() {
                     setRegenInstructions((prev) => ({ ...prev, [sec.key]: e.target.value }))
                   }
                   placeholder="Indicación opcional para reescribir esta sección (ej. más breve, lenguaje más simple para padres...)"
-                  className="flex-1 rounded-lg border border-slate-200 px-3 py-1.5 text-xs focus:border-blue-600 focus:outline-none"
+                  className="flex-1 rounded-lg border border-slate-200 px-3 py-1.5 text-xs focus:border-brand-600 focus:outline-none"
                 />
                 <button
                   type="button"

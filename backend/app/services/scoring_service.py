@@ -107,7 +107,7 @@ def compute_test_analysis(
     chart_series: list[dict[str, Any]] = []
 
     if ui_type == "diva5":
-        return _compute_diva5(template, raw_scores)
+        return _compute_diva5(template, raw_scores, variant=variant)
 
     if ui_type == "pedagogical":
         for group in template.get("groups", []):
@@ -225,6 +225,41 @@ def compute_test_analysis(
                         weaknesses.append(f"{item['label']} (Decatipo={_format_num(val)})")
                     elif val >= 7:
                         strengths.append(f"{item['label']} (Decatipo={_format_num(val)})")
+                elif score_kind == "score_with_max":
+                    max_val = _to_float(item.get("max_score"))
+                    pct = (val / max_val * 100.0) if max_val and max_val > 0 else 0.0
+                    if item.get("is_total"):
+                        category = classify_by_bands(
+                            pct,
+                            [
+                                (88, "Dentro de límites normativos"),
+                                (82, "Límite / Descenso leve"),
+                                (-999, "Descendido"),
+                            ],
+                        )
+                    else:
+                        category = classify_by_bands(
+                            pct,
+                            [
+                                (85, "Conservado"),
+                                (70, "Descenso leve"),
+                                (-999, "Descendido"),
+                            ],
+                        )
+                    score_display = f"{_format_num(val)} / {_format_num(max_val)}" if max_val else _format_num(val)
+                    if pct < 82 if item.get("is_total") else pct < 85:
+                        weaknesses.append(f"{item['label']} ({score_display}, {category})")
+                    else:
+                        strengths.append(f"{item['label']} ({score_display})")
+                    rows.append({
+                        "group": group["label"],
+                        "key": key,
+                        "label": item["label"],
+                        "score": score_display,
+                        "category": category,
+                    })
+                    summary_lines.append(f"{item['label']}: {score_display} ({category})")
+                    continue
                 else:
                     category = "Registrado"
 
@@ -258,10 +293,17 @@ def compute_test_analysis(
     }
 
 
-def _compute_diva5(template: dict[str, Any], raw_scores: dict[str, Any]) -> dict[str, Any]:
+def _compute_diva5(
+    template: dict[str, Any],
+    raw_scores: dict[str, Any],
+    variant: str | None = None,
+) -> dict[str, Any]:
     rows: list[dict[str, Any]] = []
     counts: dict[str, dict[str, int]] = {}
     summary_lines: list[str] = []
+    is_young = bool(variant and "young" in variant.lower())
+    current_threshold = 6 if is_young else 5
+    current_label = "actual (niñez/adolescencia)" if is_young else "adultez"
 
     for group in template.get("groups", []):
         gid = group["id"]
@@ -286,20 +328,23 @@ def _compute_diva5(template: dict[str, Any], raw_scores: dict[str, Any]) -> dict
             })
         counts[gid] = {"adultez": adult_count, "infancia": child_count}
         summary_lines.append(
-            f"{group['label']}: {adult_count}/9 criterios en adultez (umbral DSM-5 >=5) y {child_count}/9 en infancia (umbral >=6)."
+            f"{group['label']}: {adult_count}/9 criterios en {current_label} (umbral DSM-5 >={current_threshold}) y {child_count}/9 en infancia (umbral >=6)."
         )
 
     inat = counts.get("inatencion", {"adultez": 0, "infancia": 0})
     hiper = counts.get("hiperactividad", {"adultez": 0, "infancia": 0})
     weaknesses: list[str] = []
-    if inat["adultez"] >= 5 or inat["infancia"] >= 6:
-        weaknesses.append(f"Inatención sobre umbral ({inat['adultez']}/9 adultez, {inat['infancia']}/9 infancia)")
-    if hiper["adultez"] >= 5 or hiper["infancia"] >= 6:
+    if inat["adultez"] >= current_threshold or inat["infancia"] >= 6:
         weaknesses.append(
-            f"Hiperactividad/Impulsividad sobre umbral ({hiper['adultez']}/9 adultez, {hiper['infancia']}/9 infancia)"
+            f"Inatención sobre umbral ({inat['adultez']}/9 {current_label}, {inat['infancia']}/9 infancia)"
+        )
+    if hiper["adultez"] >= current_threshold or hiper["infancia"] >= 6:
+        weaknesses.append(
+            f"Hiperactividad/Impulsividad sobre umbral ({hiper['adultez']}/9 {current_label}, {hiper['infancia']}/9 infancia)"
         )
 
     return {
+        "variant": variant,
         "rows": rows,
         "counts": counts,
         "strengths": [],

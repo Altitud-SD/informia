@@ -38,7 +38,7 @@ informia/
 ### 1. Supabase (Gratis)
 1. Creá un proyecto en [supabase.com](https://supabase.com/).
 2. Ejecutá completo [`supabase/schema.sql`](supabase/schema.sql) en el **SQL Editor**.
-3. En **Authentication → Providers** activá Email y (opcional) Google.
+3. En **Authentication → Providers** dejá habilitado **Email**.
 
 ### 2. Google Gemini API (Gratis)
 1. Entrá a [aistudio.google.com](https://aistudio.google.com/) y creá tu API Key.

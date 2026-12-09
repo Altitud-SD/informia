@@ -23,12 +23,17 @@ export function LoginForm() {
         router.push("/dashboard");
         router.refresh();
       } else {
-        await authService.signUpWithEmail(
+        const data = await authService.signUpWithEmail(
           email,
           password,
           fullName,
           `${window.location.origin}/auth/callback`
         );
+        if (data.session) {
+          router.push("/dashboard");
+          router.refresh();
+          return;
+        }
         setMessage({
           type: "ok",
           text: "Cuenta creada. Si Supabase pide confirmación, revisá tu correo o iniciá sesión.",
@@ -44,24 +49,10 @@ export function LoginForm() {
     }
   }
 
-  async function handleGoogleLogin() {
-    setLoading(true);
-    setMessage(null);
-    try {
-      await authService.signInWithGoogle(`${window.location.origin}/auth/callback`);
-    } catch (err) {
-      setMessage({
-        type: "error",
-        text: err instanceof Error ? err.message : "Error al conectar con Google.",
-      });
-      setLoading(false);
-    }
-  }
-
   return (
     <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
       <div className="flex items-center gap-2.5">
-        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-700 font-bold text-white">
+        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-700 font-bold text-white">
           In
         </span>
         <div>
@@ -70,22 +61,7 @@ export function LoginForm() {
         </div>
       </div>
 
-      <button
-        type="button"
-        onClick={handleGoogleLogin}
-        disabled={loading}
-        className="mt-6 flex w-full items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
-      >
-        Continuar con Google
-      </button>
-
-      <div className="my-5 flex items-center gap-3 text-xs text-slate-400">
-        <div className="h-px flex-1 bg-slate-200" />
-        <span>o con tu correo</span>
-        <div className="h-px flex-1 bg-slate-200" />
-      </div>
-
-      <form onSubmit={handleEmailAuth} className="space-y-4">
+      <form onSubmit={handleEmailAuth} className="mt-6 space-y-4">
         {mode === "signup" && (
           <div>
             <label className="block text-xs font-medium text-slate-700">Nombre profesional</label>
@@ -95,7 +71,7 @@ export function LoginForm() {
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
               placeholder="Lic. Claudia Fontana"
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-600 focus:outline-none"
+              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-600 focus:outline-none"
             />
           </div>
         )}
@@ -108,7 +84,7 @@ export function LoginForm() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="nombre@consultorio.com"
-            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-600 focus:outline-none"
+            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-600 focus:outline-none"
           />
         </div>
 
@@ -121,7 +97,7 @@ export function LoginForm() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder="Mínimo 6 caracteres"
-            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-600 focus:outline-none"
+            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-600 focus:outline-none"
           />
         </div>
 
@@ -140,7 +116,7 @@ export function LoginForm() {
         <button
           type="submit"
           disabled={loading}
-          className="w-full rounded-lg bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-800 disabled:opacity-50"
+          className="w-full rounded-lg bg-brand-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-800 disabled:opacity-50"
         >
           {loading ? "Ingresando..." : mode === "signin" ? "Iniciar sesión" : "Crear cuenta"}
         </button>
@@ -154,7 +130,7 @@ export function LoginForm() {
             setMode(mode === "signin" ? "signup" : "signin");
             setMessage(null);
           }}
-          className="font-semibold text-blue-700 hover:underline"
+          className="font-semibold text-brand-700 hover:underline"
         >
           {mode === "signin" ? "Registrate acá" : "Iniciá sesión"}
         </button>

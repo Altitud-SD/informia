@@ -64,7 +64,7 @@ export function DashboardView({
         <button
           type="button"
           onClick={() => setShowModal(true)}
-          className="inline-flex items-center gap-2 rounded-lg bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800"
+          className="inline-flex items-center gap-2 rounded-lg bg-brand-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-800"
         >
           <FilePlus2 className="h-4 w-4" />
           Nuevo Informe
@@ -79,14 +79,14 @@ export function DashboardView({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Buscar por nombre del paciente o escuela..."
-            className="w-full rounded-lg border border-slate-200 bg-white py-2 pl-9 pr-3 text-sm focus:border-blue-600 focus:outline-none"
+            className="w-full rounded-lg border border-slate-200 bg-white py-2 pl-9 pr-3 text-sm focus:border-brand-600 focus:outline-none"
           />
         </div>
 
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 focus:border-blue-600 focus:outline-none"
+          className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 focus:border-brand-600 focus:outline-none"
         >
           <option value="all">Todos los estados</option>
           <option value="draft">Borrador</option>
@@ -121,7 +121,7 @@ export function DashboardView({
                 return (
                   <tr key={rep.id} className="hover:bg-slate-50/70">
                     <td className="px-4 py-3 font-medium text-slate-900">
-                      <Link href={`/reports/${rep.id}`} className="hover:text-blue-700 hover:underline">
+                      <Link href={`/reports/${rep.id}`} className="hover:text-brand-700 hover:underline">
                         {rep.patients?.full_name ?? "Paciente"}
                       </Link>
                       {rep.age_at_evaluation && (

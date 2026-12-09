@@ -20,7 +20,7 @@ export const profilesService = {
       signature_path: profile.signature_path,
       style_examples: cleanedExamples,
     });
-    if (error) throw error;
+    if (error) throw new Error(error.message);
   },
 
   async uploadSignature(userId: string, file: File): Promise<string> {
@@ -28,7 +28,7 @@ export const profilesService = {
     const ext = file.name.split(".").pop() || "png";
     const path = `${userId}/signature.${ext}`;
     const { error } = await supabase.storage.from("signatures").upload(path, file, { upsert: true });
-    if (error) throw error;
+    if (error) throw new Error(error.message);
 
     await supabase.from("professional_profiles").upsert({ id: userId, signature_path: path });
     return path;

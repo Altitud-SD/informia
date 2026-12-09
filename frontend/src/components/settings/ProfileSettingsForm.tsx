@@ -156,7 +156,7 @@ export function ProfileSettingsForm({ initialProfile }: { initialProfile: Profes
               value={profile.style_examples[idx] ?? ""}
               onChange={(e) => updateExample(idx, e.target.value)}
               placeholder="Pegá acá un informe modelo (por ejemplo, reemplazando el nombre del niño por [PACIENTE])..."
-              className="mt-1 w-full rounded-lg border border-slate-300 p-3 text-xs leading-relaxed focus:border-blue-600 focus:outline-none"
+              className="mt-1 w-full rounded-lg border border-slate-300 p-3 text-xs leading-relaxed focus:border-brand-600 focus:outline-none"
             />
           </div>
         ))}
@@ -173,7 +173,7 @@ export function ProfileSettingsForm({ initialProfile }: { initialProfile: Profes
         <button
           type="submit"
           disabled={saving}
-          className="rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-800 disabled:opacity-50"
+          className="rounded-lg bg-brand-700 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-brand-800 disabled:opacity-50"
         >
           {saving ? "Guardando..." : "Guardar perfil"}
         </button>

@@ -11,7 +11,7 @@ from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Inches, Pt, RGBColor
 
-PRIMARY_COLOR = RGBColor(0x1E, 0x3A, 0x5F)
+PRIMARY_COLOR = RGBColor(0x46, 0x84, 0x86)
 TEXT_COLOR = RGBColor(0x1F, 0x29, 0x37)
 MUTED_COLOR = RGBColor(0x6B, 0x72, 0x80)
 
@@ -33,9 +33,9 @@ def _generate_profile_chart(chart_series: list[dict[str, Any]], title: str) -> B
     values = [float(item["value"]) for item in chart_series]
 
     fig, ax = plt.subplots(figsize=(6.4, 2.8), dpi=200)
-    ax.axhspan(90, 109, color="#E0F2FE", alpha=0.6)
+    ax.axhspan(90, 109, color="#DEECEC", alpha=0.6)
     ax.axhline(100, color="#94A3B8", linestyle="--", linewidth=0.8)
-    ax.plot(labels, values, marker="o", color="#1D4ED8", linewidth=2.2, markersize=6)
+    ax.plot(labels, values, marker="o", color="#468486", linewidth=2.2, markersize=6)
 
     for idx, val in enumerate(values):
         ax.annotate(
@@ -46,12 +46,12 @@ def _generate_profile_chart(chart_series: list[dict[str, Any]], title: str) -> B
             ha="center",
             fontsize=8.5,
             fontweight="bold",
-            color="#1E3A5F",
+            color="#2E5658",
         )
 
     ax.set_ylim(40, 160)
     ax.set_yticks(range(40, 161, 20))
-    ax.set_title(title, fontsize=10, fontweight="bold", color="#1E3A5F", pad=10)
+    ax.set_title(title, fontsize=10, fontweight="bold", color="#468486", pad=10)
     ax.grid(axis="y", linestyle=":", alpha=0.5)
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
@@ -108,7 +108,8 @@ def _add_test_table(doc: Document, test_result: dict[str, Any], template_name: s
 
     sample = rows[0]
     if "adultez" in sample:
-        headers, col_keys = ["Criterio", "Adultez", "Infancia"], ["label", "adultez", "infancia"]
+        current_col = "Actual" if (variant and "young" in str(variant).lower()) else "Adultez"
+        headers, col_keys = ["Criterio", current_col, "Infancia"], ["label", "adultez", "infancia"]
     elif "cutoff" in sample:
         headers, col_keys = ["Dimensión", "P. Directa", "Corte", "Categoría"], ["label", "score", "cutoff", "category"]
     elif "percentile" in sample:
@@ -124,7 +125,7 @@ def _add_test_table(doc: Document, test_result: dict[str, Any], template_name: s
 
     for idx, title in enumerate(headers):
         cell = table.rows[0].cells[idx]
-        _set_cell_shading(cell, "1E3A5F")
+        _set_cell_shading(cell, "468486")
         p = cell.paragraphs[0]
         p.paragraph_format.space_after = Pt(2)
         run = p.add_run(title)

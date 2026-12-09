@@ -57,7 +57,7 @@ export function StepGeneralInfo() {
           value={report.reason_for_consultation}
           onChange={(e) => updateReportField("reason_for_consultation", e.target.value)}
           placeholder="Pegá o escribí acá lo referido por padres/escuela/paciente, diagnósticos previos, historia escolar..."
-          className="mt-1 w-full rounded-lg border border-slate-300 p-3 text-sm leading-relaxed focus:border-blue-600 focus:outline-none"
+          className="mt-1 w-full rounded-lg border border-slate-300 p-3 text-sm leading-relaxed focus:border-brand-600 focus:outline-none"
         />
       </div>
 
@@ -70,7 +70,7 @@ export function StepGeneralInfo() {
           value={report.attitude_during_eval}
           onChange={(e) => updateReportField("attitude_during_eval", e.target.value)}
           placeholder="Ej. Ingresa sin dificultad, vínculo afectivo positivo, atención lábil, requiere redireccionamiento..."
-          className="mt-1 w-full rounded-lg border border-slate-300 p-3 text-sm leading-relaxed focus:border-blue-600 focus:outline-none"
+          className="mt-1 w-full rounded-lg border border-slate-300 p-3 text-sm leading-relaxed focus:border-brand-600 focus:outline-none"
         />
       </div>
 
@@ -81,7 +81,7 @@ export function StepGeneralInfo() {
             void saveAll(false);
             setStep(2);
           }}
-          className="rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-800"
+          className="rounded-lg bg-brand-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-800"
         >
           Continuar a Batería de Tests
         </button>

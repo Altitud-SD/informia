@@ -7,7 +7,7 @@ import { useTestCatalog } from "@/hooks/useTestCatalog";
 import { TestScoreEditor } from "@/components/reports/TestScoreEditor";
 
 export function StepTestsBattery() {
-  const { templates, categoryLabels } = useTestCatalog();
+  const { templates } = useTestCatalog();
   const {
     testResults,
     computing,
@@ -32,14 +32,14 @@ export function StepTestsBattery() {
           >
             {templates.map((tpl) => (
               <option key={tpl.code} value={tpl.code}>
-                {tpl.short_name} — {categoryLabels[tpl.category] ?? tpl.category}
+                {tpl.short_name}
               </option>
             ))}
           </select>
           <button
             type="button"
             onClick={() => void addTest(selectedCode)}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-brand-700 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-800"
           >
             <Plus className="h-4 w-4" />
             Agregar test
@@ -50,7 +50,7 @@ export function StepTestsBattery() {
           type="button"
           onClick={() => void computeScores()}
           disabled={computing || testResults.length === 0}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-3.5 py-2 text-xs font-semibold text-blue-800 hover:bg-blue-100 disabled:opacity-50"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-brand-200 bg-brand-50 px-3.5 py-2 text-xs font-semibold text-brand-800 hover:bg-brand-100 disabled:opacity-50"
         >
           {computing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Calculator className="h-4 w-4" />}
           Calcular baremos y gráficos
@@ -81,7 +81,7 @@ export function StepTestsBattery() {
             void saveAll(false);
             setStep(3);
           }}
-          className="rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-800"
+          className="rounded-lg bg-brand-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-800"
         >
           Continuar a Mirada Clínica
         </button>

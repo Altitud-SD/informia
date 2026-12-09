@@ -15,14 +15,14 @@ export const reportsService = {
       .insert(input)
       .select("id")
       .single();
-    if (error) throw error;
+    if (error) throw new Error(error.message);
     return data.id as string;
   },
 
   async deleteReport(reportId: string): Promise<void> {
     const supabase = createClient();
     const { error } = await supabase.from("reports").delete().eq("id", reportId);
-    if (error) throw error;
+    if (error) throw new Error(error.message);
   },
 
   async saveReportAndTests(report: Report, testResults: ReportTestResult[]): Promise<void> {
@@ -42,7 +42,7 @@ export const reportsService = {
       })
       .eq("id", report.id);
 
-    if (repErr) throw repErr;
+    if (repErr) throw new Error(repErr.message);
 
     for (let i = 0; i < testResults.length; i++) {
       const tr = testResults[i];
@@ -55,7 +55,7 @@ export const reportsService = {
           behavioral_observation: tr.behavioral_observation,
         })
         .eq("id", tr.id);
-      if (trErr) throw trErr;
+      if (trErr) throw new Error(trErr.message);
     }
   },
 
@@ -77,14 +77,14 @@ export const reportsService = {
       })
       .select("*")
       .single();
-    if (error) throw error;
+    if (error) throw new Error(error.message);
     return data as ReportTestResult;
   },
 
   async deleteTestResult(testResultId: string): Promise<void> {
     const supabase = createClient();
     const { error } = await supabase.from("report_test_results").delete().eq("id", testResultId);
-    if (error) throw error;
+    if (error) throw new Error(error.message);
   },
 
   computeScores(reportId: string) {

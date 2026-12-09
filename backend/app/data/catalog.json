@@ -24,7 +24,7 @@
       },
       {
         "id": "indices_secundarios",
-        "label": "Índices Secundarios (Opcional)",
+        "label": "Índices Secundarios",
         "score_kind": "composite",
         "items": [
           { "key": "irc", "label": "Razonamiento Cuantitativo (IRC)" },
@@ -36,7 +36,7 @@
       },
       {
         "id": "subpruebas",
-        "label": "Subpruebas (Puntaje Escalar 1-19)",
+        "label": "Subpruebas",
         "score_kind": "scalar",
         "items": [
           { "key": "cubos", "label": "Cubos" },
@@ -83,7 +83,7 @@
       },
       {
         "id": "subpruebas",
-        "label": "Subpruebas (Puntaje Escalar 1-19)",
+        "label": "Subpruebas",
         "score_kind": "scalar",
         "items": [
           { "key": "cubos", "label": "Cubos" },
@@ -127,7 +127,7 @@
       },
       {
         "id": "subpruebas",
-        "label": "Subpruebas Principales (Puntaje Escalar 1-19)",
+        "label": "Subpruebas",
         "score_kind": "scalar",
         "items": [
           { "key": "cubos", "label": "Construcción con Cubos" },
@@ -156,7 +156,7 @@
     "groups": [
       {
         "id": "dimensiones",
-        "label": "Dimensiones (Puntuación Directa vs. Punto de Corte)",
+        "label": "Dimensiones",
         "score_kind": "cutoff",
         "items": [
           { "key": "inatencion", "label": "TDAH Inatención", "default_cutoff": 1.78 },
@@ -178,7 +178,7 @@
     "groups": [
       {
         "id": "indices_globales",
-        "label": "Índices Principales (Puntaje T)",
+        "label": "Índices Principales",
         "score_kind": "t_score",
         "items": [
           { "key": "bri", "label": "Índice de Regulación Conductual (BRI)" },
@@ -189,7 +189,7 @@
       },
       {
         "id": "escalas_clinicas",
-        "label": "Escalas Clínicas (Puntaje T)",
+        "label": "Escalas Clínicas",
         "score_kind": "t_score",
         "items": [
           { "key": "inhibicion", "label": "Inhibición" },
@@ -207,17 +207,20 @@
   },
   {
     "code": "diva_5",
-    "name": "Entrevista Diagnóstica para el TDAH en Adultos (DIVA-5)",
-    "short_name": "DIVA-5",
+    "name": "Entrevista Diagnóstica para el TDAH (DIVA-5 / Young DIVA-5)",
+    "short_name": "DIVA-5 / Young",
     "category": "attention",
     "ui_type": "diva5",
     "has_chart": false,
-    "variants": [],
-    "description": "Entrevista estructurada DSM-5 de síntomas de Inatención e Hiperactividad/Impulsividad en Adultez e Infancia.",
+    "variants": [
+      "Adultos",
+      "Young (Niños/Adolescentes)"
+    ],
+    "description": "Entrevista estructurada DSM-5 de síntomas de Inatención e Hiperactividad/Impulsividad (actual e infancia).",
     "groups": [
       {
         "id": "inatencion",
-        "label": "Criterios de Déficit de Atención (A1a - A1i)",
+        "label": "Déficit de Atención",
         "score_kind": "dual_check",
         "items": [
           { "key": "A1a", "label": "A1a — Errores por descuido / pasa por alto detalles" },
@@ -233,7 +236,7 @@
       },
       {
         "id": "hiperactividad",
-        "label": "Criterios de Hiperactividad / Impulsividad (A2a - A2i)",
+        "label": "Hiperactividad / Impulsividad",
         "score_kind": "dual_check",
         "items": [
           { "key": "A2a", "label": "A2a — Mueve manos o pies con frecuencia / inquietud postural" },
@@ -261,7 +264,7 @@
     "groups": [
       {
         "id": "indicadores",
-        "label": "Indicadores d2 (Puntaje Bruto y Percentil)",
+        "label": "Indicadores d2",
         "score_kind": "raw_and_percentile",
         "items": [
           { "key": "tr", "label": "Total de Respuestas (TR)" },
@@ -287,7 +290,7 @@
     "groups": [
       {
         "id": "subpruebas_vmi",
-        "label": "Escalas VMI (Puntaje Estándar / Percentil)",
+        "label": "Escalas VMI",
         "score_kind": "composite_and_percentile",
         "items": [
           { "key": "integracion_visomotora", "label": "Integración Visomotora (VMI)" },
@@ -309,7 +312,7 @@
     "groups": [
       {
         "id": "pruebas_enfen",
-        "label": "Pruebas ENFEN (Decatipo 1-10)",
+        "label": "Pruebas ENFEN",
         "score_kind": "decatype",
         "items": [
           { "key": "fluidez_fonologica", "label": "Fluidez Fonológica" },
@@ -334,7 +337,7 @@
     "groups": [
       {
         "id": "escalas",
-        "label": "Escalas Evaluadas (Puntaje Directo y Percentil)",
+        "label": "Escalas Evaluadas",
         "score_kind": "raw_and_percentile",
         "items": [
           { "key": "funcion_ejecutiva_psicomotricidad", "label": "Psicomotricidad / Función Ejecutiva" },
@@ -363,7 +366,7 @@
     "groups": [
       {
         "id": "procesos_prolexia",
-        "label": "Índices y Subpruebas (Puntaje y Percentil)",
+        "label": "Índices y Subpruebas",
         "score_kind": "raw_and_percentile",
         "items": [
           { "key": "indice_riesgo", "label": "Índice General de Riesgo / Diagnóstico", "is_total": true },
@@ -390,13 +393,13 @@
     "groups": [
       {
         "id": "dominios",
-        "label": "Dominios Adaptativos (Puntaje Estándar y Percentil)",
+        "label": "Dominios Adaptativos",
         "score_kind": "composite_and_percentile",
         "items": [
           { "key": "comunicacion", "label": "Comunicación" },
           { "key": "vida_diaria", "label": "Habilidades de la Vida Diaria" },
           { "key": "socializacion", "label": "Socialización" },
-          { "key": "habilidades_motoras", "label": "Habilidades Motoras (si aplica)" },
+          { "key": "habilidades_motoras", "label": "Habilidades Motoras" },
           { "key": "indice_adaptativo_compuesto", "label": "Índice de Conducta Adaptativa Compuesto", "is_total": true }
         ]
       }
@@ -414,13 +417,59 @@
     "groups": [
       {
         "id": "resultados_caras",
-        "label": "Puntuaciones CARAS-R (Bruto y Percentil / Eneatype)",
+        "label": "Puntuaciones CARAS-R",
         "score_kind": "raw_and_percentile",
         "items": [
           { "key": "aciertos", "label": "Aciertos (A)" },
           { "key": "errores", "label": "Errores (E)" },
           { "key": "aciertos_netos", "label": "Aciertos Netos (A-E)" },
           { "key": "ici", "label": "Índice de Control de la Impulsividad (ICI)" }
+        ]
+      }
+    ]
+  },
+  {
+    "code": "rey_complex_figure",
+    "name": "Test de Copia y Reproducción de Memoria de Figuras Geométricas Complejas de Rey",
+    "short_name": "Figura de Rey",
+    "category": "visomotor",
+    "ui_type": "percentile",
+    "has_chart": false,
+    "variants": ["Figura A", "Figura B"],
+    "description": "Organización visoespacial, planificación visoconstructiva y memoria visual diferida (puntaje bruto /36, percentil y tipo de copia).",
+    "groups": [
+      {
+        "id": "fases_rey",
+        "label": "Copia y Memoria Diferida",
+        "score_kind": "raw_and_percentile",
+        "items": [
+          { "key": "fase_copia", "label": "Fase de Copia (sobre 36 pts)" },
+          { "key": "memoria_diferida", "label": "Memoria Diferida (sobre 36 pts)" }
+        ]
+      }
+    ]
+  },
+  {
+    "code": "ace_iii",
+    "name": "Addenbrooke's Cognitive Examination – III (ACE-III)",
+    "short_name": "ACE-III",
+    "category": "cognitive",
+    "ui_type": "score_with_max",
+    "has_chart": false,
+    "variants": [],
+    "description": "Screening cognitivo global por dominios.",
+    "groups": [
+      {
+        "id": "dominios_ace_iii",
+        "label": "Dominios Evaluados",
+        "score_kind": "score_with_max",
+        "items": [
+          { "key": "atencion", "label": "Atención", "max_score": 18 },
+          { "key": "memoria", "label": "Memoria", "max_score": 26 },
+          { "key": "fluencia_verbal", "label": "Fluencia Verbal", "max_score": 14 },
+          { "key": "lenguaje", "label": "Lenguaje", "max_score": 26 },
+          { "key": "habilidades_visoespaciales", "label": "Habilidades Visoespaciales", "max_score": 16 },
+          { "key": "total_ace_iii", "label": "Puntaje Total ACE-III", "max_score": 100, "is_total": true }
         ]
       }
     ]

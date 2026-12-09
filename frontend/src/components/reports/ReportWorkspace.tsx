@@ -46,7 +46,7 @@ function WorkspaceShell() {
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="text-lg font-bold text-slate-900">{patient.full_name}</h1>
               {report.age_at_evaluation && (
-                <span className="rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-medium text-blue-700">
+                <span className="rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-medium text-brand-700">
                   {report.age_at_evaluation}
                 </span>
               )}
@@ -83,7 +83,7 @@ function WorkspaceShell() {
             type="button"
             onClick={() => void exportDocx()}
             disabled={exporting}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-700 px-3.5 py-2 text-xs font-semibold text-white hover:bg-emerald-800 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-brand-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-brand-950 disabled:opacity-50"
           >
             {exporting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Download className="h-3.5 w-3.5" />}
             Descargar Word (.docx)
@@ -99,7 +99,7 @@ function WorkspaceShell() {
             onClick={() => setStep(s.id)}
             className={`rounded-xl border px-3 py-2.5 text-left text-xs font-semibold transition ${
               step === s.id
-                ? "border-blue-700 bg-blue-700 text-white shadow-sm"
+                ? "border-brand-700 bg-brand-700 text-white shadow-sm"
                 : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
             }`}
           >

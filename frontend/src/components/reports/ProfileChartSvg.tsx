@@ -30,18 +30,18 @@ export function ProfileChartSvg({ series }: { series: { label: string; value: nu
           y={bandTop}
           width={w - padX * 2}
           height={Math.max(2, bandBottom - bandTop)}
-          fill="#bae6fd"
+          fill="#deecec"
           opacity={0.45}
         />
         <line x1={padX} y1={toY(100)} x2={w - padX} y2={toY(100)} stroke="#94a3b8" strokeDasharray="4 3" />
-        <polyline fill="none" stroke="#1d4ed8" strokeWidth="2.5" points={points} />
+        <polyline fill="none" stroke="#468486" strokeWidth="2.5" points={points} />
         {series.map((s, i) => {
           const cx = toX(i);
           const cy = toY(s.value);
           return (
             <g key={s.label}>
-              <circle cx={cx} cy={cy} r="4" fill="#1d4ed8" />
-              <text x={cx} y={cy - 8} textAnchor="middle" fontSize="10" fontWeight="bold" fill="#1e3a5f">
+              <circle cx={cx} cy={cy} r="4" fill="#468486" />
+              <text x={cx} y={cy - 8} textAnchor="middle" fontSize="10" fontWeight="bold" fill="#2e5658">
                 {s.value}
               </text>
               <text x={cx} y={h - 3} textAnchor="middle" fontSize="9.5" fill="#475569">

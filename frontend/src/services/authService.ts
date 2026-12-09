@@ -4,12 +4,12 @@ export const authService = {
   async signInWithEmail(email: string, password: string) {
     const supabase = createClient();
     const { error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error) throw error;
+    if (error) throw new Error(error.message);
   },
 
   async signUpWithEmail(email: string, password: string, fullName: string, redirectTo: string) {
     const supabase = createClient();
-    const { error } = await supabase.auth.signUp({
+    const { data, error } = await supabase.auth.signUp({
       email,
       password,
       options: {
@@ -17,21 +17,13 @@ export const authService = {
         emailRedirectTo: redirectTo,
       },
     });
-    if (error) throw error;
-  },
-
-  async signInWithGoogle(redirectTo: string) {
-    const supabase = createClient();
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: "google",
-      options: { redirectTo },
-    });
-    if (error) throw error;
+    if (error) throw new Error(error.message);
+    return data;
   },
 
   async signOut() {
     const supabase = createClient();
     const { error } = await supabase.auth.signOut();
-    if (error) throw error;
+    if (error) throw new Error(error.message);
   },
 };

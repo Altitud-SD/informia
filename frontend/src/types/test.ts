@@ -4,6 +4,7 @@ export interface TestTemplateItem {
   required?: boolean;
   is_total?: boolean;
   default_cutoff?: number;
+  max_score?: number;
 }
 
 export interface TestTemplateGroup {

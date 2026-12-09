@@ -15,25 +15,25 @@ export default async function HomePage() {
   }
 
   return (
-    <main className="min-h-screen bg-gradient-to-b from-slate-50 to-blue-50/40">
+    <main className="min-h-screen bg-gradient-to-b from-slate-50 to-brand-50/40">
       <div className="mx-auto max-w-5xl px-6 py-16">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5 font-semibold text-slate-900">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-700 font-bold text-white">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-700 font-bold text-white">
               In
             </span>
             <span className="text-xl tracking-tight">Informia</span>
           </div>
           <Link
             href="/login"
-            className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-blue-800"
+            className="rounded-lg bg-brand-700 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-brand-800"
           >
             Ingresar
           </Link>
         </div>
 
         <section className="mt-16 max-w-3xl">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-100 px-3 py-1 text-xs font-medium text-blue-800">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-100 px-3 py-1 text-xs font-medium text-brand-800">
             Para profesionales de Psicopedagogía
           </span>
           <h1 className="mt-4 text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl">
@@ -46,7 +46,7 @@ export default async function HomePage() {
           <div className="mt-8 flex flex-wrap gap-3">
             <Link
               href="/login"
-              className="rounded-lg bg-blue-700 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800"
+              className="rounded-lg bg-brand-700 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-800"
             >
               Comenzar ahora
             </Link>
@@ -55,28 +55,28 @@ export default async function HomePage() {
 
         <section className="mt-16 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-            <FileSpreadsheet className="h-6 w-6 text-blue-700" />
+            <FileSpreadsheet className="h-6 w-6 text-brand-700" />
             <h2 className="mt-3 font-semibold text-slate-900">Baterías precargadas</h2>
             <p className="mt-1.5 text-sm text-slate-600">
               WISC-V, WPPSI-IV, WAIS-IV, BRIEF-2, SNAP-IV, DIVA-5, d2, VMI, ENFEN, CUMANIN/ES, PROLEXIA y Vineland.
             </p>
           </div>
           <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-            <ClipboardCheck className="h-6 w-6 text-blue-700" />
+            <ClipboardCheck className="h-6 w-6 text-brand-700" />
             <h2 className="mt-3 font-semibold text-slate-900">Cálculo exacto</h2>
             <p className="mt-1.5 text-sm text-slate-600">
               Calcula edad cronológica, rangos normativos y gráficos de perfil sin errores de copiar y pegar.
             </p>
           </div>
           <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-            <ShieldCheck className="h-6 w-6 text-blue-700" />
+            <ShieldCheck className="h-6 w-6 text-brand-700" />
             <h2 className="mt-3 font-semibold text-slate-900">Privacidad clínica</h2>
             <p className="mt-1.5 text-sm text-slate-600">
               Anonimización automática de nombres y escuelas antes de consultar la IA, y datos aislados por profesional.
             </p>
           </div>
           <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-            <Sparkles className="h-6 w-6 text-blue-700" />
+            <Sparkles className="h-6 w-6 text-brand-700" />
             <h2 className="mt-3 font-semibold text-slate-900">Listo en Word (.docx)</h2>
             <p className="mt-1.5 text-sm text-slate-600">
               Editá cada sección o regenerala con una indicación puntual, y descargá el documento con tablas y firma.

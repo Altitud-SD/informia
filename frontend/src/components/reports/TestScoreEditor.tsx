@@ -49,7 +49,9 @@ export function TestScoreEditor({
             <thead>
               <tr className="border-b border-slate-200 text-slate-500">
                 <th className="py-1.5 pr-3">Criterio</th>
-                <th className="w-20 py-1.5 text-center">Adultez</th>
+                <th className="w-20 py-1.5 text-center">
+                  {testResult.variant?.toLowerCase().includes("young") ? "Actual" : "Adultez"}
+                </th>
                 <th className="w-20 py-1.5 text-center">Infancia</th>
               </tr>
             </thead>
@@ -66,7 +68,7 @@ export function TestScoreEditor({
                         onChange={(e) =>
                           setFieldValue(item.key, { ...entry, adultez: e.target.checked })
                         }
-                        className="h-4 w-4 accent-blue-700"
+                        className="h-4 w-4 accent-brand-700"
                       />
                     </td>
                     <td className="py-1.5 text-center">
@@ -76,7 +78,7 @@ export function TestScoreEditor({
                         onChange={(e) =>
                           setFieldValue(item.key, { ...entry, infancia: e.target.checked })
                         }
-                        className="h-4 w-4 accent-blue-700"
+                        className="h-4 w-4 accent-brand-700"
                       />
                     </td>
                   </tr>
@@ -102,7 +104,7 @@ export function TestScoreEditor({
                   value={val}
                   onChange={(e) => setFieldValue(item.key, { notes: e.target.value })}
                   placeholder="Describí logros, errores frecuentes y apoyos necesarios..."
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs focus:border-blue-600 focus:outline-none"
+                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs focus:border-brand-600 focus:outline-none"
                 />
               </div>
             );
@@ -206,17 +208,22 @@ export function TestScoreEditor({
               key={item.key}
               className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50/50 px-3 py-1.5 text-xs"
             >
-              <span className={`truncate ${item.is_total ? "font-bold text-blue-900" : "text-slate-700"}`}>
+              <span className={`truncate ${item.is_total ? "font-bold text-brand-900" : "text-slate-700"}`}>
                 {item.label}
               </span>
-              <input
-                type="text"
-                inputMode="decimal"
-                value={val}
-                onChange={(e) => setFieldValue(item.key, e.target.value)}
-                placeholder="—"
-                className="w-16 shrink-0 rounded-md border border-slate-300 bg-white px-2 py-1 text-center text-xs font-semibold focus:border-blue-600 focus:outline-none"
-              />
+              <div className="flex shrink-0 items-center gap-1">
+                <input
+                  type="text"
+                  inputMode="decimal"
+                  value={val}
+                  onChange={(e) => setFieldValue(item.key, e.target.value)}
+                  placeholder="—"
+                  className="w-16 rounded-md border border-slate-300 bg-white px-2 py-1 text-center text-xs font-semibold focus:border-brand-600 focus:outline-none"
+                />
+                {item.max_score !== undefined && (
+                  <span className="text-[11px] text-slate-400">/ {item.max_score}</span>
+                )}
+              </div>
             </label>
           );
         })}
@@ -244,7 +251,6 @@ export function TestScoreEditor({
               {template.short_name}
               {testResult.variant ? ` — ${testResult.variant}` : ""}
             </h3>
-            <p className="text-xs text-slate-500">{template.name}</p>
           </div>
         </button>
 
@@ -293,13 +299,13 @@ export function TestScoreEditor({
               value={testResult.behavioral_observation}
               onChange={(e) => onChange({ ...testResult, behavioral_observation: e.target.value })}
               placeholder="Ej. Se fatigó hacia el final, necesitó repetición de consignas, impulsivo en ítems visuales..."
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:border-blue-600 focus:outline-none"
+              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:border-brand-600 focus:outline-none"
             />
           </div>
 
           {analysis && analysis.summary_lines?.length > 0 && (
-            <div className="rounded-lg border border-blue-100 bg-blue-50/50 p-3">
-              <p className="text-xs font-semibold text-blue-900">Lectura automática de baremos</p>
+            <div className="rounded-lg border border-brand-100 bg-brand-50/50 p-3">
+              <p className="text-xs font-semibold text-brand-900">Lectura automática de baremos</p>
               {analysis.discrepancies?.length > 0 && (
                 <ul className="mt-1 list-disc pl-4 text-xs font-medium text-amber-800">
                   {analysis.discrepancies.map((d, idx) => (

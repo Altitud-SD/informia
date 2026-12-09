@@ -37,7 +37,7 @@ export function StepClinicalPerception() {
           value={perception.hypotheses}
           onChange={(e) => updatePerception("hypotheses", e.target.value)}
           placeholder="Ej. Tiene buen razonamiento verbal y perceptual, pero la atención sostenida y la memoria de trabajo tiran abajo la lectura y el CIT. No es déficit intelectual, es compromiso ejecutivo/atencional..."
-          className="mt-1 w-full rounded-lg border border-slate-300 p-3 text-sm leading-relaxed focus:border-blue-600 focus:outline-none"
+          className="mt-1 w-full rounded-lg border border-slate-300 p-3 text-sm leading-relaxed focus:border-brand-600 focus:outline-none"
         />
       </div>
 
@@ -87,27 +87,27 @@ export function StepClinicalPerception() {
             type="checkbox"
             checked={perception.needs_cud}
             onChange={(e) => updatePerception("needs_cud", e.target.checked)}
-            className="h-4 w-4 accent-blue-700"
+            className="h-4 w-4 accent-brand-700"
           />
-          Sugerir tramitación de CUD
+          Sugerir CUD
         </label>
         <label className="inline-flex items-center gap-2">
           <input
             type="checkbox"
             checked={perception.needs_mai}
             onChange={(e) => updatePerception("needs_mai", e.target.checked)}
-            className="h-4 w-4 accent-blue-700"
+            className="h-4 w-4 accent-brand-700"
           />
-          Gestionar MAI (Adecuaciones curriculares)
+          Gestionar MAI
         </label>
         <label className="inline-flex items-center gap-2">
           <input
             type="checkbox"
             checked={perception.needs_at}
             onChange={(e) => updatePerception("needs_at", e.target.checked)}
-            className="h-4 w-4 accent-blue-700"
+            className="h-4 w-4 accent-brand-700"
           />
-          Gestionar AT (Acompañante Terapéutico)
+          Gestionar AT
         </label>
       </div>
 
@@ -125,7 +125,7 @@ export function StepClinicalPerception() {
                 onClick={() => toggleReferral(item)}
                 className={`rounded-full border px-3 py-1 text-xs font-medium transition ${
                   active
-                    ? "border-blue-700 bg-blue-700 text-white"
+                    ? "border-brand-700 bg-brand-700 text-white"
                     : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
                 }`}
               >
@@ -168,7 +168,7 @@ export function StepClinicalPerception() {
           type="button"
           onClick={() => void generateWithAI()}
           disabled={generating}
-          className="inline-flex items-center gap-2 rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-800 disabled:opacity-50"
+          className="inline-flex items-center gap-2 rounded-lg bg-brand-700 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-brand-800 disabled:opacity-50"
         >
           {generating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
           {generating ? "Redactando informe con IA..." : "Generar borrador con IA"}

@@ -1,3 +1,25 @@
+[project]
+name = "informia-backend"
+version = "0.2.0"
+description = "Backend FastAPI para generación de informes psicopedagógicos Informia"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115.0",
+    "pydantic>=2.10.0",
+    "google-genai>=1.10.0",
+    "python-docx>=1.1.2",
+    "pypdf>=5.1.0",
+    "python-multipart>=0.0.18",
+    "matplotlib>=3.10.0",
+    "supabase>=2.15.0",
+    "PyJWT>=2.10.0",
+    "python-dotenv>=1.1.0",
+    "uvicorn>=0.34.0",
+]
+
+[tool.vercel]
+entrypoint = "app.main:app"
+
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths = ["tests"]

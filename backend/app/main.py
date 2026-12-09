@@ -22,6 +22,10 @@ def create_app() -> FastAPI:
 
     register_exception_handlers(application)
 
+    @application.get("/", tags=["Salud"])
+    def root() -> dict[str, str]:
+        return {"service": "informia-api", "status": "ok"}
+
     @application.get("/api/py/health", tags=["Salud"])
     def healthcheck() -> dict[str, str]:
         return {"status": "ok"}

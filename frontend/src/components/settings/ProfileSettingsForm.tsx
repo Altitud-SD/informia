@@ -52,21 +52,18 @@ export function ProfileSettingsForm({ initialProfile }: { initialProfile: Profes
               type="text"
               value={profile.full_name}
               onChange={(e) => updateField("full_name", e.target.value)}
-              placeholder="Lic. Claudia Fontana"
             />
             <TextField
               label="Título"
               type="text"
               value={profile.title}
               onChange={(e) => updateField("title", e.target.value)}
-              placeholder="Lic. en Psicopedagogía"
             />
             <TextField
               label="Matrículas"
               type="text"
               value={profile.license_info}
               onChange={(e) => updateField("license_info", e.target.value)}
-              placeholder="M.N. 202946 / M.P. 175718"
               className="sm:col-span-2"
             />
           </div>

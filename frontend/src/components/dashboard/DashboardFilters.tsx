@@ -24,7 +24,7 @@ export function DashboardFilters({
     >
       <div className="relative flex-1">
         <Search
-          className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400"
+          className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-ink-muted"
           aria-hidden="true"
         />
         <input
@@ -33,7 +33,7 @@ export function DashboardFilters({
           value={search}
           onChange={(e) => onSearchChange(e.target.value)}
           placeholder="Buscar por nombre del paciente o título del informe..."
-          className="w-full rounded-lg border border-slate-200 bg-white py-2 pr-3 pl-9 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-600 focus:outline-none"
+          className="min-h-[40px] w-full rounded-lg border border-line-subtle bg-surface py-2 pr-3 pl-9 text-sm text-ink placeholder:text-ink-muted transition focus:border-brand-600 focus-visible:ring-2 focus-visible:ring-focus-ring"
         />
       </div>
 
@@ -41,7 +41,7 @@ export function DashboardFilters({
         aria-label="Filtrar por estado"
         value={statusFilter}
         onChange={(e) => onStatusFilterChange(e.target.value as ReportStatus | "all")}
-        className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 focus:border-brand-600 focus:outline-none"
+        className="min-h-[40px] rounded-lg border border-line-subtle bg-surface px-3 py-2 text-sm text-ink-secondary transition focus:border-brand-600 focus-visible:ring-2 focus-visible:ring-focus-ring"
       >
         <option value="all">Todos los estados</option>
         {REPORT_STATUS_OPTIONS.map((option) => (

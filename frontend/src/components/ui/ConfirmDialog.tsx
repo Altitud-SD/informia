@@ -22,17 +22,12 @@ export function ConfirmDialog({
 }) {
   return (
     <ModalDialog title={title} onClose={onCancel} maxWidthClass="max-w-md">
-      <p className="text-sm text-slate-600">{description}</p>
-      <footer className="mt-5 flex justify-end gap-2">
+      <p className="text-sm text-ink-secondary">{description}</p>
+      <footer className="mt-5 flex flex-wrap justify-end gap-2">
         <Button variant="secondary" onClick={onCancel} disabled={loading}>
           {cancelLabel}
         </Button>
-        <Button
-          variant="ghostDanger"
-          onClick={onConfirm}
-          loading={loading}
-          className="border-red-600 bg-red-600 text-white hover:bg-red-700"
-        >
+        <Button variant="solidDanger" onClick={onConfirm} loading={loading}>
           {confirmLabel}
         </Button>
       </footer>

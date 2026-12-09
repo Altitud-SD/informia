@@ -102,19 +102,19 @@ export function TestScoreEditor({
 
   return (
     <CardArticle>
-      <header className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
+      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-line-subtle px-4 py-3">
         <button
           type="button"
           aria-expanded={expanded}
           onClick={() => setExpanded((prev) => !prev)}
-          className="flex items-center gap-2 text-left"
+          className="inline-flex min-h-[36px] items-center gap-2 rounded-md px-1 text-left"
         >
           {expanded ? (
-            <ChevronUp className="h-4 w-4 text-slate-400" aria-hidden="true" />
+            <ChevronUp className="h-4 w-4 text-ink-muted" aria-hidden="true" />
           ) : (
-            <ChevronDown className="h-4 w-4 text-slate-400" aria-hidden="true" />
+            <ChevronDown className="h-4 w-4 text-ink-muted" aria-hidden="true" />
           )}
-          <h3 className="text-sm font-bold text-slate-900">
+          <h3 className="text-sm font-bold text-ink">
             {template.short_name}
             {testResult.variant ? ` — ${testResult.variant}` : ""}
           </h3>
@@ -126,7 +126,7 @@ export function TestScoreEditor({
               aria-label={`Variante de ${template.short_name}`}
               value={testResult.variant ?? template.variants[0]}
               onChange={(e) => onChange({ ...testResult, variant: e.target.value })}
-              className="rounded-md border border-slate-200 bg-slate-50 px-2 py-1 text-xs text-slate-700"
+              className="min-h-[36px] rounded-md border border-line-subtle bg-surface-hover px-2 py-1 text-xs text-ink-secondary"
             >
               {template.variants.map((variant) => (
                 <option key={variant} value={variant}>
@@ -140,7 +140,7 @@ export function TestScoreEditor({
             onClick={onDelete}
             aria-label={`Quitar ${template.short_name}`}
             title="Quitar test"
-            className="rounded-md p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600"
+            className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-md text-ink-muted transition hover:bg-danger-bg hover:text-danger-ink"
           >
             <Trash2 className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -151,7 +151,7 @@ export function TestScoreEditor({
         <div className="space-y-5 p-4">
           {template.groups.map((group) => (
             <fieldset key={group.id} className="space-y-2">
-              <legend className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <legend className="text-xs font-semibold uppercase tracking-wide text-ink-muted">
                 {group.label}
               </legend>
               {renderGroupInputs(group)}

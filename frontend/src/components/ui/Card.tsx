@@ -6,7 +6,9 @@ export function CardSection({
   children: React.ReactNode;
 }) {
   return (
-    <section className={`rounded-xl border border-slate-200 bg-white p-6 shadow-sm ${className}`}>
+    <section
+      className={`rounded-xl border border-line-subtle bg-surface p-5 shadow-sm sm:p-6 ${className}`}
+    >
       {children}
     </section>
   );
@@ -20,7 +22,7 @@ export function CardArticle({
   children: React.ReactNode;
 }) {
   return (
-    <article className={`rounded-xl border border-slate-200 bg-white shadow-sm ${className}`}>
+    <article className={`rounded-xl border border-line-subtle bg-surface shadow-sm ${className}`}>
       {children}
     </article>
   );

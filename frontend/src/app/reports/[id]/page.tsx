@@ -1,8 +1,14 @@
+import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { ReportWorkspace } from "@/components/reports/ReportWorkspace";
 import { AppShellLayout } from "@/layouts/AppShellLayout";
 import { createServerSupabase } from "@/lib/supabase/server";
 import type { Patient, Report, ReportTestResult } from "@/types";
+
+export const metadata: Metadata = {
+  title: "Editor de Informe",
+  robots: { index: false, follow: false },
+};
 
 export default async function ReportDetailPage({
   params,

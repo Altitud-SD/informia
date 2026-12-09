@@ -15,10 +15,12 @@ export function StepGeneralInfo() {
 
   return (
     <CardSection className="space-y-4">
+      <header>
+        <h2 className="text-base font-bold text-ink">Datos generales, anamnesis y conducta</h2>
+      </header>
+
       <fieldset className="space-y-4">
-        <legend className="text-base font-bold text-slate-900">
-          Datos generales, anamnesis y conducta
-        </legend>
+        <legend className="sr-only">Información general de la evaluación</legend>
 
         <div className="grid gap-4 sm:grid-cols-2">
           <TextField

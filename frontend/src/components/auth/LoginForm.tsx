@@ -24,7 +24,7 @@ export function LoginForm() {
   return (
     <section
       aria-labelledby="login-heading"
-      className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-sm"
+      className="w-full max-w-md rounded-2xl border border-line-subtle bg-surface p-6 shadow-sm sm:p-8"
     >
       <header>
         <h1 id="login-heading">
@@ -38,6 +38,7 @@ export function LoginForm() {
             label="Nombre profesional"
             type="text"
             required
+            autoComplete="name"
             value={fullName}
             onChange={(e) => setFullName(e.target.value)}
             placeholder="Lic. Claudia Fontana"
@@ -48,6 +49,7 @@ export function LoginForm() {
           label="Correo electrónico"
           type="email"
           required
+          autoComplete="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="nombre@consultorio.com"
@@ -58,6 +60,7 @@ export function LoginForm() {
           type="password"
           required
           minLength={6}
+          autoComplete={mode === "signin" ? "current-password" : "new-password"}
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           placeholder="Mínimo 6 caracteres"
@@ -70,12 +73,12 @@ export function LoginForm() {
         </Button>
       </form>
 
-      <footer className="mt-5 text-center text-xs text-slate-500">
+      <footer className="mt-5 text-center text-xs text-ink-muted">
         {mode === "signin" ? "¿Primera vez?" : "¿Ya tenés cuenta?"}{" "}
         <button
           type="button"
           onClick={toggleMode}
-          className="font-semibold text-brand-700 hover:underline"
+          className="inline-flex min-h-[32px] items-center font-semibold text-brand-soft-ink underline-offset-2 hover:underline"
         >
           {mode === "signin" ? "Registrate acá" : "Iniciá sesión"}
         </button>

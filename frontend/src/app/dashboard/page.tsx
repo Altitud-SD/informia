@@ -1,8 +1,14 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { DashboardView } from "@/components/dashboard/DashboardView";
 import { AppShellLayout } from "@/layouts/AppShellLayout";
 import { createServerSupabase } from "@/lib/supabase/server";
 import type { Patient, Report } from "@/types";
+
+export const metadata: Metadata = {
+  title: "Panel de Informes",
+  robots: { index: false, follow: false },
+};
 
 export default async function DashboardPage() {
   const supabase = await createServerSupabase();

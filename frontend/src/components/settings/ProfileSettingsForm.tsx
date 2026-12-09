@@ -24,17 +24,17 @@ export function ProfileSettingsForm({ initialProfile }: { initialProfile: Profes
   return (
     <form onSubmit={(e) => void handleSave(e)} className="space-y-6">
       <header>
-        <h1 className="text-2xl font-bold text-slate-900">
+        <h1 className="text-2xl font-bold text-ink">
           Perfil Profesional y Estilo de Redacción
         </h1>
-        <p className="text-sm text-slate-500">
+        <p className="mt-1 text-sm text-ink-muted">
           Estos datos aparecen en el membrete y firma del Word, y tus ejemplos guían el tono de la IA.
         </p>
       </header>
 
       <CardSection className="space-y-4">
         <fieldset className="space-y-4">
-          <legend className="text-base font-semibold text-slate-900">
+          <legend className="text-base font-semibold text-ink">
             Datos del membrete y firma
           </legend>
 
@@ -82,11 +82,11 @@ export function ProfileSettingsForm({ initialProfile }: { initialProfile: Profes
           </div>
 
           <div className="pt-2">
-            <span className="block text-xs font-medium text-slate-700">
+            <span className="block text-xs font-semibold text-ink-secondary">
               Imagen de firma digital (PNG/JPG opcional)
             </span>
-            <div className="mt-1.5 flex items-center gap-3">
-              <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-100">
+            <div className="mt-1.5 flex flex-wrap items-center gap-3">
+              <label className="inline-flex min-h-[38px] cursor-pointer items-center gap-2 rounded-lg border border-line bg-surface-subtle px-3 py-2 text-xs font-semibold text-ink-secondary transition hover:bg-surface-muted focus-within:ring-2 focus-within:ring-focus-ring">
                 <Upload className="h-4 w-4" aria-hidden="true" />
                 {uploadingSignature ? "Subiendo..." : "Subir firma"}
                 <input
@@ -97,7 +97,7 @@ export function ProfileSettingsForm({ initialProfile }: { initialProfile: Profes
                 />
               </label>
               {profile.signature_path && (
-                <span className="text-xs text-emerald-700">
+                <span className="text-xs font-medium text-success-ink">
                   Firma cargada ({profile.signature_path})
                 </span>
               )}
@@ -108,10 +108,10 @@ export function ProfileSettingsForm({ initialProfile }: { initialProfile: Profes
 
       <CardSection className="space-y-4">
         <fieldset className="space-y-4">
-          <legend className="text-base font-semibold text-slate-900">
+          <legend className="text-base font-semibold text-ink">
             Ejemplos de estilo propio (opcional, anonimizados)
           </legend>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-ink-muted">
             Pegá 1 o 2 informes modelo tuyos (sin nombres reales) para que la IA imite tu manera de
             redactar, tu vocabulario y cómo planteás las conclusiones y orientaciones.
           </p>

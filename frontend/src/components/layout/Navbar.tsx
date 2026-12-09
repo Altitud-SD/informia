@@ -23,41 +23,42 @@ export function Navbar({ userEmail }: { userEmail?: string }) {
   const isSettingsActive = pathname.startsWith("/settings");
 
   return (
-    <header className="no-print sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
-        <div className="flex items-center gap-6">
+    <header className="no-print sticky top-0 z-30 border-b border-line-subtle bg-surface/95 backdrop-blur">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-2.5 sm:flex-nowrap sm:py-3">
+        <div className="flex items-center gap-3 sm:gap-6">
           <Link href="/dashboard" aria-label="Ir al panel de Informia">
             <BrandMark size="sm" />
           </Link>
 
           <nav aria-label="Navegación principal">
-            <ul className="flex items-center gap-1 text-sm">
+            <ul className="flex items-center gap-1 text-xs sm:text-sm">
               <li>
                 <Link
                   href="/dashboard"
                   aria-current={isReportsActive ? "page" : undefined}
-                  className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 font-medium transition ${
+                  className={`inline-flex min-h-[36px] items-center gap-1.5 whitespace-nowrap rounded-md px-2.5 py-1.5 font-medium transition sm:px-3 ${
                     isReportsActive
-                      ? "bg-brand-50 text-brand-700"
-                      : "text-slate-600 hover:bg-slate-100"
+                      ? "bg-brand-soft-bg text-brand-soft-ink"
+                      : "text-ink-secondary hover:bg-surface-subtle hover:text-ink"
                   }`}
                 >
-                  <FileText className="h-4 w-4" aria-hidden="true" />
-                  Informes
+                  <FileText className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>Informes</span>
                 </Link>
               </li>
               <li>
                 <Link
                   href="/settings"
                   aria-current={isSettingsActive ? "page" : undefined}
-                  className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 font-medium transition ${
+                  className={`inline-flex min-h-[36px] items-center gap-1.5 whitespace-nowrap rounded-md px-2.5 py-1.5 font-medium transition sm:px-3 ${
                     isSettingsActive
-                      ? "bg-brand-50 text-brand-700"
-                      : "text-slate-600 hover:bg-slate-100"
+                      ? "bg-brand-soft-bg text-brand-soft-ink"
+                      : "text-ink-secondary hover:bg-surface-subtle hover:text-ink"
                   }`}
                 >
-                  <Settings className="h-4 w-4" aria-hidden="true" />
-                  Mi Perfil y Estilo
+                  <Settings className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span className="hidden xs:inline sm:inline">Mi Perfil y Estilo</span>
+                  <span className="xs:hidden sm:hidden">Perfil</span>
                 </Link>
               </li>
             </ul>
@@ -66,7 +67,7 @@ export function Navbar({ userEmail }: { userEmail?: string }) {
 
         <aside className="flex items-center gap-3">
           {displayEmail && (
-            <span className="hidden text-xs text-slate-500 sm:inline">{displayEmail}</span>
+            <span className="hidden text-xs text-ink-muted md:inline">{displayEmail}</span>
           )}
           <Button
             variant="secondary"

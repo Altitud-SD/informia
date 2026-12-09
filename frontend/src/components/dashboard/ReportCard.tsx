@@ -17,14 +17,14 @@ export function ReportCard({
   const patientName = report.patients?.full_name ?? "Paciente";
 
   return (
-    <CardArticle className="flex flex-col justify-between gap-4 p-4 transition hover:border-brand-200 sm:flex-row sm:items-center">
+    <CardArticle className="flex flex-col justify-between gap-4 p-4 transition hover:border-brand-soft-border sm:flex-row sm:items-center">
       <div className="space-y-1">
         <div className="flex flex-wrap items-center gap-2.5">
-          <h2 className="font-semibold text-slate-900">{patientName}</h2>
+          <h2 className="font-semibold text-ink">{patientName}</h2>
           <StatusBadge status={report.status} />
         </div>
-        <p className="text-sm text-slate-600">{report.report_title}</p>
-        <dl className="flex flex-wrap gap-x-4 text-xs text-slate-500">
+        <p className="text-sm text-ink-secondary">{report.report_title}</p>
+        <dl className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-muted">
           <div className="flex gap-1">
             <dt className="sr-only">Fecha de evaluación</dt>
             <dd>
@@ -52,9 +52,10 @@ export function ReportCard({
       <div className="flex items-center gap-2">
         <Link
           href={`/reports/${report.id}`}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-brand-200 bg-brand-50 px-3.5 py-2 text-xs font-semibold text-brand-800 transition hover:bg-brand-100"
+          aria-label={`Abrir informe de ${patientName}`}
+          className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-brand-soft-border bg-brand-soft-bg px-3.5 py-2 text-xs font-semibold text-brand-soft-ink transition hover:bg-brand-soft-hover"
         >
-          Abrir informe
+          <span>Abrir informe</span>
           <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
         </Link>
         <button
@@ -62,7 +63,7 @@ export function ReportCard({
           onClick={() => onRequestDelete(report)}
           aria-label={`Eliminar informe de ${patientName}`}
           title="Eliminar informe"
-          className="rounded-lg p-2 text-slate-400 transition hover:bg-red-50 hover:text-red-600"
+          className="inline-flex min-h-[38px] min-w-[38px] items-center justify-center rounded-lg text-ink-muted transition hover:bg-danger-bg hover:text-danger-ink"
         >
           <Trash2 className="h-4 w-4" aria-hidden="true" />
         </button>

@@ -6,15 +6,15 @@ type AlertVariant = "error" | "success" | "info";
 
 const ALERT_STYLES: Record<AlertVariant, { container: string; Icon: typeof Info }> = {
   error: {
-    container: "border-red-200 bg-red-50 text-red-800",
+    container: "border-danger-border bg-danger-bg text-danger-ink",
     Icon: AlertCircle,
   },
   success: {
-    container: "border-emerald-200 bg-emerald-50 text-emerald-800",
+    container: "border-success-border bg-success-bg text-success-ink",
     Icon: CheckCircle2,
   },
   info: {
-    container: "border-brand-200 bg-brand-50 text-brand-900",
+    container: "border-info-border bg-info-bg text-info-ink",
     Icon: Info,
   },
 };
@@ -36,6 +36,7 @@ export function AlertBanner({
   return (
     <aside
       role={role}
+      aria-live={variant === "error" ? "assertive" : "polite"}
       className={`flex items-center justify-between gap-3 rounded-lg border px-4 py-2.5 text-sm ${container} ${className}`}
     >
       <p className="flex items-center gap-2">
@@ -47,7 +48,7 @@ export function AlertBanner({
           type="button"
           onClick={onDismiss}
           aria-label="Cerrar notificación"
-          className="rounded p-0.5 opacity-70 transition hover:opacity-100"
+          className="inline-flex min-h-[32px] min-w-[32px] items-center justify-center rounded-md opacity-80 transition hover:bg-surface/60 hover:opacity-100"
         >
           <X className="h-4 w-4" aria-hidden="true" />
         </button>

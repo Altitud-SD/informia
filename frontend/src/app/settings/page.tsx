@@ -1,8 +1,14 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { ProfileSettingsForm } from "@/components/settings/ProfileSettingsForm";
 import { AppShellLayout } from "@/layouts/AppShellLayout";
 import { createServerSupabase } from "@/lib/supabase/server";
 import type { ProfessionalProfile } from "@/types";
+
+export const metadata: Metadata = {
+  title: "Mi Perfil y Estilo",
+  robots: { index: false, follow: false },
+};
 
 export default async function SettingsPage() {
   const supabase = await createServerSupabase();

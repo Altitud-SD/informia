@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useId, useRef } from "react";
 import { X } from "lucide-react";
 
 export function ModalDialog({
@@ -16,36 +16,54 @@ export function ModalDialog({
   maxWidthClass?: string;
   children: React.ReactNode;
 }) {
+  const titleId = useId();
+  const dialogRef = useRef<HTMLElement>(null);
+
   useEffect(() => {
+    const previouslyFocused = document.activeElement as HTMLElement | null;
+    dialogRef.current?.focus();
+
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
         onClose();
       }
     }
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      previouslyFocused?.focus?.();
+    };
   }, [onClose]);
 
   return (
     <div
       role="dialog"
       aria-modal="true"
-      aria-labelledby="modal-dialog-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4"
+      aria-labelledby={titleId}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) {
+          onClose();
+        }
+      }}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-backdrop p-4"
     >
-      <section className={`w-full ${maxWidthClass} rounded-2xl bg-white p-6 shadow-xl`}>
+      <section
+        ref={dialogRef}
+        tabIndex={-1}
+        className={`max-h-[90vh] w-full ${maxWidthClass} overflow-y-auto rounded-2xl bg-surface p-5 shadow-xl sm:p-6`}
+      >
         <header className="flex items-start justify-between gap-4">
           <div>
-            <h2 id="modal-dialog-title" className="text-lg font-bold text-slate-900">
+            <h2 id={titleId} className="text-lg font-bold text-ink">
               {title}
             </h2>
-            {subtitle && <p className="mt-0.5 text-xs text-slate-500">{subtitle}</p>}
+            {subtitle && <p className="mt-0.5 text-xs text-ink-muted">{subtitle}</p>}
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Cerrar ventana"
-            className="rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+            className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-md text-ink-muted transition hover:bg-surface-subtle hover:text-ink"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>

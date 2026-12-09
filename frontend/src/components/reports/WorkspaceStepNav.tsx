@@ -20,10 +20,10 @@ export function WorkspaceStepNav() {
                 disabled={isStepDisabled}
                 aria-current={isCurrent ? "step" : undefined}
                 onClick={() => setStep(item.id)}
-                className={`w-full rounded-xl border px-3 py-2.5 text-left text-xs font-semibold transition ${
+                className={`min-h-[42px] w-full rounded-xl border px-3 py-2.5 text-left text-xs font-semibold transition ${
                   isCurrent
-                    ? "border-brand-700 bg-brand-700 text-white shadow-sm"
-                    : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-45"
+                    ? "border-brand-cta bg-brand-cta text-ink-inverse shadow-sm"
+                    : "border-line-subtle bg-surface text-ink-secondary hover:bg-surface-hover disabled:cursor-not-allowed disabled:opacity-45"
                 }`}
               >
                 {item.label}

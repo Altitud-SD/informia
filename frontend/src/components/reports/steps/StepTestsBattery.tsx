@@ -26,32 +26,32 @@ export function StepTestsBattery() {
   const [selectedCode, setSelectedCode] = useState<string>("");
   const activeSelectedCode = selectedCode || templates[0]?.code || "";
 
-  function handleContinue() {
+  function goToStep(nextStep: 1 | 3) {
     void saveAll(false);
-    setStep(3);
+    setStep(nextStep);
   }
 
   return (
-    <section aria-label="Batería de Tests" className="space-y-4">
+    <section aria-labelledby="battery-heading" className="space-y-4">
+      <h2 id="battery-heading" className="sr-only">
+        Batería de Tests Administrados
+      </h2>
+
       {catalogError && (
-        <AlertBanner
-          variant="error"
-          message={catalogError}
-          onDismiss={() => void reload()}
-        />
+        <AlertBanner variant="error" message={catalogError} onDismiss={() => void reload()} />
       )}
 
       {loadingCatalog ? (
         <LoadingState message="Cargando catálogo de tests..." />
       ) : (
-        <div className="flex flex-col justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:flex-row sm:items-center">
+        <div className="flex flex-col justify-between gap-3 rounded-xl border border-line-subtle bg-surface p-4 shadow-sm sm:flex-row sm:items-center">
           <div className="flex flex-1 flex-wrap items-center gap-2">
             <select
               aria-label="Seleccionar test para agregar"
               value={activeSelectedCode}
               onChange={(e) => setSelectedCode(e.target.value)}
               disabled={templates.length === 0}
-              className="min-w-[240px] flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
+              className="min-h-[40px] w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink transition focus:border-brand-600 focus-visible:ring-2 focus-visible:ring-focus-ring sm:min-w-[240px] sm:flex-1"
             >
               {templates.map((template) => (
                 <option key={template.code} value={template.code}>
@@ -63,6 +63,7 @@ export function StepTestsBattery() {
               disabled={!activeSelectedCode}
               onClick={() => void addTest(activeSelectedCode)}
               icon={<Plus className="h-4 w-4" aria-hidden="true" />}
+              className="w-full sm:w-auto"
             >
               Agregar test
             </Button>
@@ -100,8 +101,11 @@ export function StepTestsBattery() {
         </ul>
       )}
 
-      <footer className="flex justify-end pt-2">
-        <Button size="lg" onClick={handleContinue}>
+      <footer className="flex flex-wrap justify-between gap-3 pt-2">
+        <Button variant="secondary" size="lg" onClick={() => goToStep(1)}>
+          Anterior
+        </Button>
+        <Button size="lg" onClick={() => goToStep(3)}>
           Continuar a Mirada Clínica
         </Button>
       </footer>

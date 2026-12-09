@@ -2,21 +2,26 @@
 
 import { Loader2 } from "lucide-react";
 
-type ButtonVariant = "primary" | "secondary" | "outlineBrand" | "ghostDanger" | "iconDanger";
+type ButtonVariant = "primary" | "secondary" | "outlineBrand" | "ghostDanger" | "solidDanger";
 type ButtonSize = "sm" | "md" | "lg";
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
-  primary: "bg-brand-700 text-white shadow-sm hover:bg-brand-800",
-  secondary: "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50",
-  outlineBrand: "border border-brand-200 bg-brand-50 text-brand-800 hover:bg-brand-100",
-  ghostDanger: "border border-red-200 bg-white text-red-700 hover:bg-red-50",
-  iconDanger: "text-slate-400 hover:bg-red-50 hover:text-red-600",
+  primary:
+    "bg-brand-cta text-ink-inverse shadow-sm hover:bg-brand-cta-hover active:bg-brand-cta-active",
+  secondary:
+    "border border-line-subtle bg-surface text-ink-secondary hover:bg-surface-hover active:bg-surface-subtle",
+  outlineBrand:
+    "border border-brand-soft-border bg-brand-soft-bg text-brand-soft-ink hover:bg-brand-soft-hover",
+  ghostDanger:
+    "border border-danger-border bg-surface text-danger-ink hover:bg-danger-bg",
+  solidDanger:
+    "bg-danger-solid text-ink-inverse shadow-sm hover:bg-danger-solid-hover",
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
-  sm: "px-3 py-1.5 text-xs",
-  md: "px-4 py-2 text-sm",
-  lg: "px-5 py-2.5 text-sm",
+  sm: "min-h-[36px] px-3 py-1.5 text-xs",
+  md: "min-h-[40px] px-4 py-2 text-sm",
+  lg: "min-h-[44px] px-5 py-2.5 text-sm",
 };
 
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {

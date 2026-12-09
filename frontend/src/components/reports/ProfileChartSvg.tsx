@@ -28,8 +28,8 @@ export function ProfileChartSvg({ series }: { series: ChartSeriesPoint[] }) {
   const polyline = points.map((p) => `${p.x},${p.y}`).join(" ");
 
   return (
-    <figure className="mt-3 rounded-lg border border-slate-200 bg-slate-50 p-3">
-      <figcaption className="mb-1 text-xs font-medium text-slate-600">
+    <figure className="mt-3 rounded-lg border border-line-subtle bg-surface-hover p-3">
+      <figcaption className="mb-1 text-xs font-semibold text-ink-secondary">
         Vista previa del perfil de índices compuestos
       </figcaption>
       <svg
@@ -43,33 +43,44 @@ export function ProfileChartSvg({ series }: { series: ChartSeriesPoint[] }) {
           y={yFor(109)}
           width={width - padX * 2}
           height={yFor(90) - yFor(109)}
-          fill="#22c55e"
-          opacity={0.1}
+          style={{ fill: "var(--color-chart-band)" }}
+          opacity={0.12}
         />
         <line
           x1={padX}
           x2={width - padX}
           y1={yFor(100)}
           y2={yFor(100)}
-          stroke="#468486"
+          style={{ stroke: "var(--color-chart-line)" }}
           strokeWidth={1}
           strokeDasharray="4 4"
         />
-        <polyline fill="none" stroke="#468486" strokeWidth={2.5} points={polyline} />
+        <polyline
+          fill="none"
+          style={{ stroke: "var(--color-chart-line)" }}
+          strokeWidth={2.5}
+          points={polyline}
+        />
         {points.map((point) => (
           <g key={point.label}>
-            <circle cx={point.x} cy={point.y} r={4.5} fill="#468486" />
+            <circle cx={point.x} cy={point.y} r={4.5} style={{ fill: "var(--color-chart-line)" }} />
             <text
               x={point.x}
               y={point.y - 9}
               textAnchor="middle"
               fontSize="11"
               fontWeight="600"
-              fill="#0f172a"
+              style={{ fill: "var(--color-ink)" }}
             >
               {point.value}
             </text>
-            <text x={point.x} y={height - 4} textAnchor="middle" fontSize="11" fill="#475569">
+            <text
+              x={point.x}
+              y={height - 4}
+              textAnchor="middle"
+              fontSize="11"
+              style={{ fill: "var(--color-ink-muted)" }}
+            >
               {point.label}
             </text>
           </g>

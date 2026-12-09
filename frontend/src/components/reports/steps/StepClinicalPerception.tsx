@@ -10,7 +10,7 @@ import { useReportWorkspace } from "@/hooks/useReportWorkspace";
 import type { DiagnosisMode } from "@/types";
 
 export function StepClinicalPerception() {
-  const { report, generating, updatePerception, toggleReferral, generateWithAI } =
+  const { report, generating, updatePerception, toggleReferral, generateWithAI, saveAll, setStep } =
     useReportWorkspace();
   const perception = report.clinical_perception;
 
@@ -27,11 +27,16 @@ export function StepClinicalPerception() {
     updatePerception("diagnostic_codes", parsedCodes);
   }
 
+  function handleBack() {
+    void saveAll(false);
+    setStep(2);
+  }
+
   return (
     <CardSection className="space-y-5">
       <header>
-        <h2 className="text-base font-bold text-slate-900">Tu Percepción y Criterio Clínico</h2>
-        <p className="text-xs text-slate-500">
+        <h2 className="text-base font-bold text-ink">Tu Percepción y Criterio Clínico</h2>
+        <p className="mt-1 text-xs text-ink-muted">
           Este apartado es el corazón del informe: explicá con tus palabras cómo se conectan los
           resultados y qué querés destacar en conclusiones y orientaciones.
         </p>
@@ -75,39 +80,39 @@ export function StepClinicalPerception() {
         placeholder="Ej. Trastorno por Déficit de Atención con predominio inatento / Dislexia..."
       />
 
-      <fieldset className="flex flex-wrap gap-5 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-xs font-medium text-slate-700">
+      <fieldset className="flex flex-wrap gap-5 rounded-lg border border-line-subtle bg-surface-hover px-4 py-3 text-xs font-semibold text-ink-secondary">
         <legend className="sr-only">Apoyos administrativos sugeridos</legend>
-        <label className="inline-flex items-center gap-2">
+        <label className="inline-flex min-h-[28px] items-center gap-2">
           <input
             type="checkbox"
             checked={perception.needs_cud}
             onChange={(e) => updatePerception("needs_cud", e.target.checked)}
-            className="h-4 w-4 accent-brand-700"
+            className="h-4 w-4 accent-brand-primary"
           />
           Sugerir CUD
         </label>
-        <label className="inline-flex items-center gap-2">
+        <label className="inline-flex min-h-[28px] items-center gap-2">
           <input
             type="checkbox"
             checked={perception.needs_mai}
             onChange={(e) => updatePerception("needs_mai", e.target.checked)}
-            className="h-4 w-4 accent-brand-700"
+            className="h-4 w-4 accent-brand-primary"
           />
           Gestionar MAI
         </label>
-        <label className="inline-flex items-center gap-2">
+        <label className="inline-flex min-h-[28px] items-center gap-2">
           <input
             type="checkbox"
             checked={perception.needs_at}
             onChange={(e) => updatePerception("needs_at", e.target.checked)}
-            className="h-4 w-4 accent-brand-700"
+            className="h-4 w-4 accent-brand-primary"
           />
           Gestionar AT
         </label>
       </fieldset>
 
       <fieldset>
-        <legend className="block text-xs font-medium text-slate-700">
+        <legend className="block text-xs font-semibold text-ink-secondary">
           Tratamientos e interconsultas sugeridas
         </legend>
         <ul className="mt-2 flex flex-wrap gap-2">
@@ -119,10 +124,10 @@ export function StepClinicalPerception() {
                   type="button"
                   aria-pressed={active}
                   onClick={() => toggleReferral(item)}
-                  className={`rounded-full border px-3 py-1 text-xs font-medium transition ${
+                  className={`min-h-[34px] rounded-full border px-3.5 py-1 text-xs font-semibold transition ${
                     active
-                      ? "border-brand-700 bg-brand-700 text-white"
-                      : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
+                      ? "border-brand-cta bg-brand-cta text-ink-inverse hover:bg-brand-cta-hover"
+                      : "border-line bg-surface text-ink-secondary hover:bg-surface-hover"
                   }`}
                 >
                   {item}
@@ -152,7 +157,10 @@ export function StepClinicalPerception() {
         />
       </div>
 
-      <footer className="flex justify-end pt-2">
+      <footer className="flex flex-wrap justify-between gap-3 pt-2">
+        <Button variant="secondary" size="lg" onClick={handleBack}>
+          Anterior
+        </Button>
         <Button
           size="lg"
           loading={generating}

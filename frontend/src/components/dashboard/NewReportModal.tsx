@@ -50,15 +50,17 @@ export function NewReportModal({
         <div
           role="tablist"
           aria-label="Modo de selección de paciente"
-          className="flex gap-2 rounded-lg bg-slate-100 p-1 text-xs font-medium"
+          className="flex gap-2 rounded-lg bg-surface-subtle p-1 text-xs font-semibold"
         >
           <button
             type="button"
             role="tab"
             aria-selected={patientMode === "new"}
             onClick={() => setPatientMode("new")}
-            className={`flex-1 rounded-md py-1.5 ${
-              patientMode === "new" ? "bg-white text-slate-900 shadow-sm" : "text-slate-600"
+            className={`min-h-[34px] flex-1 rounded-md py-1.5 transition ${
+              patientMode === "new"
+                ? "bg-surface text-ink shadow-sm"
+                : "text-ink-muted hover:text-ink"
             }`}
           >
             Paciente nuevo
@@ -68,8 +70,10 @@ export function NewReportModal({
             role="tab"
             aria-selected={patientMode === "existing"}
             onClick={() => setPatientMode("existing")}
-            className={`flex-1 rounded-md py-1.5 ${
-              patientMode === "existing" ? "bg-white text-slate-900 shadow-sm" : "text-slate-600"
+            className={`min-h-[34px] flex-1 rounded-md py-1.5 transition ${
+              patientMode === "existing"
+                ? "bg-surface text-ink shadow-sm"
+                : "text-ink-muted hover:text-ink"
             }`}
           >
             Paciente ya cargado
@@ -101,7 +105,7 @@ export function NewReportModal({
               onChange={(e) => setFullName(e.target.value)}
               placeholder="Ej. Benjamín Palacios"
             />
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <TextField
                 label="Fecha de nacimiento"
                 type="date"
@@ -119,7 +123,7 @@ export function NewReportModal({
                 <option value="X">Neutro</option>
               </SelectField>
             </div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <TextField
                 label="Escolaridad / Ocupación"
                 type="text"
@@ -148,7 +152,7 @@ export function NewReportModal({
 
         {errorMessage && <AlertBanner variant="error" message={errorMessage} />}
 
-        <footer className="flex justify-end gap-2 pt-2">
+        <footer className="flex flex-wrap justify-end gap-2 pt-2">
           <Button variant="secondary" onClick={onClose}>
             Cancelar
           </Button>

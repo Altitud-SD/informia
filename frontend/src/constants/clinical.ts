@@ -36,9 +36,18 @@ export const REPORT_STATUS_OPTIONS: ReadonlyArray<{ value: ReportStatus; label: 
 ];
 
 export const REPORT_STATUS_BADGE: Record<ReportStatus, { label: string; classes: string }> = {
-  draft: { label: "Borrador", classes: "bg-slate-100 text-slate-700" },
-  review: { label: "En revisión", classes: "bg-amber-100 text-amber-800" },
-  final: { label: "Finalizado", classes: "bg-emerald-100 text-emerald-800" },
+  draft: {
+    label: "Borrador",
+    classes: "bg-surface-subtle text-ink-secondary border border-line-subtle",
+  },
+  review: {
+    label: "En revisión",
+    classes: "bg-warning-bg text-warning-ink border border-warning-border",
+  },
+  final: {
+    label: "Finalizado",
+    classes: "bg-success-bg text-success-ink border border-success-border",
+  },
 };
 
 export const WORKSPACE_STEPS: ReadonlyArray<{ id: ReportWorkflowStep; label: string }> = [

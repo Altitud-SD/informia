@@ -21,37 +21,44 @@ export function PercentileScoreList({
   const firstPlaceholder = isComposite ? "Estándar" : "Bruto";
 
   return (
-    <ul className="space-y-2">
+    <ul className="space-y-2.5">
       {group.items.map((item) => {
         const entry = (rawScores[item.key] as PercentileScoreValue | undefined) ?? {};
         return (
-          <li key={item.key} className="grid grid-cols-12 items-center gap-2 text-xs">
-            <span className="col-span-5 font-medium text-slate-800">{item.label}</span>
-            <input
-              type="text"
-              inputMode="decimal"
-              aria-label={`${item.label} - ${firstPlaceholder}`}
-              placeholder={firstPlaceholder}
-              value={entry.raw ?? ""}
-              onChange={(e) => onFieldChange(item.key, { ...entry, raw: e.target.value })}
-              className="col-span-2 rounded-md border border-slate-300 px-2 py-1.5 text-xs"
-            />
-            <input
-              type="text"
-              inputMode="decimal"
-              aria-label={`${item.label} - Percentil`}
-              placeholder="Percentil"
-              value={entry.percentile ?? ""}
-              onChange={(e) => onFieldChange(item.key, { ...entry, percentile: e.target.value })}
-              className="col-span-2 rounded-md border border-slate-300 px-2 py-1.5 text-xs"
-            />
+          <li
+            key={item.key}
+            className="grid grid-cols-1 gap-2 rounded-lg border border-line-subtle bg-surface-hover p-2.5 text-xs sm:grid-cols-12 sm:items-center sm:border-0 sm:bg-transparent sm:p-0"
+          >
+            <span className="font-semibold text-ink sm:col-span-5">{item.label}</span>
+            <div className="grid grid-cols-2 gap-2 sm:col-span-4">
+              <input
+                type="text"
+                inputMode="decimal"
+                aria-label={`${item.label} - ${firstPlaceholder}`}
+                placeholder={firstPlaceholder}
+                value={entry.raw ?? ""}
+                onChange={(e) => onFieldChange(item.key, { ...entry, raw: e.target.value })}
+                className="min-h-[36px] rounded-md border border-line bg-surface px-2 py-1.5 text-xs text-ink placeholder:text-ink-muted focus:border-brand-600 focus-visible:ring-2 focus-visible:ring-focus-ring"
+              />
+              <input
+                type="text"
+                inputMode="decimal"
+                aria-label={`${item.label} - Percentil`}
+                placeholder="Percentil"
+                value={entry.percentile ?? ""}
+                onChange={(e) =>
+                  onFieldChange(item.key, { ...entry, percentile: e.target.value })
+                }
+                className="min-h-[36px] rounded-md border border-line bg-surface px-2 py-1.5 text-xs text-ink placeholder:text-ink-muted focus:border-brand-600 focus-visible:ring-2 focus-visible:ring-focus-ring"
+              />
+            </div>
             <input
               type="text"
               aria-label={`${item.label} - Nota breve`}
               placeholder="Nota breve"
               value={entry.note ?? ""}
               onChange={(e) => onFieldChange(item.key, { ...entry, note: e.target.value })}
-              className="col-span-3 rounded-md border border-slate-300 px-2 py-1.5 text-xs"
+              className="min-h-[36px] rounded-md border border-line bg-surface px-2 py-1.5 text-xs text-ink placeholder:text-ink-muted focus:border-brand-600 focus-visible:ring-2 focus-visible:ring-focus-ring sm:col-span-3"
             />
           </li>
         );

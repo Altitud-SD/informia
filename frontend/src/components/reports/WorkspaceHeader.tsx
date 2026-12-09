@@ -11,20 +11,20 @@ export function WorkspaceHeader() {
   const { patient, report, saving, exporting, saveAll, exportDocx } = useReportWorkspace();
 
   return (
-    <header className="no-print flex flex-col justify-between gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:flex-row sm:items-center">
+    <header className="no-print flex flex-col justify-between gap-4 rounded-xl border border-line-subtle bg-surface p-4 shadow-sm sm:flex-row sm:items-center">
       <div>
         <Link
           href="/dashboard"
-          className="inline-flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-slate-800"
+          className="inline-flex min-h-[32px] items-center gap-1 text-xs font-semibold text-ink-muted transition hover:text-ink"
         >
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
           Volver a Informes
         </Link>
         <div className="mt-1 flex flex-wrap items-center gap-2.5">
-          <h1 className="text-xl font-bold text-slate-900">{patient.full_name}</h1>
+          <h1 className="text-xl font-bold text-ink">{patient.full_name}</h1>
           <StatusBadge status={report.status} />
         </div>
-        <dl className="mt-1 flex flex-wrap gap-x-3 text-xs text-slate-500">
+        <dl className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-ink-muted">
           <div>
             <dt className="sr-only">Fecha de nacimiento</dt>
             <dd>

@@ -22,9 +22,11 @@ export function ScalarScoreGrid({
 
         return (
           <li key={item.key}>
-            <label className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50/50 px-3 py-1.5 text-xs">
+            <label className="flex min-h-[42px] items-center justify-between gap-2 rounded-lg border border-line-subtle bg-surface-hover px-3 py-1.5 text-xs">
               <span
-                className={`truncate ${item.is_total ? "font-bold text-brand-900" : "text-slate-700"}`}
+                className={`truncate ${
+                  item.is_total ? "font-bold text-brand-soft-ink" : "font-medium text-ink-secondary"
+                }`}
               >
                 {item.label}
               </span>
@@ -35,10 +37,12 @@ export function ScalarScoreGrid({
                   value={value}
                   onChange={(e) => onFieldChange(item.key, e.target.value)}
                   placeholder="—"
-                  className="w-16 rounded-md border border-slate-300 bg-white px-2 py-1 text-center text-xs font-semibold focus:border-brand-600 focus:outline-none"
+                  className="min-h-[32px] w-16 rounded-md border border-line bg-surface px-2 py-1 text-center text-xs font-semibold text-ink transition focus:border-brand-600 focus-visible:ring-2 focus-visible:ring-focus-ring"
                 />
                 {item.max_score !== undefined && (
-                  <span className="text-[11px] text-slate-400">/ {item.max_score}</span>
+                  <span className="text-[11px] font-medium text-ink-muted">
+                    / {item.max_score}
+                  </span>
                 )}
               </span>
             </label>

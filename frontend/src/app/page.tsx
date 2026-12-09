@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ClipboardCheck, FileSpreadsheet, ShieldCheck, Sparkles } from "lucide-react";
@@ -5,6 +6,15 @@ import { BrandMark } from "@/components/ui/BrandMark";
 import { CardArticle } from "@/components/ui/Card";
 import { getSupabasePublicConfig } from "@/lib/supabase/config";
 import { createServerSupabase } from "@/lib/supabase/server";
+
+export const metadata: Metadata = {
+  title: "Informia — Asistente Clínico de Informes Psicopedagógicos",
+  description:
+    "Estructurá baterías de tests (WISC-V, BRIEF-2, ENFEN, PROLEXIA y más), calculá baremos automáticamente y redactá informes en Word con privacidad clínica.",
+  alternates: {
+    canonical: "/",
+  },
+};
 
 const HOME_FEATURES = [
   {
@@ -46,29 +56,39 @@ export default async function HomePage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-50 to-brand-50/40">
-      <div className="mx-auto max-w-5xl px-6 py-16">
-        <header className="flex items-center justify-between">
+    <div className="min-h-screen bg-hero-gradient">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-lg focus:bg-brand-cta focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-ink-inverse"
+      >
+        Saltar al contenido principal
+      </a>
+
+      <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-16">
+        <header className="flex items-center justify-between gap-4">
           <BrandMark size="md" />
-          <nav aria-label="Acceso">
+          <nav aria-label="Acceso a la plataforma">
             <Link
               href="/login"
-              className="rounded-lg bg-brand-700 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-brand-800"
+              className="inline-flex min-h-[40px] items-center rounded-lg bg-brand-cta px-4 py-2 text-sm font-semibold text-ink-inverse shadow-sm transition hover:bg-brand-cta-hover"
             >
-              Ingresar
+              Ingresar a Informia
             </Link>
           </nav>
         </header>
 
-        <main>
-          <section className="mt-16 max-w-3xl">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-100 px-3 py-1 text-xs font-medium text-brand-800">
+        <main id="main-content" tabIndex={-1}>
+          <section aria-labelledby="hero-heading" className="mt-12 max-w-3xl sm:mt-16">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-100 px-3 py-1 text-xs font-semibold text-brand-soft-ink">
               Para profesionales de Psicopedagogía
             </span>
-            <h1 className="mt-4 text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl">
+            <h1
+              id="hero-heading"
+              className="mt-4 text-3xl font-bold tracking-tight text-ink sm:text-5xl"
+            >
               Informes psicopedagógicos precisos, con tu criterio clínico y en mucho menos tiempo.
             </h1>
-            <p className="mt-4 text-lg text-slate-600">
+            <p className="mt-4 text-base leading-relaxed text-ink-secondary sm:text-lg">
               Cargá los datos del paciente, los puntajes de tu batería de tests y tu percepción
               clínica. Informia clasifica los baremos, entrecruza las áreas con IA y exporta el
               informe listo en Word.
@@ -76,21 +96,24 @@ export default async function HomePage() {
             <div className="mt-8 flex flex-wrap gap-3">
               <Link
                 href="/login"
-                className="rounded-lg bg-brand-700 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-800"
+                className="bg-brand-gradient-interactive inline-flex min-h-[44px] items-center rounded-lg px-6 py-3 text-sm font-semibold text-ink-inverse shadow-sm"
               >
-                Comenzar ahora
+                Comenzar en Informia ahora
               </Link>
             </div>
           </section>
 
-          <section aria-label="Funcionalidades principales" className="mt-16">
-            <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <section aria-labelledby="features-heading" className="mt-14 sm:mt-16">
+            <h2 id="features-heading" className="sr-only">
+              Funcionalidades principales
+            </h2>
+            <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {HOME_FEATURES.map(({ Icon, title, description }) => (
                 <li key={title}>
-                  <CardArticle className="h-full p-5">
-                    <Icon className="h-6 w-6 text-brand-700" aria-hidden="true" />
-                    <h2 className="mt-3 font-semibold text-slate-900">{title}</h2>
-                    <p className="mt-1.5 text-sm text-slate-600">{description}</p>
+                  <CardArticle className="h-full p-5 transition hover:border-brand-soft-border">
+                    <Icon className="h-6 w-6 text-brand-primary" aria-hidden="true" />
+                    <h3 className="mt-3 font-semibold text-ink">{title}</h3>
+                    <p className="mt-1.5 text-sm leading-relaxed text-ink-muted">{description}</p>
                   </CardArticle>
                 </li>
               ))}

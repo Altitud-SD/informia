@@ -1,0 +1,34 @@
+from dataclasses import dataclass
+from io import BytesIO
+from typing import Any
+
+
+@dataclass(frozen=True)
+class ComputeReportResult:
+    age_at_evaluation: str
+    test_results: list[dict[str, Any]]
+
+
+@dataclass(frozen=True)
+class GenerateReportResult:
+    age_at_evaluation: str
+    sections: list[dict[str, Any]]
+    status: str
+
+
+@dataclass(frozen=True)
+class RegenerateSectionCommand:
+    report_id: str
+    section_key: str
+    instruction: str
+
+
+@dataclass(frozen=True)
+class RegenerateSectionResult:
+    sections: list[dict[str, Any]]
+
+
+@dataclass(frozen=True)
+class ExportReportDocxResult:
+    stream: BytesIO
+    filename: str

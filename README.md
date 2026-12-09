@@ -16,17 +16,15 @@ informia/
 │       ├── types/              # Interfaces TypeScript centralizadas
 │       ├── constants/          # Catálogo de tests y constantes clínicas
 │       └── lib/supabase/       # Clientes browser y server de Supabase
-├── backend/                    # FastAPI (Python) organizado por capas
+├── backend/                    # FastAPI (Python) con Clean Architecture
 │   ├── api/index.py            # Entrypoint Vercel Serverless
 │   └── app/
-│       ├── main.py             # Factory FastAPI + CORS
-│       ├── core/               # Configuración y verificación JWT
-│       ├── controllers/        # Routers HTTP
-│       ├── dtos/               # Esquemas Pydantic (Request / Response)
-│       ├── models/             # Entidades de dominio
-│       ├── repositories/       # Persistencia Supabase Postgres y Storage
-│       ├── services/           # Scoring, Anonimización, Gemini IA, Word (.docx)
-│       └── data/catalog.json   # Plantillas de los 14 tests
+│       ├── main.py             # Ensamblado FastAPI, CORS y handlers de error
+│       ├── domain/             # Entidades, eventos, excepciones, puertos y reglas puras
+│       ├── application/        # Casos de uso y DTOs de aplicación
+│       ├── infrastructure/     # Config, Auth JWT, Supabase, Gemini AI, DOCX y logging
+│       ├── presentation/       # Routers FastAPI, schemas HTTP, DI y error handlers
+│       └── data/catalog.json   # Plantillas de los 16 tests
 └── supabase/
     └── schema.sql              # Tablas + RLS + bucket de firmas
 ```

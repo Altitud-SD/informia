@@ -1,0 +1,276 @@
+from io import BytesIO
+from typing import Any
+
+from docx import Document
+from docx.enum.table import WD_TABLE_ALIGNMENT
+from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.oxml import OxmlElement
+from docx.oxml.ns import qn
+from docx.shared import Inches, Pt, RGBColor
+
+from app.domain.exceptions import ErrorCode, ExternalDependencyError
+from app.domain.models import ReportAggregate, TestResult, TestTemplate
+from app.domain.ports import DocumentExporterPort
+from app.infrastructure.export.chart_renderer import render_cognitive_profile_chart
+from app.infrastructure.logging import get_logger
+
+PRIMARY_COLOR = RGBColor(0x46, 0x84, 0x86)
+TEXT_COLOR = RGBColor(0x1F, 0x29, 0x37)
+MUTED_COLOR = RGBColor(0x6B, 0x72, 0x80)
+HEADER_HEX = "468486"
+
+
+def _set_cell_shading(cell, fill_hex: str) -> None:
+    tc_pr = cell._tc.get_or_add_tcPr()
+    shd = OxmlElement("w:shd")
+    shd.set(qn("w:val"), "clear")
+    shd.set(qn("w:color"), "auto")
+    shd.set(qn("w:fill"), fill_hex)
+    tc_pr.append(shd)
+
+
+def _resolve_table_columns(sample_row: dict[str, Any], variant: str | None) -> tuple[list[str], list[str]]:
+    if "adultez" in sample_row:
+        current_col = "Actual" if (variant and "young" in variant.lower()) else "Adultez"
+        return ["Criterio", current_col, "Infancia"], ["label", "adultez", "infancia"]
+    if "cutoff" in sample_row:
+        return ["Dimensión", "P. Directa", "Corte", "Categoría"], ["label", "score", "cutoff", "category"]
+    if "percentile" in sample_row:
+        return ["Indicador / Escala", "Puntaje", "Percentil", "Valoración"], ["label", "raw", "percentile", "category"]
+    if "notes" in sample_row:
+        return ["Área", "Observación Pedagógica"], ["label", "notes"]
+    return ["Índice / Subprueba", "Puntaje", "Nivel / Categoría"], ["label", "score", "category"]
+
+
+def _add_formatted_paragraphs(doc: Document, text: str) -> None:
+    for raw_line in text.splitlines():
+        line = raw_line.strip()
+        if not line:
+            continue
+        is_bullet = line.startswith("- ") or line.startswith("• ") or line.startswith("* ")
+        clean_line = line[2:].strip() if is_bullet else line
+
+        paragraph = doc.add_paragraph(style="List Bullet" if is_bullet else None)
+        paragraph.paragraph_format.space_after = Pt(4)
+        paragraph.paragraph_format.line_spacing = 1.15
+
+        parts = clean_line.split("**")
+        for idx, part in enumerate(parts):
+            if not part:
+                continue
+            run = paragraph.add_run(part)
+            run.bold = idx % 2 == 1
+            run.font.name = "Calibri"
+            run.font.size = Pt(10.5)
+            run.font.color.rgb = TEXT_COLOR
+
+
+def _add_test_table(doc: Document, test_result: TestResult, template_name: str) -> None:
+    analysis = test_result.computed_analysis
+    if not analysis or not analysis.rows:
+        return
+
+    heading_text = f"Resultados: {template_name}" + (
+        f" ({test_result.variant})" if test_result.variant else ""
+    )
+    heading = doc.add_paragraph()
+    heading.paragraph_format.space_before = Pt(6)
+    heading.paragraph_format.space_after = Pt(3)
+    heading_run = heading.add_run(heading_text)
+    heading_run.bold = True
+    heading_run.font.name = "Calibri"
+    heading_run.font.size = Pt(10.5)
+    heading_run.font.color.rgb = PRIMARY_COLOR
+
+    headers, col_keys = _resolve_table_columns(analysis.rows[0], test_result.variant)
+    table = doc.add_table(rows=1, cols=len(headers))
+    table.style = "Table Grid"
+    table.alignment = WD_TABLE_ALIGNMENT.CENTER
+
+    for idx, header_title in enumerate(headers):
+        cell = table.rows[0].cells[idx]
+        _set_cell_shading(cell, HEADER_HEX)
+        p = cell.paragraphs[0]
+        p.paragraph_format.space_after = Pt(2)
+        run = p.add_run(header_title)
+        run.bold = True
+        run.font.name = "Calibri"
+        run.font.size = Pt(9.5)
+        run.font.color.rgb = RGBColor(0xFF, 0xFF, 0xFF)
+
+    for row_idx, item in enumerate(analysis.rows):
+        row_cells = table.add_row().cells
+        bg_hex = "F8FAFC" if row_idx % 2 == 1 else "FFFFFF"
+        for col_idx, key in enumerate(col_keys):
+            cell = row_cells[col_idx]
+            _set_cell_shading(cell, bg_hex)
+            p = cell.paragraphs[0]
+            p.paragraph_format.space_after = Pt(2)
+            run = p.add_run(str(item.get(key, "—")))
+            run.font.name = "Calibri"
+            run.font.size = Pt(9.5)
+            run.font.color.rgb = TEXT_COLOR
+
+    chart_buffer = render_cognitive_profile_chart(
+        analysis.chart_series,
+        f"Perfil Cognitivo — {template_name}",
+    )
+    if chart_buffer:
+        img_paragraph = doc.add_paragraph()
+        img_paragraph.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        img_paragraph.paragraph_format.space_before = Pt(6)
+        img_paragraph.add_run().add_picture(chart_buffer, width=Inches(5.6))
+
+
+class DocxReportExporter(DocumentExporterPort):
+    def __init__(self) -> None:
+        self._logger = get_logger("informia.export")
+
+    def export_docx(
+        self,
+        aggregate: ReportAggregate,
+        templates_by_code: dict[str, TestTemplate],
+        signature_bytes: bytes | None,
+    ) -> BytesIO:
+        try:
+            return self._render(aggregate, templates_by_code, signature_bytes)
+        except Exception as exc:
+            self._logger.error(
+                "DOCX generation failed",
+                extra={"context": {"report_id": aggregate.report.id, "error_type": type(exc).__name__}},
+            )
+            raise ExternalDependencyError(
+                ErrorCode.DOCX_EXPORT_FAILED,
+                "No se pudo generar el documento Word.",
+                http_status=500,
+            ) from exc
+
+    def _render(
+        self,
+        aggregate: ReportAggregate,
+        templates_by_code: dict[str, TestTemplate],
+        signature_bytes: bytes | None,
+    ) -> BytesIO:
+        doc = Document()
+        for section in doc.sections:
+            section.top_margin = Inches(0.8)
+            section.bottom_margin = Inches(0.8)
+            section.left_margin = Inches(0.9)
+            section.right_margin = Inches(0.9)
+
+        header_p = doc.add_paragraph()
+        header_p.alignment = WD_ALIGN_PARAGRAPH.RIGHT
+        header_p.paragraph_format.space_after = Pt(12)
+        for line in aggregate.profile.display_header_lines():
+            run = header_p.add_run(line + "\n")
+            run.font.name = "Calibri"
+            run.font.size = Pt(9.5)
+            run.font.color.rgb = PRIMARY_COLOR
+
+        title_p = doc.add_paragraph()
+        title_p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        title_p.paragraph_format.space_after = Pt(14)
+        title_run = title_p.add_run(aggregate.report.report_title or "INFORME PSICOPEDAGÓGICO")
+        title_run.bold = True
+        title_run.underline = True
+        title_run.font.name = "Calibri"
+        title_run.font.size = Pt(13)
+        title_run.font.color.rgb = PRIMARY_COLOR
+
+        prof_line = f"{aggregate.profile.full_name} ({aggregate.profile.license_info})".strip(" ()")
+        meta_fields = (
+            ("NOMBRE Y APELLIDO", aggregate.patient.full_name),
+            ("FECHA DE NACIMIENTO", aggregate.patient.birth_date.isoformat()),
+            ("EDAD CRONOLÓGICA", aggregate.report.age_at_evaluation),
+            ("ESCOLARIDAD / OCUPACIÓN", aggregate.effective_education_level()),
+            ("INSTITUCIÓN", aggregate.patient.school_name),
+            ("PROFESIONAL INTERVINIENTE", prof_line),
+            ("FECHA DE EVALUACIÓN", aggregate.report.evaluation_date.isoformat()),
+        )
+        for label, value in meta_fields:
+            if not value:
+                continue
+            p = doc.add_paragraph()
+            p.paragraph_format.space_after = Pt(2)
+            r_lbl = p.add_run(f"{label}: ")
+            r_lbl.bold = True
+            r_lbl.font.name = "Calibri"
+            r_lbl.font.size = Pt(10)
+            r_val = p.add_run(value)
+            r_val.font.name = "Calibri"
+            r_val.font.size = Pt(10)
+
+        if aggregate.test_results:
+            p_tests = doc.add_paragraph()
+            p_tests.paragraph_format.space_before = Pt(10)
+            p_tests.paragraph_format.space_after = Pt(3)
+            r_tests = p_tests.add_run("PRUEBAS ADMINISTRADAS")
+            r_tests.bold = True
+            r_tests.underline = True
+            r_tests.font.name = "Calibri"
+            r_tests.font.size = Pt(11)
+            r_tests.font.color.rgb = PRIMARY_COLOR
+            for tr in aggregate.test_results:
+                tpl = templates_by_code.get(tr.template_code)
+                name = tpl.name if tpl else tr.template_code
+                if tr.variant:
+                    name = f"{name} ({tr.variant})"
+                bullet_p = doc.add_paragraph(style="List Bullet")
+                bullet_p.paragraph_format.space_after = Pt(2)
+                bullet_r = bullet_p.add_run(name)
+                bullet_r.font.name = "Calibri"
+                bullet_r.font.size = Pt(10)
+
+        tests_by_code: dict[str, list[TestResult]] = {}
+        for tr in aggregate.test_results:
+            tests_by_code.setdefault(tr.template_code, []).append(tr)
+
+        rendered_codes: set[str] = set()
+        for sec in aggregate.report.generated_sections:
+            sec_title = sec.title.strip()
+            sec_content = sec.content.strip()
+            linked_code = sec.linked_test_code
+
+            if sec_title:
+                sp = doc.add_paragraph()
+                sp.paragraph_format.space_before = Pt(12)
+                sp.paragraph_format.space_after = Pt(4)
+                sr = sp.add_run(sec_title.upper())
+                sr.bold = True
+                sr.underline = True
+                sr.font.name = "Calibri"
+                sr.font.size = Pt(11)
+                sr.font.color.rgb = PRIMARY_COLOR
+
+            if linked_code and linked_code in tests_by_code and linked_code not in rendered_codes:
+                rendered_codes.add(linked_code)
+                tpl = templates_by_code.get(linked_code)
+                tpl_name = tpl.short_name if tpl else linked_code
+                for tr in tests_by_code[linked_code]:
+                    _add_test_table(doc, tr, tpl_name)
+
+            if sec_content:
+                _add_formatted_paragraphs(doc, sec_content)
+
+        sig_p = doc.add_paragraph()
+        sig_p.alignment = WD_ALIGN_PARAGRAPH.RIGHT
+        sig_p.paragraph_format.space_before = Pt(24)
+        if signature_bytes:
+            try:
+                sig_p.add_run().add_picture(BytesIO(signature_bytes), width=Inches(1.6))
+                sig_p.add_run("\n")
+            except Exception as exc:
+                self._logger.warning(
+                    "Invalid signature image ignored during DOCX export",
+                    extra={"context": {"error_type": type(exc).__name__}},
+                )
+        for line in aggregate.profile.display_signature_lines():
+            sr = sig_p.add_run(line + "\n")
+            sr.font.name = "Calibri"
+            sr.font.size = Pt(9.5)
+            sr.font.color.rgb = MUTED_COLOR
+
+        output = BytesIO()
+        doc.save(output)
+        output.seek(0)
+        return output

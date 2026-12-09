@@ -58,13 +58,16 @@ export const ReportWorkflowContext = createContext<ReportWorkflowContextValue | 
 );
 
 function normalizeInitialReport(initialReport: Report): Report {
+  const perception = initialReport.clinical_perception || {};
   return {
     ...initialReport,
     clinical_perception: {
       ...DEFAULT_CLINICAL_PERCEPTION,
-      ...(initialReport.clinical_perception || {}),
+      ...perception,
+      diagnostic_codes: perception.diagnostic_codes ?? [],
+      referrals: perception.referrals ?? [],
     },
-    generated_sections: initialReport.generated_sections || [],
+    generated_sections: initialReport.generated_sections ?? [],
   };
 }
 

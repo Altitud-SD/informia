@@ -63,7 +63,7 @@ export function WorkspaceHeader() {
           {saving ? "Guardando..." : "Guardar borrador"}
         </Button>
 
-        {report.generated_sections.length > 0 && (
+        {(report.generated_sections?.length ?? 0) > 0 && (
           <Button
             onClick={() => void exportDocx()}
             loading={exporting}

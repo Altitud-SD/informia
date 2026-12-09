@@ -25,7 +25,7 @@ export function CatalogProvider({ children }: { children: React.ReactNode }) {
     setError(null);
     try {
       const items = await catalogService.listTemplates(signal);
-      setTemplates(items);
+      setTemplates(Array.isArray(items) ? items : []);
     } catch (err) {
       if (err instanceof DOMException && err.name === "AbortError") {
         return;

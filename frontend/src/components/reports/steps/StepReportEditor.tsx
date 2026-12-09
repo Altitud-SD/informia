@@ -112,8 +112,8 @@ export function StepReportEditor() {
 
                 <textarea
                   aria-label={section.title}
-                  rows={Math.max(4, Math.min(14, Math.ceil(section.content.length / 95)))}
-                  value={section.content}
+                  rows={Math.max(4, Math.min(14, Math.ceil((section.content?.length ?? 0) / 95)))}
+                  value={section.content ?? ""}
                   onChange={(e) => updateSection(idx, e.target.value)}
                   className="w-full rounded-lg border border-line-subtle bg-surface p-3 text-sm leading-relaxed text-ink transition focus:border-brand-600 focus-visible:ring-2 focus-visible:ring-focus-ring"
                 />

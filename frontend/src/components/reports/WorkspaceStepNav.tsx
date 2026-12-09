@@ -11,7 +11,7 @@ export function WorkspaceStepNav() {
       <ol className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {WORKSPACE_STEPS.map((item) => {
           const isCurrent = step === item.id;
-          const isStepDisabled = item.id === 4 && report.generated_sections.length === 0;
+          const isStepDisabled = item.id === 4 && (report.generated_sections?.length ?? 0) === 0;
 
           return (
             <li key={item.id}>

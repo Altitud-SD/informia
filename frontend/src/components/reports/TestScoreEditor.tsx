@@ -41,6 +41,8 @@ export function TestScoreEditor({
   }
 
   const rawScores = testResult.raw_scores || {};
+  const variants = template.variants ?? [];
+  const groups = template.groups ?? [];
 
   function setFieldValue(key: string, value: TestRawScoreValue) {
     onChange({
@@ -121,14 +123,14 @@ export function TestScoreEditor({
         </button>
 
         <div className="flex items-center gap-2">
-          {template.variants.length > 0 && (
+          {variants.length > 0 && (
             <select
               aria-label={`Variante de ${template.short_name}`}
-              value={testResult.variant ?? template.variants[0]}
+              value={testResult.variant ?? variants[0]}
               onChange={(e) => onChange({ ...testResult, variant: e.target.value })}
               className="min-h-[36px] rounded-md border border-line-subtle bg-surface-hover px-2 py-1 text-xs text-ink-secondary"
             >
-              {template.variants.map((variant) => (
+              {variants.map((variant) => (
                 <option key={variant} value={variant}>
                   {variant}
                 </option>
@@ -149,7 +151,7 @@ export function TestScoreEditor({
 
       {expanded && (
         <div className="space-y-5 p-4">
-          {template.groups.map((group) => (
+          {groups.map((group) => (
             <fieldset key={group.id} className="space-y-2">
               <legend className="text-xs font-semibold uppercase tracking-wide text-ink-muted">
                 {group.label}
@@ -161,7 +163,7 @@ export function TestScoreEditor({
           <TextAreaField
             label="Observación clínica puntual durante esta prueba"
             rows={2}
-            value={testResult.behavioral_observation}
+            value={testResult.behavioral_observation ?? ""}
             onChange={(e) =>
               onChange({ ...testResult, behavioral_observation: e.target.value })
             }

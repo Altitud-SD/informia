@@ -1,8 +1,14 @@
 import { ProfileChartSvg } from "@/components/reports/ProfileChartSvg";
 import type { ComputedTestAnalysis } from "@/types";
 
-export function TestAnalysisSummary({ analysis }: { analysis: ComputedTestAnalysis }) {
-  if (!analysis || analysis.summary_lines.length === 0) {
+export function TestAnalysisSummary({ analysis }: { analysis?: ComputedTestAnalysis | null }) {
+  const summaryLines = analysis?.summary_lines ?? [];
+  const discrepancies = analysis?.discrepancies ?? [];
+  const strengths = analysis?.strengths ?? [];
+  const weaknesses = analysis?.weaknesses ?? [];
+  const chartSeries = analysis?.chart_series ?? [];
+
+  if (summaryLines.length === 0) {
     return null;
   }
 
@@ -13,17 +19,17 @@ export function TestAnalysisSummary({ analysis }: { analysis: ComputedTestAnalys
     >
       <h4 className="text-xs font-semibold text-brand-soft-ink">Lectura automática de baremos</h4>
 
-      {analysis.discrepancies.length > 0 && (
+      {discrepancies.length > 0 && (
         <ul className="mt-1 list-disc pl-4 text-xs font-medium text-warning-ink">
-          {analysis.discrepancies.map((discrepancy, idx) => (
+          {discrepancies.map((discrepancy, idx) => (
             <li key={idx}>{discrepancy}</li>
           ))}
         </ul>
       )}
 
-      {(analysis.strengths.length > 0 || analysis.weaknesses.length > 0) && (
+      {(strengths.length > 0 || weaknesses.length > 0) && (
         <ul className="mt-1.5 flex flex-wrap gap-1.5">
-          {analysis.strengths.slice(0, 4).map((strength, idx) => (
+          {strengths.slice(0, 4).map((strength, idx) => (
             <li
               key={`s-${idx}`}
               className="rounded border border-success-border bg-success-bg px-2 py-0.5 text-[11px] font-medium text-success-ink"
@@ -31,7 +37,7 @@ export function TestAnalysisSummary({ analysis }: { analysis: ComputedTestAnalys
               + {strength}
             </li>
           ))}
-          {analysis.weaknesses.slice(0, 6).map((weakness, idx) => (
+          {weaknesses.slice(0, 6).map((weakness, idx) => (
             <li
               key={`w-${idx}`}
               className="rounded border border-danger-border bg-danger-bg px-2 py-0.5 text-[11px] font-medium text-danger-ink"
@@ -42,7 +48,7 @@ export function TestAnalysisSummary({ analysis }: { analysis: ComputedTestAnalys
         </ul>
       )}
 
-      {analysis.chart_series.length > 1 && <ProfileChartSvg series={analysis.chart_series} />}
+      {chartSeries.length > 1 && <ProfileChartSvg series={chartSeries} />}
     </aside>
   );
 }

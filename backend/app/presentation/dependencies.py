@@ -5,6 +5,7 @@ from app.application.use_cases import (
     CatalogUseCase,
     ComputeReportUseCase,
     ExportReportDocxUseCase,
+    ExtractStyleExampleUseCase,
     GenerateReportUseCase,
     RegenerateSectionUseCase,
     ReportComputationCoordinator,
@@ -16,6 +17,7 @@ from app.infrastructure.auth.supabase_token_verifier import SupabaseTokenVerifie
 from app.infrastructure.config import get_settings
 from app.infrastructure.events.in_memory_bus import InMemoryEventBus
 from app.infrastructure.export.docx_report_exporter import DocxReportExporter
+from app.infrastructure.extractors.document_text_extractor import DocumentTextExtractor
 from app.infrastructure.persistence.json_catalog_repository import JsonCatalogRepository
 from app.infrastructure.persistence.supabase_reports_repository import SupabaseReportsRepository
 
@@ -29,6 +31,7 @@ class AppContainer:
         self.reports_repo = SupabaseReportsRepository(self.settings)
         self.ai_generator = GeminiReportGenerator(self.settings)
         self.docx_exporter = DocxReportExporter()
+        self.document_extractor = DocumentTextExtractor()
         self.scoring_engine = ScoringEngine()
         self.coordinator = ReportComputationCoordinator(
             reports_repo=self.reports_repo,
@@ -99,3 +102,9 @@ def get_export_report_docx_use_case(
         exporter=container.docx_exporter,
         event_bus=container.event_bus,
     )
+
+
+def get_extract_style_example_use_case(
+    container: AppContainer = Depends(get_container),
+) -> ExtractStyleExampleUseCase:
+    return ExtractStyleExampleUseCase(extractor=container.document_extractor)

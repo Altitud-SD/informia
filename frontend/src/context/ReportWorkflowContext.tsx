@@ -6,6 +6,8 @@ import { useTestCatalog } from "@/hooks/useTestCatalog";
 import { reportsService } from "@/services/reportsService";
 import { formatErrorMessage } from "@/utils/errorMessages";
 import { triggerBrowserDownload } from "@/utils/fileDownload";
+import { rememberClinic } from "@/utils/clinicDirectory";
+import { getIncludeSignatureDataPreference } from "@/utils/profilePreferences";
 import type {
   ClinicalPerception,
   GeneratedSection,
@@ -157,6 +159,10 @@ export function ReportWorkflowProvider({
           },
           testResults
         );
+        const clinicName = report.clinical_perception.clinic_name?.trim() ?? "";
+        if (clinicName) {
+          rememberClinic(userId, clinicName, report.clinical_perception.clinic_address ?? "");
+        }
         if (showToast) {
           setFeedback({ variant: "success", text: "Cambios guardados en Supabase." });
         }
@@ -312,7 +318,12 @@ export function ReportWorkflowProvider({
     setFeedback({ variant: "info", text: "Armando archivo Word (.docx)..." });
     try {
       const fallbackFilename = `Informe_${patient.full_name.replace(/\s+/g, "_")}.docx`;
-      const exported = await reportsService.exportDocx(report.id, fallbackFilename);
+      const includeSignatureData = getIncludeSignatureDataPreference(userId);
+      const exported = await reportsService.exportDocx(
+        report.id,
+        fallbackFilename,
+        includeSignatureData
+      );
       triggerBrowserDownload(exported.blob, exported.filename);
       setFeedback({ variant: "success", text: "Word descargado correctamente." });
     } catch (err) {

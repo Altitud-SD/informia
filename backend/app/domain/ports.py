@@ -123,3 +123,9 @@ class EventBusPort(ABC):
     @abstractmethod
     def publish(self, event: DomainEvent) -> None:
         raise NotImplementedError
+
+
+class StyleDocumentExtractorPort(ABC):
+    @abstractmethod
+    def extract_text(self, filename: str, content_bytes: bytes) -> str:
+        raise NotImplementedError

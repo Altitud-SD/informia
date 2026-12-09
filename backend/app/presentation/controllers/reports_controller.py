@@ -73,10 +73,15 @@ def regenerate_section(
 @router.get("/{report_id}/export/docx")
 def export_report_docx(
     report_id: str,
+    include_signature_data: bool = True,
     user: AuthenticatedUser = Depends(get_current_user),
     use_case: ExportReportDocxUseCase = Depends(get_export_report_docx_use_case),
 ) -> StreamingResponse:
-    result = use_case.execute(user, report_id)
+    result = use_case.execute(
+        user,
+        report_id,
+        include_signature_data=include_signature_data,
+    )
     return StreamingResponse(
         result.stream,
         media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",

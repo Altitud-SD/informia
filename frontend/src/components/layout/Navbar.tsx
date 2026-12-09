@@ -57,8 +57,7 @@ export function Navbar({ userEmail }: { userEmail?: string }) {
                   }`}
                 >
                   <Settings className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span className="hidden xs:inline sm:inline">Mi Perfil y Estilo</span>
-                  <span className="xs:hidden sm:hidden">Perfil</span>
+                  <span>Mi Perfil</span>
                 </Link>
               </li>
             </ul>

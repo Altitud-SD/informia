@@ -9,11 +9,17 @@ export function DashboardFilters({
   onSearchChange,
   statusFilter,
   onStatusFilterChange,
+  clinicFilter,
+  onClinicFilterChange,
+  clinicOptions,
 }: {
   search: string;
   onSearchChange: (value: string) => void;
   statusFilter: ReportStatus | "all";
   onStatusFilterChange: (value: ReportStatus | "all") => void;
+  clinicFilter: string;
+  onClinicFilterChange: (value: string) => void;
+  clinicOptions: string[];
 }) {
   return (
     <form
@@ -36,6 +42,20 @@ export function DashboardFilters({
           className="min-h-[40px] w-full rounded-lg border border-line-subtle bg-surface py-2 pr-3 pl-9 text-sm text-ink placeholder:text-ink-muted transition focus:border-brand-600 focus-visible:ring-2 focus-visible:ring-focus-ring"
         />
       </div>
+
+      <select
+        aria-label="Filtrar por consultorio"
+        value={clinicFilter}
+        onChange={(e) => onClinicFilterChange(e.target.value)}
+        className="min-h-[40px] rounded-lg border border-line-subtle bg-surface px-3 py-2 text-sm text-ink-secondary transition focus:border-brand-600 focus-visible:ring-2 focus-visible:ring-focus-ring"
+      >
+        <option value="all">Todos los consultorios</option>
+        {clinicOptions.map((clinicName) => (
+          <option key={clinicName} value={clinicName}>
+            {clinicName}
+          </option>
+        ))}
+      </select>
 
       <select
         aria-label="Filtrar por estado"

@@ -29,6 +29,9 @@ export function DashboardView({
     setSearch,
     statusFilter,
     changeStatusFilter,
+    clinicFilter,
+    setClinicFilter,
+    clinicOptions,
     loadingReports,
     newReportModalOpen,
     setNewReportModalOpen,
@@ -39,7 +42,7 @@ export function DashboardView({
     clearErrorMessage,
     addCreatedPatient,
     confirmDeleteReport,
-  } = useDashboardReports(initialPatients, initialReports);
+  } = useDashboardReports(userId, initialPatients, initialReports);
 
   return (
     <section className="space-y-6">
@@ -50,6 +53,9 @@ export function DashboardView({
         onSearchChange={setSearch}
         statusFilter={statusFilter}
         onStatusFilterChange={(next) => void changeStatusFilter(next)}
+        clinicFilter={clinicFilter}
+        onClinicFilterChange={setClinicFilter}
+        clinicOptions={clinicOptions}
       />
 
       {errorMessage && (

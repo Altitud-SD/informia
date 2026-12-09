@@ -158,14 +158,16 @@ class DocxReportExporter(DocumentExporterPort):
             section.left_margin = Inches(0.9)
             section.right_margin = Inches(0.9)
 
-        header_p = doc.add_paragraph()
-        header_p.alignment = WD_ALIGN_PARAGRAPH.RIGHT
-        header_p.paragraph_format.space_after = Pt(12)
-        for line in aggregate.profile.display_header_lines():
-            run = header_p.add_run(line + "\n")
-            run.font.name = "Calibri"
-            run.font.size = Pt(9.5)
-            run.font.color.rgb = PRIMARY_COLOR
+        header_lines = aggregate.display_clinic_header_lines()
+        if header_lines:
+            header_p = doc.add_paragraph()
+            header_p.alignment = WD_ALIGN_PARAGRAPH.RIGHT
+            header_p.paragraph_format.space_after = Pt(12)
+            for line in header_lines:
+                run = header_p.add_run(line + "\n")
+                run.font.name = "Calibri"
+                run.font.size = Pt(9.5)
+                run.font.color.rgb = PRIMARY_COLOR
 
         title_p = doc.add_paragraph()
         title_p.alignment = WD_ALIGN_PARAGRAPH.CENTER

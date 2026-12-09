@@ -5,6 +5,8 @@ from uuid import UUID
 from app.application.dtos import (
     ComputeReportResult,
     ExportReportDocxResult,
+    ExtractStyleExampleCommand,
+    ExtractStyleExampleResult,
     GenerateReportResult,
     RegenerateSectionCommand,
     RegenerateSectionResult,
@@ -31,6 +33,7 @@ from app.domain.ports import (
     EventBusPort,
     ReportGeneratorPort,
     ReportsRepositoryPort,
+    StyleDocumentExtractorPort,
 )
 from app.domain.services.anonymizer import (
     PATIENT_TOKEN,
@@ -335,7 +338,12 @@ class ExportReportDocxUseCase:
         self._exporter = exporter
         self._event_bus = event_bus
 
-    def execute(self, user: AuthenticatedUser, report_id: str) -> ExportReportDocxResult:
+    def execute(
+        self,
+        user: AuthenticatedUser,
+        report_id: str,
+        include_signature_data: bool = True,
+    ) -> ExportReportDocxResult:
         normalized_id = _validate_uuid(report_id, ErrorCode.INVALID_REPORT_ID, "informe")
         aggregate = self._reports_repo.load_export_aggregate(user, normalized_id)
 
@@ -348,6 +356,9 @@ class ExportReportDocxUseCase:
             test_results=aggregate.test_results,
         )
         aggregate.report.age_at_evaluation = age_str
+
+        if not include_signature_data:
+            aggregate.profile = aggregate.profile.without_document_identity()
 
         signature_bytes = self._reports_repo.download_signature(
             user, aggregate.profile.signature_path
@@ -366,3 +377,33 @@ class ExportReportDocxUseCase:
             )
         )
         return ExportReportDocxResult(stream=stream, filename=filename)
+
+
+class ExtractStyleExampleUseCase:
+    MAX_FILE_BYTES = 5 * 1024 * 1024
+    MAX_EXTRACTED_CHARS = 6000
+
+    def __init__(self, extractor: StyleDocumentExtractorPort) -> None:
+        self._extractor = extractor
+
+    def execute(self, command: ExtractStyleExampleCommand) -> ExtractStyleExampleResult:
+        if not command.content_bytes:
+            raise ValidationDomainError(
+                ErrorCode.STYLE_FILE_EMPTY_TEXT,
+                "El archivo seleccionado está vacío.",
+            )
+        if len(command.content_bytes) > self.MAX_FILE_BYTES:
+            raise ValidationDomainError(
+                ErrorCode.STYLE_FILE_TOO_LARGE,
+                "El archivo supera el límite máximo permitido de 5 MB.",
+            )
+
+        extracted = self._extractor.extract_text(command.filename, command.content_bytes)
+        truncated = len(extracted) > self.MAX_EXTRACTED_CHARS
+        final_text = extracted[: self.MAX_EXTRACTED_CHARS].rstrip() if truncated else extracted
+        return ExtractStyleExampleResult(
+            filename=command.filename,
+            extracted_text=final_text,
+            char_count=len(final_text),
+            truncated=truncated,
+        )

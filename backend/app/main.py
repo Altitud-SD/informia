@@ -3,6 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.infrastructure.config import get_settings
 from app.presentation.controllers.catalog_controller import router as catalog_router
+from app.presentation.controllers.profile_controller import router as profile_router
 from app.presentation.controllers.reports_controller import router as reports_router
 from app.presentation.error_handlers import register_exception_handlers
 
@@ -26,6 +27,7 @@ def create_app() -> FastAPI:
         return {"status": "ok"}
 
     application.include_router(catalog_router)
+    application.include_router(profile_router)
     application.include_router(reports_router)
     return application
 

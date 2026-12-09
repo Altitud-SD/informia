@@ -56,8 +56,9 @@ class ApiClient {
   ): Promise<Response> {
     const { method = "GET", body, headers = {}, requiresAuth = true, signal } = options;
     const requestHeaders = new Headers(headers);
+    const isFormData = typeof FormData !== "undefined" && body instanceof FormData;
 
-    if (includeJsonContentType && body !== undefined && !requestHeaders.has("Content-Type")) {
+    if (includeJsonContentType && body !== undefined && !isFormData && !requestHeaders.has("Content-Type")) {
       requestHeaders.set("Content-Type", "application/json");
     }
 
@@ -68,11 +69,14 @@ class ApiClient {
 
     const url = `${this.baseUrl}${path.startsWith("/") ? path : `/${path}`}`;
 
+    const serializedBody =
+      body === undefined ? undefined : isFormData ? body : JSON.stringify(body);
+
     try {
       return await fetch(url, {
         method,
         headers: requestHeaders,
-        body: body !== undefined ? JSON.stringify(body) : undefined,
+        body: serializedBody,
         signal,
       });
     } catch (err) {

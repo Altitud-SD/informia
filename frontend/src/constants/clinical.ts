@@ -11,6 +11,8 @@ export const DEFAULT_CLINICAL_PERCEPTION: ClinicalPerception = {
   key_family_notes: "",
   key_school_notes: "",
   referrals: [],
+  clinic_name: "",
+  clinic_address: "",
 };
 
 export const REFERRAL_OPTIONS = [

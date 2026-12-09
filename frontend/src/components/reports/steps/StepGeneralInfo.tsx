@@ -1,12 +1,42 @@
 "use client";
 
+import { useEffect, useId, useState } from "react";
+import { Building2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { CardSection } from "@/components/ui/Card";
 import { TextAreaField, TextField } from "@/components/ui/FormField";
 import { useReportWorkspace } from "@/hooks/useReportWorkspace";
+import {
+  findClinicAddress,
+  loadSavedClinics,
+  type SavedClinic,
+} from "@/utils/clinicDirectory";
 
 export function StepGeneralInfo() {
-  const { report, updateReportField, saveAll, setStep } = useReportWorkspace();
+  const { userId, report, updateReportField, updatePerception, saveAll, setStep } =
+    useReportWorkspace();
+  const datalistId = useId();
+  const [savedClinics, setSavedClinics] = useState<SavedClinic[]>([]);
+
+  useEffect(() => {
+    setSavedClinics(loadSavedClinics(userId));
+  }, [userId]);
+
+  const clinicName = report.clinical_perception.clinic_name ?? "";
+  const clinicAddress = report.clinical_perception.clinic_address ?? "";
+
+  function handleClinicNameChange(nextName: string) {
+    updatePerception("clinic_name", nextName);
+    const matchedAddress = findClinicAddress(savedClinics, nextName);
+    if (matchedAddress !== null) {
+      updatePerception("clinic_address", matchedAddress);
+    }
+  }
+
+  function handleSelectSavedClinic(clinic: SavedClinic) {
+    updatePerception("clinic_name", clinic.name);
+    updatePerception("clinic_address", clinic.address);
+  }
 
   function handleContinue() {
     void saveAll(false);
@@ -49,6 +79,61 @@ export function StepGeneralInfo() {
             onChange={(e) => updateReportField("referral_source", e.target.value)}
             placeholder="Ej. A pedido de la familia y neurólogo tratante"
           />
+        </div>
+
+        <div className="space-y-3 rounded-xl border border-line-subtle bg-surface-hover p-4">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <TextField
+                label="Consultorio"
+                type="text"
+                list={datalistId}
+                value={clinicName}
+                onChange={(e) => handleClinicNameChange(e.target.value)}
+                placeholder="Ej. Consultorios Pellegrini"
+              />
+              <datalist id={datalistId}>
+                {savedClinics.map((clinic) => (
+                  <option key={clinic.name} value={clinic.name} />
+                ))}
+              </datalist>
+            </div>
+
+            <TextField
+              label="Dirección del consultorio"
+              type="text"
+              value={clinicAddress}
+              onChange={(e) => updatePerception("clinic_address", e.target.value)}
+              placeholder="Ej. Pellegrini 889"
+            />
+          </div>
+
+          {savedClinics.length > 0 && (
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-ink-muted">
+                <Building2 className="h-3.5 w-3.5" aria-hidden="true" />
+                Consultorios guardados:
+              </span>
+              {savedClinics.map((clinic) => {
+                const isSelected =
+                  clinicName.trim().toLowerCase() === clinic.name.toLowerCase();
+                return (
+                  <button
+                    key={clinic.name}
+                    type="button"
+                    onClick={() => handleSelectSavedClinic(clinic)}
+                    className={`min-h-[28px] rounded-full border px-2.5 py-0.5 text-[11px] font-semibold transition ${
+                      isSelected
+                        ? "border-brand-cta bg-brand-cta text-ink-inverse"
+                        : "border-line bg-surface text-ink-secondary hover:bg-surface-subtle"
+                    }`}
+                  >
+                    {clinic.name}
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
 
         <TextAreaField

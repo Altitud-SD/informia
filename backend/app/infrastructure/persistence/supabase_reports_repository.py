@@ -44,7 +44,7 @@ CASE_SELECT = (
 
 EXPORT_SELECT = (
     "id, owner_id, patient_id, status, report_title, evaluation_date, "
-    "age_at_evaluation, education_snapshot, generated_sections, "
+    "age_at_evaluation, education_snapshot, clinical_perception, generated_sections, "
     "patients!inner(id, full_name, birth_date, gender, school_name, education_level), "
     "report_test_results(id, template_code, variant, display_order, raw_scores, behavioral_observation)"
 )
@@ -99,6 +99,8 @@ def _map_clinical_perception(raw: dict[str, Any] | None) -> ClinicalPerception:
         key_family_notes=str(data.get("key_family_notes") or ""),
         key_school_notes=str(data.get("key_school_notes") or ""),
         referrals=tuple(str(r) for r in (data.get("referrals") or []) if r),
+        clinic_name=str(data.get("clinic_name") or ""),
+        clinic_address=str(data.get("clinic_address") or ""),
     )
 
 
@@ -374,7 +376,7 @@ class SupabaseReportsRepository(ReportsRepositoryPort):
             referral_source="",
             reason_for_consultation="",
             attitude_during_eval="",
-            clinical_perception=_map_clinical_perception(None),
+            clinical_perception=_map_clinical_perception(raw_report.get("clinical_perception")),
             generated_sections=sections,
         )
         return ReportAggregate(

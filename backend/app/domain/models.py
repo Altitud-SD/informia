@@ -87,6 +87,18 @@ class ProfessionalProfile:
             if line and line.strip()
         )
 
+    def without_document_identity(self) -> "ProfessionalProfile":
+        return ProfessionalProfile(
+            full_name="",
+            title="",
+            license_info="",
+            clinic_header="",
+            contact_email="",
+            phone="",
+            signature_path=self.signature_path,
+            style_examples=self.style_examples,
+        )
+
 
 @dataclass(frozen=True)
 class Patient:
@@ -114,6 +126,8 @@ class ClinicalPerception:
     key_family_notes: str
     key_school_notes: str
     referrals: tuple[str, ...]
+    clinic_name: str = ""
+    clinic_address: str = ""
 
     def has_meaningful_content(self) -> bool:
         return bool(
@@ -274,6 +288,19 @@ class ReportAggregate:
     def build_export_filename(self) -> str:
         safe_name = (self.patient.full_name or "Paciente").strip().replace(" ", "_")
         return f"Informe_{safe_name}.docx"
+
+    def display_clinic_header_lines(self) -> tuple[str, ...]:
+        clinic_lines = tuple(
+            line.strip()
+            for line in (
+                self.report.clinical_perception.clinic_name,
+                self.report.clinical_perception.clinic_address,
+            )
+            if line and line.strip()
+        )
+        if clinic_lines:
+            return clinic_lines
+        return self.profile.display_header_lines()
 
 
 @dataclass

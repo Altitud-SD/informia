@@ -15,6 +15,8 @@ export interface ClinicalPerception {
   key_family_notes: string;
   key_school_notes: string;
   referrals: string[];
+  clinic_name?: string;
+  clinic_address?: string;
 }
 
 export interface GeneratedSection {

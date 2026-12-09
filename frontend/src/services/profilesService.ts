@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/client";
+import { apiClient } from "@/services/api/apiClient";
 import { toSupabaseApiError } from "@/services/api/supabaseError";
-import type { ProfessionalProfile } from "@/types";
+import type { ExtractStyleExampleResponse, ProfessionalProfile } from "@/types";
 
 export const profilesService = {
   async saveProfile(profile: ProfessionalProfile): Promise<void> {
@@ -47,5 +48,14 @@ export const profilesService = {
     }
 
     return path;
+  },
+
+  extractStyleExample(file: File): Promise<ExtractStyleExampleResponse> {
+    const formData = new FormData();
+    formData.append("file", file);
+    return apiClient.requestJson<ExtractStyleExampleResponse>("/profile/style-examples/extract", {
+      method: "POST",
+      body: formData,
+    });
   },
 };

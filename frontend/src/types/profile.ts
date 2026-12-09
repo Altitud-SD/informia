@@ -9,3 +9,10 @@ export interface ProfessionalProfile {
   signature_path: string | null;
   style_examples: string[];
 }
+
+export interface ExtractStyleExampleResponse {
+  filename: string;
+  extracted_text: string;
+  char_count: number;
+  truncated: boolean;
+}

@@ -2,8 +2,20 @@
 
 import { useId } from "react";
 
-const CONTROL_BASE =
-  "mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink placeholder:text-ink-muted transition focus:border-brand-600 focus-visible:ring-2 focus-visible:ring-focus-ring";
+const TEXTAREA_BASE =
+  "mt-1 w-full rounded-lg border border-line bg-surface px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-muted transition focus:border-brand-600 focus-visible:ring-2 focus-visible:ring-focus-ring";
+
+const FLOATING_INPUT_BASE =
+  "peer h-13 w-full rounded-lg border border-line bg-surface px-3.5 pt-5 pb-1.5 text-sm text-ink placeholder:text-transparent transition focus:border-brand-600 focus:placeholder:text-ink-muted focus-visible:ring-2 focus-visible:ring-focus-ring";
+
+const FLOATING_LABEL_BASE =
+  "pointer-events-none absolute top-2 left-3.5 origin-left text-[11px] font-semibold text-ink-muted transition-all duration-150 peer-placeholder-shown:top-1/2 peer-placeholder-shown:-translate-y-1/2 peer-placeholder-shown:text-sm peer-placeholder-shown:font-normal peer-focus:top-2 peer-focus:translate-y-0 peer-focus:text-[11px] peer-focus:font-semibold peer-focus:text-brand-primary";
+
+const STATIC_TOP_INPUT_BASE =
+  "peer h-13 w-full rounded-lg border border-line bg-surface px-3.5 pt-5 pb-1.5 text-sm text-ink transition focus:border-brand-600 focus-visible:ring-2 focus-visible:ring-focus-ring";
+
+const STATIC_TOP_LABEL_BASE =
+  "pointer-events-none absolute top-2 left-3.5 text-[11px] font-semibold text-ink-muted peer-focus:text-brand-primary";
 
 export function FormField({
   label,
@@ -47,6 +59,8 @@ export function TextField({
   hint,
   required,
   id,
+  type = "text",
+  placeholder,
   className = "",
   ...inputProps
 }: React.InputHTMLAttributes<HTMLInputElement> & {
@@ -56,24 +70,38 @@ export function TextField({
   const generatedId = useId();
   const fieldId = id ?? generatedId;
   const hintId = hint ? `${fieldId}-hint` : undefined;
+  const isFixedTopType = type === "date" || type === "time" || type === "datetime-local";
 
   return (
-    <FormField
-      label={label}
-      htmlFor={fieldId}
-      hint={hint}
-      hintId={hintId}
-      required={required}
-      className={className}
-    >
-      <input
-        id={fieldId}
-        required={required}
-        aria-describedby={hintId}
-        className={CONTROL_BASE}
-        {...inputProps}
-      />
-    </FormField>
+    <div className={className}>
+      <div className="relative">
+        <input
+          id={fieldId}
+          type={type}
+          required={required}
+          placeholder={isFixedTopType ? placeholder : placeholder || " "}
+          aria-describedby={hintId}
+          className={isFixedTopType ? STATIC_TOP_INPUT_BASE : FLOATING_INPUT_BASE}
+          {...inputProps}
+        />
+        <label
+          htmlFor={fieldId}
+          className={isFixedTopType ? STATIC_TOP_LABEL_BASE : FLOATING_LABEL_BASE}
+        >
+          {label}
+          {required && (
+            <span className="ml-0.5 text-danger-ink" aria-hidden="true">
+              *
+            </span>
+          )}
+        </label>
+      </div>
+      {hint && (
+        <p id={hintId} className="mt-1 text-xs text-ink-muted">
+          {hint}
+        </p>
+      )}
+    </div>
   );
 }
 
@@ -107,7 +135,7 @@ export function TextAreaField({
         id={fieldId}
         required={required}
         aria-describedby={hintId}
-        className={`${CONTROL_BASE} leading-relaxed ${textareaClassName}`}
+        className={`${TEXTAREA_BASE} leading-relaxed ${textareaClassName}`}
         {...textareaProps}
       />
     </FormField>
@@ -131,23 +159,31 @@ export function SelectField({
   const hintId = hint ? `${fieldId}-hint` : undefined;
 
   return (
-    <FormField
-      label={label}
-      htmlFor={fieldId}
-      hint={hint}
-      hintId={hintId}
-      required={required}
-      className={className}
-    >
-      <select
-        id={fieldId}
-        required={required}
-        aria-describedby={hintId}
-        className={CONTROL_BASE}
-        {...selectProps}
-      >
-        {children}
-      </select>
-    </FormField>
+    <div className={className}>
+      <div className="relative">
+        <select
+          id={fieldId}
+          required={required}
+          aria-describedby={hintId}
+          className={STATIC_TOP_INPUT_BASE}
+          {...selectProps}
+        >
+          {children}
+        </select>
+        <label htmlFor={fieldId} className={STATIC_TOP_LABEL_BASE}>
+          {label}
+          {required && (
+            <span className="ml-0.5 text-danger-ink" aria-hidden="true">
+              *
+            </span>
+          )}
+        </label>
+      </div>
+      {hint && (
+        <p id={hintId} className="mt-1 text-xs text-ink-muted">
+          {hint}
+        </p>
+      )}
+    </div>
   );
 }

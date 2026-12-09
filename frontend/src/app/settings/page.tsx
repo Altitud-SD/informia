@@ -6,7 +6,7 @@ import { createServerSupabase } from "@/lib/supabase/server";
 import type { ProfessionalProfile } from "@/types";
 
 export const metadata: Metadata = {
-  title: "Mi Perfil y Estilo",
+  title: "Mi Perfil",
   robots: { index: false, follow: false },
 };
 

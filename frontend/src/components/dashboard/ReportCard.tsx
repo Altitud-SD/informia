@@ -15,6 +15,7 @@ export function ReportCard({
   onRequestDelete: (report: Report) => void;
 }) {
   const patientName = report.patients?.full_name ?? "Paciente";
+  const clinicName = report.clinical_perception?.clinic_name?.trim();
 
   return (
     <CardArticle className="flex flex-col justify-between gap-4 p-4 transition hover:border-brand-soft-border sm:flex-row sm:items-center">
@@ -34,16 +35,10 @@ export function ReportCard({
               </time>
             </dd>
           </div>
-          {report.age_at_evaluation && (
+          {clinicName && (
             <div className="flex gap-1">
-              <dt className="sr-only">Edad al evaluar</dt>
-              <dd>Edad: {report.age_at_evaluation}</dd>
-            </div>
-          )}
-          {report.education_snapshot && (
-            <div className="flex gap-1">
-              <dt className="sr-only">Escolaridad</dt>
-              <dd>{report.education_snapshot}</dd>
+              <dt className="sr-only">Consultorio</dt>
+              <dd>Consultorio: {clinicName}</dd>
             </div>
           )}
         </dl>

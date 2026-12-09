@@ -138,9 +138,17 @@ export const reportsService = {
     );
   },
 
-  exportDocx(reportId: string, fallbackFilename: string): Promise<ExportedFilePayload> {
-    return apiClient.requestBlob(`/reports/${reportId}/export/docx`, fallbackFilename, {
-      method: "GET",
-    });
+  exportDocx(
+    reportId: string,
+    fallbackFilename: string,
+    includeSignatureData = true
+  ): Promise<ExportedFilePayload> {
+    return apiClient.requestBlob(
+      `/reports/${reportId}/export/docx?include_signature_data=${includeSignatureData}`,
+      fallbackFilename,
+      {
+        method: "GET",
+      }
+    );
   },
 };

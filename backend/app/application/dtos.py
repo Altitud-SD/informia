@@ -32,3 +32,17 @@ class RegenerateSectionResult:
 class ExportReportDocxResult:
     stream: BytesIO
     filename: str
+
+
+@dataclass(frozen=True)
+class ExtractStyleExampleCommand:
+    filename: str
+    content_bytes: bytes
+
+
+@dataclass(frozen=True)
+class ExtractStyleExampleResult:
+    filename: str
+    extracted_text: str
+    char_count: int
+    truncated: bool

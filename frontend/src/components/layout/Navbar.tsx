@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { FileText, LogOut, Settings } from "lucide-react";
+import { BrandMark } from "@/components/ui/BrandMark";
+import { Button } from "@/components/ui/Button";
 import { useAuth } from "@/hooks/useAuth";
 
 export function Navbar({ userEmail }: { userEmail?: string }) {
@@ -17,54 +19,64 @@ export function Navbar({ userEmail }: { userEmail?: string }) {
     router.refresh();
   }
 
+  const isReportsActive = pathname.startsWith("/dashboard") || pathname.startsWith("/reports");
+  const isSettingsActive = pathname.startsWith("/settings");
+
   return (
     <header className="no-print sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
         <div className="flex items-center gap-6">
-          <Link href="/dashboard" className="flex items-center gap-2 font-semibold text-slate-900">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-700 text-sm font-bold text-white">
-              In
-            </span>
-            <span className="text-lg tracking-tight">Informia</span>
+          <Link href="/dashboard" aria-label="Ir al panel de Informia">
+            <BrandMark size="sm" />
           </Link>
 
-          <nav className="flex items-center gap-1 text-sm">
-            <Link
-              href="/dashboard"
-              className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 font-medium transition ${
-                pathname.startsWith("/dashboard") || pathname.startsWith("/reports")
-                  ? "bg-brand-50 text-brand-700"
-                  : "text-slate-600 hover:bg-slate-100"
-              }`}
-            >
-              <FileText className="h-4 w-4" />
-              Informes
-            </Link>
-            <Link
-              href="/settings"
-              className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 font-medium transition ${
-                pathname.startsWith("/settings")
-                  ? "bg-brand-50 text-brand-700"
-                  : "text-slate-600 hover:bg-slate-100"
-              }`}
-            >
-              <Settings className="h-4 w-4" />
-              Mi Perfil y Estilo
-            </Link>
+          <nav aria-label="Navegación principal">
+            <ul className="flex items-center gap-1 text-sm">
+              <li>
+                <Link
+                  href="/dashboard"
+                  aria-current={isReportsActive ? "page" : undefined}
+                  className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 font-medium transition ${
+                    isReportsActive
+                      ? "bg-brand-50 text-brand-700"
+                      : "text-slate-600 hover:bg-slate-100"
+                  }`}
+                >
+                  <FileText className="h-4 w-4" aria-hidden="true" />
+                  Informes
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/settings"
+                  aria-current={isSettingsActive ? "page" : undefined}
+                  className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 font-medium transition ${
+                    isSettingsActive
+                      ? "bg-brand-50 text-brand-700"
+                      : "text-slate-600 hover:bg-slate-100"
+                  }`}
+                >
+                  <Settings className="h-4 w-4" aria-hidden="true" />
+                  Mi Perfil y Estilo
+                </Link>
+              </li>
+            </ul>
           </nav>
         </div>
 
-        <div className="flex items-center gap-3">
-          {displayEmail && <span className="hidden text-xs text-slate-500 sm:inline">{displayEmail}</span>}
-          <button
-            type="button"
-            onClick={handleLogout}
-            className="flex items-center gap-1.5 rounded-md border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-100"
+        <aside className="flex items-center gap-3">
+          {displayEmail && (
+            <span className="hidden text-xs text-slate-500 sm:inline">{displayEmail}</span>
+          )}
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => void handleLogout()}
+            icon={<LogOut className="h-3.5 w-3.5" aria-hidden="true" />}
           >
-            <LogOut className="h-3.5 w-3.5" />
             Salir
-          </button>
-        </div>
+          </Button>
+        </aside>
       </div>
     </header>
   );

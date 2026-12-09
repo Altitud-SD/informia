@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
-import { createServerSupabase } from "@/lib/supabase/server";
-import { Navbar } from "@/components/layout/Navbar";
 import { DashboardView } from "@/components/dashboard/DashboardView";
+import { AppShellLayout } from "@/layouts/AppShellLayout";
+import { createServerSupabase } from "@/lib/supabase/server";
 import type { Patient, Report } from "@/types";
 
 export default async function DashboardPage() {
@@ -23,15 +23,12 @@ export default async function DashboardPage() {
   ]);
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <Navbar userEmail={user.email} />
-      <main className="mx-auto max-w-6xl px-4 py-8">
-        <DashboardView
-          userId={user.id}
-          initialPatients={(patients ?? []) as Patient[]}
-          initialReports={(reports ?? []) as Report[]}
-        />
-      </main>
-    </div>
+    <AppShellLayout userEmail={user.email}>
+      <DashboardView
+        userId={user.id}
+        initialPatients={(patients ?? []) as Patient[]}
+        initialReports={(reports ?? []) as Report[]}
+      />
+    </AppShellLayout>
   );
 }

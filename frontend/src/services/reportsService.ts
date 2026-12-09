@@ -1,125 +1,146 @@
 import { createClient } from "@/lib/supabase/client";
-import { apiRequestBlob, apiRequestJson } from "@/services/httpClient";
-import type { GeneratedSection, Report, ReportTestResult } from "@/types";
+import { apiClient } from "@/services/api/apiClient";
+import { toSupabaseApiError } from "@/services/api/supabaseError";
+import type {
+  ComputeReportResponse,
+  CreateReportInput,
+  CreateTestResultInput,
+  DashboardReportFilters,
+  ExportedFilePayload,
+  GenerateReportResponse,
+  RegenerateSectionRequest,
+  RegenerateSectionResponse,
+  Report,
+  ReportTestResult,
+  SaveReportDraftInput,
+} from "@/types";
 
 export const reportsService = {
-  async createReport(input: {
-    owner_id: string;
-    patient_id: string;
-    evaluation_date: string;
-    education_snapshot: string;
-  }): Promise<string> {
+  async listReports(filters: DashboardReportFilters = {}): Promise<Report[]> {
+    const supabase = createClient();
+    let query = supabase
+      .from("reports")
+      .select("*, patients(*)")
+      .order("updated_at", { ascending: false });
+
+    if (filters.status && filters.status !== "all") {
+      query = query.eq("status", filters.status);
+    }
+
+    const { data, error } = await query;
+    if (error) {
+      throw toSupabaseApiError(error, "No se pudieron obtener los informes.");
+    }
+    return (data ?? []) as Report[];
+  },
+
+  async createReport(input: CreateReportInput): Promise<string> {
     const supabase = createClient();
     const { data, error } = await supabase
       .from("reports")
       .insert(input)
       .select("id")
       .single();
-    if (error) throw new Error(error.message);
+    if (error) {
+      throw toSupabaseApiError(error, "No se pudo crear el informe.");
+    }
     return data.id as string;
   },
 
-  async deleteReport(reportId: string): Promise<void> {
+  async saveReportAndTests(
+    reportId: string,
+    draft: SaveReportDraftInput,
+    testResults: ReportTestResult[]
+  ): Promise<void> {
     const supabase = createClient();
-    const { error } = await supabase.from("reports").delete().eq("id", reportId);
-    if (error) throw new Error(error.message);
-  },
-
-  async saveReportAndTests(report: Report, testResults: ReportTestResult[]): Promise<void> {
-    const supabase = createClient();
-    const { error: repErr } = await supabase
+    const { error: reportError } = await supabase
       .from("reports")
-      .update({
-        status: report.status,
-        report_title: report.report_title,
-        evaluation_date: report.evaluation_date,
-        education_snapshot: report.education_snapshot,
-        referral_source: report.referral_source,
-        reason_for_consultation: report.reason_for_consultation,
-        attitude_during_eval: report.attitude_during_eval,
-        clinical_perception: report.clinical_perception,
-        generated_sections: report.generated_sections,
-      })
-      .eq("id", report.id);
+      .update(draft)
+      .eq("id", reportId);
+    if (reportError) {
+      throw toSupabaseApiError(reportError, "No se pudo guardar el borrador del informe.");
+    }
 
-    if (repErr) throw new Error(repErr.message);
+    if (testResults.length === 0) {
+      return;
+    }
 
-    for (let i = 0; i < testResults.length; i++) {
-      const tr = testResults[i];
-      const { error: trErr } = await supabase
-        .from("report_test_results")
-        .update({
-          variant: tr.variant,
-          display_order: i,
-          raw_scores: tr.raw_scores,
-          behavioral_observation: tr.behavioral_observation,
-        })
-        .eq("id", tr.id);
-      if (trErr) throw new Error(trErr.message);
+    const payload = testResults.map((testResult, index) => ({
+      id: testResult.id,
+      owner_id: testResult.owner_id,
+      report_id: testResult.report_id,
+      template_code: testResult.template_code,
+      variant: testResult.variant,
+      display_order: index,
+      raw_scores: testResult.raw_scores,
+      behavioral_observation: testResult.behavioral_observation,
+    }));
+
+    const { error: testsError } = await supabase
+      .from("report_test_results")
+      .upsert(payload, { onConflict: "id" });
+    if (testsError) {
+      throw toSupabaseApiError(testsError, "No se pudieron guardar los puntajes de los tests.");
     }
   },
 
-  async addTestResult(input: {
-    owner_id: string;
-    report_id: string;
-    template_code: string;
-    variant: string | null;
-    display_order: number;
-  }): Promise<ReportTestResult> {
+  async addTestResult(input: CreateTestResultInput): Promise<ReportTestResult> {
     const supabase = createClient();
     const { data, error } = await supabase
       .from("report_test_results")
-      .insert({
-        ...input,
-        raw_scores: {},
-        computed_analysis: {},
-        behavioral_observation: "",
-      })
+      .insert(input)
       .select("*")
       .single();
-    if (error) throw new Error(error.message);
+    if (error) {
+      throw toSupabaseApiError(error, "No se pudo agregar el test al informe.");
+    }
     return data as ReportTestResult;
   },
 
   async deleteTestResult(testResultId: string): Promise<void> {
     const supabase = createClient();
     const { error } = await supabase.from("report_test_results").delete().eq("id", testResultId);
-    if (error) throw new Error(error.message);
+    if (error) {
+      throw toSupabaseApiError(error, "No se pudo quitar el test del informe.");
+    }
   },
 
-  computeScores(reportId: string) {
-    return apiRequestJson<{ age_at_evaluation: string; test_results: ReportTestResult[] }>(
-      `/api/py/reports/${reportId}/compute`,
-      { method: "POST" }
-    );
+  async deleteReport(reportId: string): Promise<void> {
+    const supabase = createClient();
+    const { error } = await supabase.from("reports").delete().eq("id", reportId);
+    if (error) {
+      throw toSupabaseApiError(error, "No se pudo eliminar el informe.");
+    }
   },
 
-  generateWithAI(reportId: string) {
-    return apiRequestJson<{ age_at_evaluation: string; sections: GeneratedSection[]; status: string }>(
-      `/api/py/reports/${reportId}/generate`,
-      { method: "POST" }
-    );
+  computeReport(reportId: string): Promise<ComputeReportResponse> {
+    return apiClient.requestJson<ComputeReportResponse>(`/reports/${reportId}/compute`, {
+      method: "POST",
+    });
   },
 
-  regenerateSection(reportId: string, sectionKey: string, instruction: string) {
-    return apiRequestJson<{ sections: GeneratedSection[] }>(
-      `/api/py/reports/${reportId}/regenerate-section`,
+  generateReport(reportId: string): Promise<GenerateReportResponse> {
+    return apiClient.requestJson<GenerateReportResponse>(`/reports/${reportId}/generate`, {
+      method: "POST",
+    });
+  },
+
+  regenerateSection(
+    reportId: string,
+    payload: RegenerateSectionRequest
+  ): Promise<RegenerateSectionResponse> {
+    return apiClient.requestJson<RegenerateSectionResponse>(
+      `/reports/${reportId}/regenerate-section`,
       {
         method: "POST",
-        body: JSON.stringify({ section_key: sectionKey, instruction }),
+        body: payload,
       }
     );
   },
 
-  async downloadDocx(reportId: string, patientName: string): Promise<void> {
-    const blob = await apiRequestBlob(`/api/py/reports/${reportId}/export/docx`);
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `Informe_${patientName.trim().replace(/\s+/g, "_") || "Paciente"}.docx`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
+  exportDocx(reportId: string, fallbackFilename: string): Promise<ExportedFilePayload> {
+    return apiClient.requestBlob(`/reports/${reportId}/export/docx`, fallbackFilename, {
+      method: "GET",
+    });
   },
 };

@@ -1,13 +1,12 @@
-import { useMemo } from "react";
-import { CATEGORY_LABELS, TEST_CATALOG, getCatalogTemplate } from "@/constants/catalog";
+"use client";
+
+import { useContext } from "react";
+import { CatalogContext } from "@/context/CatalogContext";
 
 export function useTestCatalog() {
-  return useMemo(
-    () => ({
-      templates: TEST_CATALOG,
-      categoryLabels: CATEGORY_LABELS,
-      getByCode: getCatalogTemplate,
-    }),
-    []
-  );
+  const ctx = useContext(CatalogContext);
+  if (!ctx) {
+    throw new Error("useTestCatalog debe usarse dentro de <CatalogProvider>.");
+  }
+  return ctx;
 }

@@ -2,6 +2,7 @@ import type { Patient } from "./patient";
 
 export type ReportStatus = "draft" | "review" | "final";
 export type DiagnosisMode = "confirmed" | "presumptive" | "inconclusive" | "descriptive_only";
+export type ReportWorkflowStep = 1 | 2 | 3 | 4;
 
 export interface ClinicalPerception {
   hypotheses: string;
@@ -41,4 +42,43 @@ export interface Report {
   created_at: string;
   updated_at: string;
   patients?: Patient;
+}
+
+export interface CreateReportInput {
+  owner_id: string;
+  patient_id: string;
+  evaluation_date: string;
+  education_snapshot: string;
+}
+
+export interface SaveReportDraftInput {
+  status: ReportStatus;
+  report_title: string;
+  evaluation_date: string;
+  education_snapshot: string;
+  referral_source: string;
+  reason_for_consultation: string;
+  attitude_during_eval: string;
+  clinical_perception: ClinicalPerception;
+  generated_sections: GeneratedSection[];
+}
+
+export interface DashboardReportFilters {
+  search?: string;
+  status?: ReportStatus | "all";
+}
+
+export interface RegenerateSectionRequest {
+  section_key: string;
+  instruction: string;
+}
+
+export interface GenerateReportResponse {
+  age_at_evaluation: string;
+  sections: GeneratedSection[];
+  status: ReportStatus;
+}
+
+export interface RegenerateSectionResponse {
+  sections: GeneratedSection[];
 }

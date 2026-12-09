@@ -1,13 +1,10 @@
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { getSupabasePublicConfig } from "./config";
 
 export async function createServerSupabase() {
   const cookieStore = await cookies();
-  const url = (process.env.NEXT_PUBLIC_SUPABASE_URL ?? "")
-    .trim()
-    .replace(/\/+$/, "")
-    .replace(/\/rest\/v1$/i, "");
-  const anonKey = (process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "").trim();
+  const { url, anonKey } = getSupabasePublicConfig();
   if (!url || !anonKey) {
     throw new Error("Faltan variables NEXT_PUBLIC_SUPABASE_URL o NEXT_PUBLIC_SUPABASE_ANON_KEY.");
   }
@@ -23,7 +20,7 @@ export async function createServerSupabase() {
             cookieStore.set(name, value, options)
           );
         } catch {
-          // Server Components cannot mutate cookies directly
+          return;
         }
       },
     },

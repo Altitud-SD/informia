@@ -1,87 +1,82 @@
 "use client";
 
-import { Loader2, Sparkles } from "lucide-react";
-import { REFERRAL_OPTIONS } from "@/constants/clinical";
+import { useState } from "react";
+import { Sparkles } from "lucide-react";
+import { Button } from "@/components/ui/Button";
+import { CardSection } from "@/components/ui/Card";
+import { SelectField, TextAreaField, TextField } from "@/components/ui/FormField";
+import { DIAGNOSIS_MODE_OPTIONS, REFERRAL_OPTIONS } from "@/constants/clinical";
 import { useReportWorkspace } from "@/hooks/useReportWorkspace";
 import type { DiagnosisMode } from "@/types";
 
 export function StepClinicalPerception() {
-  const {
-    report,
-    codesText,
-    setCodesText,
-    generating,
-    updatePerception,
-    toggleReferral,
-    generateWithAI,
-  } = useReportWorkspace();
-
+  const { report, generating, updatePerception, toggleReferral, generateWithAI } =
+    useReportWorkspace();
   const perception = report.clinical_perception;
 
+  const [codesText, setCodesText] = useState(() =>
+    (perception.diagnostic_codes || []).join(", ")
+  );
+
+  function handleCodesChange(rawValue: string) {
+    setCodesText(rawValue);
+    const parsedCodes = rawValue
+      .split(",")
+      .map((code) => code.trim())
+      .filter(Boolean);
+    updatePerception("diagnostic_codes", parsedCodes);
+  }
+
   return (
-    <section className="space-y-5 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-      <div>
+    <CardSection className="space-y-5">
+      <header>
         <h2 className="text-base font-bold text-slate-900">Tu Percepción y Criterio Clínico</h2>
         <p className="text-xs text-slate-500">
-          Este apartado es el corazón del informe: explicá con tus palabras cómo se conectan los resultados
-          y qué querés destacar en conclusiones y orientaciones.
+          Este apartado es el corazón del informe: explicá con tus palabras cómo se conectan los
+          resultados y qué querés destacar en conclusiones y orientaciones.
         </p>
-      </div>
+      </header>
 
-      <div>
-        <label className="block text-xs font-medium text-slate-700">
-          Hipótesis clínica y entrecruzamiento de datos (notas libres)
-        </label>
-        <textarea
-          rows={5}
-          value={perception.hypotheses}
-          onChange={(e) => updatePerception("hypotheses", e.target.value)}
-          placeholder="Ej. Tiene buen razonamiento verbal y perceptual, pero la atención sostenida y la memoria de trabajo tiran abajo la lectura y el CIT. No es déficit intelectual, es compromiso ejecutivo/atencional..."
-          className="mt-1 w-full rounded-lg border border-slate-300 p-3 text-sm leading-relaxed focus:border-brand-600 focus:outline-none"
-        />
-      </div>
+      <TextAreaField
+        label="Hipótesis clínica y entrecruzamiento de datos (notas libres)"
+        rows={5}
+        value={perception.hypotheses}
+        onChange={(e) => updatePerception("hypotheses", e.target.value)}
+        placeholder="Ej. Tiene buen razonamiento verbal y perceptual, pero la atención sostenida y la memoria de trabajo tiran abajo la lectura y el CIT. No es déficit intelectual, es compromiso ejecutivo/atencional..."
+      />
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <div>
-          <label className="block text-xs font-medium text-slate-700">Encuadre diagnóstico</label>
-          <select
-            value={perception.diagnosis_mode}
-            onChange={(e) => updatePerception("diagnosis_mode", e.target.value as DiagnosisMode)}
-            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-          >
-            <option value="presumptive">Perfil compatible / Diagnóstico presuntivo</option>
-            <option value="confirmed">Diagnóstico confirmado / Encuadre clínico</option>
-            <option value="inconclusive">En seguimiento / Sin diagnóstico cerrado aún</option>
-            <option value="descriptive_only">Solo perfil de fortalezas y debilidades</option>
-          </select>
-        </div>
+        <SelectField
+          label="Encuadre diagnóstico"
+          value={perception.diagnosis_mode}
+          onChange={(e) => updatePerception("diagnosis_mode", e.target.value as DiagnosisMode)}
+        >
+          {DIAGNOSIS_MODE_OPTIONS.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </SelectField>
 
-        <div>
-          <label className="block text-xs font-medium text-slate-700">
-            Códigos CIE-11 / DSM-5 (opcional, separados por coma)
-          </label>
-          <input
-            type="text"
-            value={codesText}
-            onChange={(e) => setCodesText(e.target.value)}
-            placeholder="Ej. CIE-11: 6A05.0, DSM-5: 314.00"
-            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-          />
-        </div>
-      </div>
-
-      <div>
-        <label className="block text-xs font-medium text-slate-700">Impresión diagnóstica / Cuadro</label>
-        <input
+        <TextField
+          label="Códigos CIE-11 / DSM-5 (opcional, separados por coma)"
           type="text"
-          value={perception.diagnostic_impression}
-          onChange={(e) => updatePerception("diagnostic_impression", e.target.value)}
-          placeholder="Ej. Trastorno por Déficit de Atención con predominio inatento / Dislexia..."
-          className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+          value={codesText}
+          onChange={(e) => handleCodesChange(e.target.value)}
+          placeholder="Ej. CIE-11: 6A05.0, DSM-5: 314.00"
         />
       </div>
 
-      <div className="flex flex-wrap gap-5 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-xs font-medium text-slate-700">
+      <TextField
+        label="Impresión diagnóstica / Cuadro"
+        type="text"
+        value={perception.diagnostic_impression}
+        onChange={(e) => updatePerception("diagnostic_impression", e.target.value)}
+        placeholder="Ej. Trastorno por Déficit de Atención con predominio inatento / Dislexia..."
+      />
+
+      <fieldset className="flex flex-wrap gap-5 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-xs font-medium text-slate-700">
+        <legend className="sr-only">Apoyos administrativos sugeridos</legend>
         <label className="inline-flex items-center gap-2">
           <input
             type="checkbox"
@@ -109,71 +104,64 @@ export function StepClinicalPerception() {
           />
           Gestionar AT
         </label>
-      </div>
+      </fieldset>
 
-      <div>
-        <label className="block text-xs font-medium text-slate-700">
+      <fieldset>
+        <legend className="block text-xs font-medium text-slate-700">
           Tratamientos e interconsultas sugeridas
-        </label>
-        <div className="mt-2 flex flex-wrap gap-2">
+        </legend>
+        <ul className="mt-2 flex flex-wrap gap-2">
           {REFERRAL_OPTIONS.map((item) => {
             const active = perception.referrals.includes(item);
             return (
-              <button
-                key={item}
-                type="button"
-                onClick={() => toggleReferral(item)}
-                className={`rounded-full border px-3 py-1 text-xs font-medium transition ${
-                  active
-                    ? "border-brand-700 bg-brand-700 text-white"
-                    : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
-                }`}
-              >
-                {item}
-              </button>
+              <li key={item}>
+                <button
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => toggleReferral(item)}
+                  className={`rounded-full border px-3 py-1 text-xs font-medium transition ${
+                    active
+                      ? "border-brand-700 bg-brand-700 text-white"
+                      : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
+                  }`}
+                >
+                  {item}
+                </button>
+              </li>
             );
           })}
-        </div>
-      </div>
+        </ul>
+      </fieldset>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <div>
-          <label className="block text-xs font-medium text-slate-700">
-            Puntos clave para Orientaciones a la Familia
-          </label>
-          <textarea
-            rows={3}
-            value={perception.key_family_notes}
-            onChange={(e) => updatePerception("key_family_notes", e.target.value)}
-            placeholder="Ej. Rutinas visuales en casa, psicoeducación, reevaluación en 6-8 meses..."
-            className="mt-1 w-full rounded-lg border border-slate-300 p-2.5 text-xs"
-          />
-        </div>
-        <div>
-          <label className="block text-xs font-medium text-slate-700">
-            Puntos clave para Orientaciones a la Escuela
-          </label>
-          <textarea
-            rows={3}
-            value={perception.key_school_notes}
-            onChange={(e) => updatePerception("key_school_notes", e.target.value)}
-            placeholder="Ej. Sentar adelante, fragmentar consignas, tiempo adicional en exámenes..."
-            className="mt-1 w-full rounded-lg border border-slate-300 p-2.5 text-xs"
-          />
-        </div>
+        <TextAreaField
+          label="Puntos clave para Orientaciones a la Familia"
+          rows={3}
+          value={perception.key_family_notes}
+          onChange={(e) => updatePerception("key_family_notes", e.target.value)}
+          placeholder="Ej. Rutinas visuales en casa, psicoeducación, reevaluación en 6-8 meses..."
+          textareaClassName="text-xs"
+        />
+        <TextAreaField
+          label="Puntos clave para Orientaciones a la Escuela"
+          rows={3}
+          value={perception.key_school_notes}
+          onChange={(e) => updatePerception("key_school_notes", e.target.value)}
+          placeholder="Ej. Sentar adelante, fragmentar consignas, tiempo adicional en exámenes..."
+          textareaClassName="text-xs"
+        />
       </div>
 
-      <div className="flex justify-end pt-2">
-        <button
-          type="button"
+      <footer className="flex justify-end pt-2">
+        <Button
+          size="lg"
+          loading={generating}
           onClick={() => void generateWithAI()}
-          disabled={generating}
-          className="inline-flex items-center gap-2 rounded-lg bg-brand-700 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-brand-800 disabled:opacity-50"
+          icon={<Sparkles className="h-4 w-4" aria-hidden="true" />}
         >
-          {generating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
           {generating ? "Redactando informe con IA..." : "Generar borrador con IA"}
-        </button>
-      </div>
-    </section>
+        </Button>
+      </footer>
+    </CardSection>
   );
 }

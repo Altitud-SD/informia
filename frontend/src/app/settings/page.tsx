@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
-import { createServerSupabase } from "@/lib/supabase/server";
-import { Navbar } from "@/components/layout/Navbar";
 import { ProfileSettingsForm } from "@/components/settings/ProfileSettingsForm";
+import { AppShellLayout } from "@/layouts/AppShellLayout";
+import { createServerSupabase } from "@/lib/supabase/server";
 import type { ProfessionalProfile } from "@/types";
 
 export default async function SettingsPage() {
@@ -33,11 +33,8 @@ export default async function SettingsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <Navbar userEmail={user.email} />
-      <main className="mx-auto max-w-4xl px-4 py-8">
-        <ProfileSettingsForm initialProfile={initialProfile} />
-      </main>
-    </div>
+    <AppShellLayout userEmail={user.email} maxWidthClass="max-w-4xl">
+      <ProfileSettingsForm initialProfile={initialProfile} />
+    </AppShellLayout>
   );
 }

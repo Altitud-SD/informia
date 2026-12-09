@@ -1,13 +1,22 @@
 import { createClient } from "@/lib/supabase/client";
+import { toSupabaseApiError } from "@/services/api/supabaseError";
+import type { SignInCredentials, SignUpCredentials, SignUpOutcome } from "@/types";
 
 export const authService = {
-  async signInWithEmail(email: string, password: string) {
+  async signInWithEmail({ email, password }: SignInCredentials): Promise<void> {
     const supabase = createClient();
     const { error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error) throw new Error(error.message);
+    if (error) {
+      throw toSupabaseApiError(error, "No se pudo iniciar sesión.");
+    }
   },
 
-  async signUpWithEmail(email: string, password: string, fullName: string, redirectTo: string) {
+  async signUpWithEmail({
+    email,
+    password,
+    fullName,
+    redirectTo,
+  }: SignUpCredentials): Promise<SignUpOutcome> {
     const supabase = createClient();
     const { data, error } = await supabase.auth.signUp({
       email,
@@ -17,13 +26,17 @@ export const authService = {
         emailRedirectTo: redirectTo,
       },
     });
-    if (error) throw new Error(error.message);
-    return data;
+    if (error) {
+      throw toSupabaseApiError(error, "No se pudo crear la cuenta.");
+    }
+    return { hasActiveSession: Boolean(data.session) };
   },
 
-  async signOut() {
+  async signOut(): Promise<void> {
     const supabase = createClient();
     const { error } = await supabase.auth.signOut();
-    if (error) throw new Error(error.message);
+    if (error) {
+      throw toSupabaseApiError(error, "No se pudo cerrar sesión.");
+    }
   },
 };

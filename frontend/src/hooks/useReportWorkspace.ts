@@ -1,12 +1,12 @@
 "use client";
 
 import { useContext } from "react";
-import { ReportContext } from "@/context/ReportContext";
+import { ReportWorkflowContext } from "@/context/ReportWorkflowContext";
 
 export function useReportWorkspace() {
-  const ctx = useContext(ReportContext);
+  const ctx = useContext(ReportWorkflowContext);
   if (!ctx) {
-    throw new Error("useReportWorkspace debe usarse dentro de <ReportProvider>.");
+    throw new Error("useReportWorkspace debe usarse dentro de <ReportWorkflowProvider>.");
   }
   return ctx;
 }

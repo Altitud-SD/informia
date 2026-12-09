@@ -1,13 +1,4 @@
-import type { ClinicalPerception, ReportStatus } from "@/types";
-
-export const REFERRAL_OPTIONS = [
-  "Psicopedagogía",
-  "Fonoaudiología",
-  "Terapia Ocupacional",
-  "Psicología",
-  "Neurología Infantil / Adultos",
-  "Psiquiatría",
-] as const;
+import type { ClinicalPerception, DiagnosisMode, ReportStatus, ReportWorkflowStep } from "@/types";
 
 export const DEFAULT_CLINICAL_PERCEPTION: ClinicalPerception = {
   hypotheses: "",
@@ -22,8 +13,37 @@ export const DEFAULT_CLINICAL_PERCEPTION: ClinicalPerception = {
   referrals: [],
 };
 
+export const REFERRAL_OPTIONS = [
+  "Psicopedagogía",
+  "Fonoaudiología",
+  "Terapia Ocupacional",
+  "Psicología",
+  "Neurología Infantil / Adultos",
+  "Psiquiatría",
+] as const;
+
+export const DIAGNOSIS_MODE_OPTIONS: ReadonlyArray<{ value: DiagnosisMode; label: string }> = [
+  { value: "presumptive", label: "Perfil compatible / Diagnóstico presuntivo" },
+  { value: "confirmed", label: "Diagnóstico confirmado / Encuadre clínico" },
+  { value: "inconclusive", label: "En seguimiento / Sin diagnóstico cerrado aún" },
+  { value: "descriptive_only", label: "Solo perfil de fortalezas y debilidades" },
+];
+
+export const REPORT_STATUS_OPTIONS: ReadonlyArray<{ value: ReportStatus; label: string }> = [
+  { value: "draft", label: "Borrador" },
+  { value: "review", label: "En revisión" },
+  { value: "final", label: "Finalizado" },
+];
+
 export const REPORT_STATUS_BADGE: Record<ReportStatus, { label: string; classes: string }> = {
   draft: { label: "Borrador", classes: "bg-slate-100 text-slate-700" },
   review: { label: "En revisión", classes: "bg-amber-100 text-amber-800" },
   final: { label: "Finalizado", classes: "bg-emerald-100 text-emerald-800" },
 };
+
+export const WORKSPACE_STEPS: ReadonlyArray<{ id: ReportWorkflowStep; label: string }> = [
+  { id: 1, label: "1. Datos y Motivo" },
+  { id: 2, label: "2. Batería de Tests" },
+  { id: 3, label: "3. Percepción Clínica" },
+  { id: 4, label: "4. Informe Final" },
+];

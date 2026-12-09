@@ -1,3 +1,12 @@
+export type TestScoreKind =
+  | "dual_check"
+  | "qualitative"
+  | "cutoff"
+  | "raw_and_percentile"
+  | "composite_and_percentile"
+  | "scalar"
+  | string;
+
 export interface TestTemplateItem {
   key: string;
   label: string;
@@ -10,7 +19,7 @@ export interface TestTemplateItem {
 export interface TestTemplateGroup {
   id: string;
   label: string;
-  score_kind: string;
+  score_kind: TestScoreKind;
   items: TestTemplateItem[];
 }
 
@@ -26,6 +35,15 @@ export interface TestTemplate {
   groups: TestTemplateGroup[];
 }
 
+export interface CatalogResponse {
+  templates: TestTemplate[];
+}
+
+export interface ChartSeriesPoint {
+  label: string;
+  value: number;
+}
+
 export interface ComputedTestAnalysis {
   variant?: string | null;
   rows: Record<string, string>[];
@@ -33,8 +51,38 @@ export interface ComputedTestAnalysis {
   weaknesses: string[];
   discrepancies: string[];
   summary_lines: string[];
-  chart_series: { label: string; value: number }[];
+  chart_series: ChartSeriesPoint[];
 }
+
+export interface DualCheckScoreValue {
+  adultez?: boolean;
+  infancia?: boolean;
+}
+
+export interface QualitativeScoreValue {
+  notes?: string;
+}
+
+export interface CutoffScoreValue {
+  score?: string;
+  cutoff?: string;
+}
+
+export interface PercentileScoreValue {
+  raw?: string;
+  percentile?: string;
+  note?: string;
+}
+
+export type TestRawScoreValue =
+  | string
+  | DualCheckScoreValue
+  | QualitativeScoreValue
+  | CutoffScoreValue
+  | PercentileScoreValue
+  | Record<string, unknown>;
+
+export type TestRawScoresMap = Record<string, TestRawScoreValue>;
 
 export interface ReportTestResult {
   id: string;
@@ -43,7 +91,22 @@ export interface ReportTestResult {
   template_code: string;
   variant: string | null;
   display_order: number;
-  raw_scores: Record<string, unknown>;
+  raw_scores: TestRawScoresMap;
   computed_analysis: ComputedTestAnalysis;
   behavioral_observation: string;
+}
+
+export interface CreateTestResultInput {
+  owner_id: string;
+  report_id: string;
+  template_code: string;
+  variant: string | null;
+  display_order: number;
+  raw_scores: TestRawScoresMap;
+  behavioral_observation: string;
+}
+
+export interface ComputeReportResponse {
+  age_at_evaluation: string;
+  test_results: ReportTestResult[];
 }

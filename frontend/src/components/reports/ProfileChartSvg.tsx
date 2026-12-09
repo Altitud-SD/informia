@@ -1,56 +1,80 @@
 "use client";
 
-export function ProfileChartSvg({ series }: { series: { label: string; value: number }[] }) {
-  if (series.length < 2) return null;
+import type { ChartSeriesPoint } from "@/types";
 
-  const w = 460;
-  const h = 150;
+export function ProfileChartSvg({ series }: { series: ChartSeriesPoint[] }) {
+  if (!series || series.length < 2) return null;
+
+  const width = 560;
+  const height = 180;
   const padX = 36;
-  const padY = 18;
-  const minY = 40;
-  const maxY = 160;
+  const padY = 22;
+  const minVal = 40;
+  const maxVal = 160;
 
-  const toX = (idx: number) =>
-    padX + (idx * (w - padX * 2)) / Math.max(1, series.length - 1);
-  const toY = (val: number) => {
-    const clamped = Math.max(minY, Math.min(maxY, val));
-    return h - padY - ((clamped - minY) / (maxY - minY)) * (h - padY * 2);
+  const yFor = (val: number) => {
+    const clamped = Math.max(minVal, Math.min(maxVal, val));
+    const ratio = (clamped - minVal) / (maxVal - minVal);
+    return height - padY - ratio * (height - padY * 2);
   };
 
-  const points = series.map((s, i) => `${toX(i)},${toY(s.value)}`).join(" ");
-  const bandTop = toY(109);
-  const bandBottom = toY(90);
+  const stepX = (width - padX * 2) / Math.max(series.length - 1, 1);
+  const points = series.map((item, idx) => ({
+    x: padX + idx * stepX,
+    y: yFor(item.value),
+    ...item,
+  }));
+
+  const polyline = points.map((p) => `${p.x},${p.y}`).join(" ");
 
   return (
-    <div className="mt-3 rounded-lg border border-slate-200 bg-slate-50/70 p-3">
-      <p className="mb-1 text-xs font-semibold text-slate-600">Vista previa del perfil cognitivo</p>
-      <svg viewBox={`0 0 ${w} ${h}`} className="w-full max-w-md">
+    <figure className="mt-3 rounded-lg border border-slate-200 bg-slate-50 p-3">
+      <figcaption className="mb-1 text-xs font-medium text-slate-600">
+        Vista previa del perfil de índices compuestos
+      </figcaption>
+      <svg
+        viewBox={`0 0 ${width} ${height}`}
+        role="img"
+        aria-label="Gráfico de perfil de índices compuestos"
+        className="w-full max-w-xl"
+      >
         <rect
           x={padX}
-          y={bandTop}
-          width={w - padX * 2}
-          height={Math.max(2, bandBottom - bandTop)}
-          fill="#deecec"
-          opacity={0.45}
+          y={yFor(109)}
+          width={width - padX * 2}
+          height={yFor(90) - yFor(109)}
+          fill="#22c55e"
+          opacity={0.1}
         />
-        <line x1={padX} y1={toY(100)} x2={w - padX} y2={toY(100)} stroke="#94a3b8" strokeDasharray="4 3" />
-        <polyline fill="none" stroke="#468486" strokeWidth="2.5" points={points} />
-        {series.map((s, i) => {
-          const cx = toX(i);
-          const cy = toY(s.value);
-          return (
-            <g key={s.label}>
-              <circle cx={cx} cy={cy} r="4" fill="#468486" />
-              <text x={cx} y={cy - 8} textAnchor="middle" fontSize="10" fontWeight="bold" fill="#2e5658">
-                {s.value}
-              </text>
-              <text x={cx} y={h - 3} textAnchor="middle" fontSize="9.5" fill="#475569">
-                {s.label}
-              </text>
-            </g>
-          );
-        })}
+        <line
+          x1={padX}
+          x2={width - padX}
+          y1={yFor(100)}
+          y2={yFor(100)}
+          stroke="#468486"
+          strokeWidth={1}
+          strokeDasharray="4 4"
+        />
+        <polyline fill="none" stroke="#468486" strokeWidth={2.5} points={polyline} />
+        {points.map((point) => (
+          <g key={point.label}>
+            <circle cx={point.x} cy={point.y} r={4.5} fill="#468486" />
+            <text
+              x={point.x}
+              y={point.y - 9}
+              textAnchor="middle"
+              fontSize="11"
+              fontWeight="600"
+              fill="#0f172a"
+            >
+              {point.value}
+            </text>
+            <text x={point.x} y={height - 4} textAnchor="middle" fontSize="11" fill="#475569">
+              {point.label}
+            </text>
+          </g>
+        ))}
       </svg>
-    </div>
+    </figure>
   );
 }

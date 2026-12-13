@@ -13,6 +13,7 @@ export const DEFAULT_CLINICAL_PERCEPTION: ClinicalPerception = {
   referrals: [],
   clinic_name: "",
   clinic_address: "",
+  patient_dni: "",
 };
 
 export const REFERRAL_OPTIONS = [
@@ -51,6 +52,9 @@ export const REPORT_STATUS_BADGE: Record<ReportStatus, { label: string; classes:
     classes: "bg-success-bg text-success-ink border border-success-border",
   },
 };
+
+export const FREE_TEXT_PRIVACY_HINT =
+  "Evitá incluir datos personales (nombres, apellidos, DNI, teléfonos o direcciones). Usá roles genéricos o iniciales (ej. 'su madre', 'hermano mayor', 'neuróloga', 'docente', 'M.').";
 
 export const WORKSPACE_STEPS: ReadonlyArray<{ id: ReportWorkflowStep; label: string }> = [
   { id: 1, label: "1. Datos y Motivo" },

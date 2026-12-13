@@ -5,16 +5,17 @@ import { useRouter } from "next/navigation";
 import { authService } from "@/services/authService";
 import { formatErrorMessage } from "@/utils/errorMessages";
 
-export function useLoginForm() {
+export function useLoginForm(initialNotice?: string) {
   const router = useRouter();
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
   const [loading, setLoading] = useState(false);
-  const [feedback, setFeedback] = useState<{ variant: "error" | "success"; text: string } | null>(
-    null
-  );
+  const [feedback, setFeedback] = useState<{
+    variant: "error" | "success" | "info";
+    text: string;
+  } | null>(() => (initialNotice ? { variant: "info", text: initialNotice } : null));
 
   function toggleMode() {
     setMode((prev) => (prev === "signin" ? "signup" : "signin"));
@@ -47,7 +48,7 @@ export function useLoginForm() {
 
       setFeedback({
         variant: "success",
-        text: "Cuenta creada. Si Supabase pide confirmación, revisá tu correo o iniciá sesión.",
+        text: "Cuenta creada. Revisá tu correo para confirmarla o iniciá sesión.",
       });
     } catch (err) {
       setFeedback({

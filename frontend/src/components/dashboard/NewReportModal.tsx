@@ -10,11 +10,13 @@ import type { Gender, Patient } from "@/types";
 export function NewReportModal({
   userId,
   patients,
+  patientDniById,
   onPatientCreated,
   onClose,
 }: {
   userId: string;
   patients: Patient[];
+  patientDniById: Record<string, string>;
   onPatientCreated: (patient: Patient) => void;
   onClose: () => void;
 }) {
@@ -25,6 +27,8 @@ export function NewReportModal({
     setSelectedPatientId,
     fullName,
     setFullName,
+    dni,
+    setDni,
     birthDate,
     setBirthDate,
     gender,
@@ -38,7 +42,7 @@ export function NewReportModal({
     creating,
     errorMessage,
     handleSubmit,
-  } = useNewReportForm({ userId, patients, onPatientCreated });
+  } = useNewReportForm({ userId, patients, patientDniById, onPatientCreated });
 
   return (
     <ModalDialog
@@ -83,28 +87,45 @@ export function NewReportModal({
 
       <form onSubmit={(e) => void handleSubmit(e)} className="mt-4 space-y-3">
         {patientMode === "existing" && patients.length > 0 ? (
-          <SelectField
-            label="Paciente"
-            value={selectedPatientId}
-            onChange={(e) => setSelectedPatientId(e.target.value)}
-          >
-            {patients.map((patient) => (
-              <option key={patient.id} value={patient.id}>
-                {patient.full_name} ({patient.birth_date})
-              </option>
-            ))}
-          </SelectField>
+          <div className="space-y-3">
+            <SelectField
+              label="Paciente"
+              value={selectedPatientId}
+              onChange={(e) => setSelectedPatientId(e.target.value)}
+            >
+              {patients.map((patient) => (
+                <option key={patient.id} value={patient.id}>
+                  {patient.full_name} ({patient.birth_date})
+                </option>
+              ))}
+            </SelectField>
+            <TextField
+              label="DNI"
+              type="text"
+              inputMode="numeric"
+              value={dni}
+              onChange={(e) => setDni(e.target.value)}
+            />
+          </div>
         ) : (
           <fieldset className="space-y-3">
             <legend className="sr-only">Datos del paciente nuevo</legend>
-            <TextField
-              label="Nombre y apellido"
-              type="text"
-              required
-              value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
-              placeholder="Ej. Benjamín Palacios"
-            />
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <TextField
+                label="Nombre y apellido"
+                type="text"
+                required
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+              />
+              <TextField
+                label="DNI"
+                type="text"
+                inputMode="numeric"
+                value={dni}
+                onChange={(e) => setDni(e.target.value)}
+              />
+            </div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <TextField
                 label="Fecha de nacimiento"
@@ -129,14 +150,12 @@ export function NewReportModal({
                 type="text"
                 value={educationLevel}
                 onChange={(e) => setEducationLevel(e.target.value)}
-                placeholder="Ej. 3° Año Primaria"
               />
               <TextField
                 label="Escuela / Institución"
                 type="text"
                 value={schoolName}
                 onChange={(e) => setSchoolName(e.target.value)}
-                placeholder="Opcional"
               />
             </div>
           </fieldset>

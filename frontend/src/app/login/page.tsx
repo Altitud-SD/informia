@@ -10,10 +10,20 @@ export const metadata: Metadata = {
   },
 };
 
-export default function LoginPage() {
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ reason?: string }>;
+}) {
+  const { reason } = await searchParams;
+  const initialNotice =
+    reason === "timeout"
+      ? "Tu sesión se cerró automáticamente tras 30 minutos de inactividad para proteger los datos de tus pacientes."
+      : undefined;
+
   return (
     <AuthLayout>
-      <LoginForm />
+      <LoginForm initialNotice={initialNotice} />
     </AuthLayout>
   );
 }

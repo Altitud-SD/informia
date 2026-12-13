@@ -8,6 +8,7 @@ from app.application.dtos import (
     ExtractStyleExampleCommand,
     ExtractStyleExampleResult,
     GenerateReportResult,
+    PreviewAnonymizedResult,
     RegenerateSectionCommand,
     RegenerateSectionResult,
 )
@@ -22,6 +23,7 @@ from app.domain.models import (
     AuthenticatedUser,
     CaseSnapshot,
     ChronologicalAge,
+    GenerationMode,
     ReportSection,
     ReportStatus,
     TestResult,
@@ -41,6 +43,7 @@ from app.domain.services.anonymizer import (
     AnonymizationSession,
 )
 from app.domain.services.scoring_engine import ScoringEngine
+from app.domain.services.template_report_builder import TemplateReportBuilder
 
 
 def _validate_uuid(raw_id: str, error_code: ErrorCode, field_label: str) -> str:
@@ -193,7 +196,12 @@ class GenerateReportUseCase:
         self._ai_generator = ai_generator
         self._event_bus = event_bus
 
-    def execute(self, user: AuthenticatedUser, report_id: str) -> GenerateReportResult:
+    def execute(
+        self,
+        user: AuthenticatedUser,
+        report_id: str,
+        mode: GenerationMode = GenerationMode.AI_ASSISTED,
+    ) -> GenerateReportResult:
         normalized_id = _validate_uuid(report_id, ErrorCode.INVALID_REPORT_ID, "informe")
         ctx = self._reports_repo.load_generation_context(user, normalized_id)
         ctx.case.validate_ready_for_generation()
@@ -207,33 +215,46 @@ class GenerateReportUseCase:
             test_results=ctx.case.test_results,
         )
 
-        anonymizer = AnonymizationSession(
-            patient_full_name=ctx.case.patient_full_name,
-            patient_first_name=ctx.case.patient_first_name,
-            school_name=ctx.case.school_name,
-            professional_name=ctx.case.professional_full_name,
-        )
-        safe_payload = self._coordinator.build_anonymized_case_payload(
-            case=ctx.case,
-            anonymizer=anonymizer,
-            templates_by_code=self._catalog_repo.get_templates_map(),
-            age_str=age_str,
-        )
-        safe_examples = [anonymizer.mask_text(ex) for ex in ctx.style_examples[:2]]
+        templates_by_code = self._catalog_repo.get_templates_map()
 
-        generated_masked = self._ai_generator.generate_full_report(
-            anonymized_case_payload=safe_payload,
-            anonymized_style_examples=safe_examples,
-        )
-        restored_sections = [
-            ReportSection(
-                key=sec.key,
-                title=anonymizer.restore_text(sec.title),
-                content=anonymizer.restore_text(sec.content),
-                linked_test_code=sec.linked_test_code,
+        if mode == GenerationMode.TEMPLATE_FROM_REFERENCES:
+            restored_sections = TemplateReportBuilder().build(
+                case=ctx.case,
+                templates_by_code=templates_by_code,
+                style_examples=list(ctx.style_examples[:3]),
+                age_str=age_str,
             )
-            for sec in generated_masked
-        ]
+        else:
+            anonymizer = AnonymizationSession(
+                patient_full_name=ctx.case.patient_full_name,
+                patient_first_name=ctx.case.patient_first_name,
+                school_name=ctx.case.school_name,
+                professional_name=ctx.case.professional_full_name,
+                patient_dni=ctx.case.clinical_perception.patient_dni,
+                clinic_name=ctx.case.clinical_perception.clinic_name,
+                clinic_address=ctx.case.clinical_perception.clinic_address,
+            )
+            safe_payload = self._coordinator.build_anonymized_case_payload(
+                case=ctx.case,
+                anonymizer=anonymizer,
+                templates_by_code=templates_by_code,
+                age_str=age_str,
+            )
+            safe_examples = [anonymizer.mask_text(ex) for ex in ctx.style_examples[:3]]
+
+            generated_masked = self._ai_generator.generate_full_report(
+                anonymized_case_payload=safe_payload,
+                anonymized_style_examples=safe_examples,
+            )
+            restored_sections = [
+                ReportSection(
+                    key=sec.key,
+                    title=anonymizer.restore_text(sec.title),
+                    content=anonymizer.restore_text(sec.content),
+                    linked_test_code=sec.linked_test_code,
+                )
+                for sec in generated_masked
+            ]
 
         self._reports_repo.save_generated_sections(
             user=user,
@@ -252,6 +273,54 @@ class GenerateReportUseCase:
             age_at_evaluation=age_str,
             sections=[sec.to_dict() for sec in restored_sections],
             status=ReportStatus.REVIEW.value,
+        )
+
+
+class PreviewAnonymizedUseCase:
+    def __init__(
+        self,
+        coordinator: ReportComputationCoordinator,
+        reports_repo: ReportsRepositoryPort,
+        catalog_repo: CatalogRepositoryPort,
+    ) -> None:
+        self._coordinator = coordinator
+        self._reports_repo = reports_repo
+        self._catalog_repo = catalog_repo
+
+    def execute(self, user: AuthenticatedUser, report_id: str) -> PreviewAnonymizedResult:
+        normalized_id = _validate_uuid(report_id, ErrorCode.INVALID_REPORT_ID, "informe")
+        ctx = self._reports_repo.load_generation_context(user, normalized_id)
+        ctx.case.validate_ready_for_generation()
+
+        age_str = ChronologicalAge.from_dates(
+            ctx.case.birth_date, ctx.case.evaluation_date
+        ).format_spanish()
+
+        anonymizer = AnonymizationSession(
+            patient_full_name=ctx.case.patient_full_name,
+            patient_first_name=ctx.case.patient_first_name,
+            school_name=ctx.case.school_name,
+            professional_name=ctx.case.professional_full_name,
+            patient_dni=ctx.case.clinical_perception.patient_dni,
+            clinic_name=ctx.case.clinical_perception.clinic_name,
+            clinic_address=ctx.case.clinical_perception.clinic_address,
+        )
+        safe_payload = self._coordinator.build_anonymized_case_payload(
+            case=ctx.case,
+            anonymizer=anonymizer,
+            templates_by_code=self._catalog_repo.get_templates_map(),
+            age_str=age_str,
+        )
+        mirada = safe_payload.get("mirada_clinica", {})
+        return PreviewAnonymizedResult(
+            age_at_evaluation=str(safe_payload.get("age_at_evaluation") or ""),
+            reason_for_consultation=str(safe_payload.get("reason_for_consultation") or ""),
+            attitude_during_eval=str(safe_payload.get("attitude_during_eval") or ""),
+            clinical_hypotheses=str(mirada.get("hypotheses") or ""),
+            key_family_notes=str(mirada.get("key_family_notes") or ""),
+            key_school_notes=str(mirada.get("key_school_notes") or ""),
+            style_examples_count=len(ctx.style_examples[:3]),
+            tests_count=len(ctx.case.test_results),
         )
 
 
@@ -291,6 +360,9 @@ class RegenerateSectionUseCase:
             patient_first_name=ctx.case.patient_first_name,
             school_name=ctx.case.school_name,
             professional_name=ctx.case.professional_full_name,
+            patient_dni=ctx.case.clinical_perception.patient_dni,
+            clinic_name=ctx.case.clinical_perception.clinic_name,
+            clinic_address=ctx.case.clinical_perception.clinic_address,
         )
         safe_payload = self._coordinator.build_anonymized_case_payload(
             case=ctx.case,

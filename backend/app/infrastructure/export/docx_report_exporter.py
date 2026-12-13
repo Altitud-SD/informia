@@ -182,6 +182,7 @@ class DocxReportExporter(DocumentExporterPort):
         prof_line = f"{aggregate.profile.full_name} ({aggregate.profile.license_info})".strip(" ()")
         meta_fields = (
             ("NOMBRE Y APELLIDO", aggregate.patient.full_name),
+            ("DNI", aggregate.report.clinical_perception.patient_dni.strip()),
             ("FECHA DE NACIMIENTO", aggregate.patient.birth_date.isoformat()),
             ("EDAD CRONOLÓGICA", aggregate.report.age_at_evaluation),
             ("ESCOLARIDAD / OCUPACIÓN", aggregate.effective_education_level()),

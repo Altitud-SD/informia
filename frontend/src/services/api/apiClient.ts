@@ -80,8 +80,11 @@ class ApiClient {
         signal,
       });
     } catch (err) {
+      if (signal?.aborted || (err instanceof Error && err.name === "AbortError")) {
+        throw err;
+      }
       const networkError = new ApiError(
-        err instanceof Error && err.message ? err.message : "No se pudo conectar con el servidor.",
+        "No pudimos conectarnos en este momento. Verificá tu conexión e intentá nuevamente.",
         "NETWORK_ERROR",
         0
       );
@@ -118,7 +121,7 @@ class ApiClient {
     const message =
       payload?.message?.trim() ||
       payload?.detail?.trim() ||
-      `Error ${response.status} al comunicarse con el servidor.`;
+      "Ocurrió un inconveniente temporal. Intentá nuevamente.";
     const code = payload?.code?.trim() || `HTTP_${response.status}`;
     const fieldErrors: ApiFieldError[] = Array.isArray(payload?.errors) ? payload.errors : [];
 

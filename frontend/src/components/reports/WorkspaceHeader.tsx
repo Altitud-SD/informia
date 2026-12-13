@@ -25,6 +25,12 @@ export function WorkspaceHeader() {
           <StatusBadge status={report.status} />
         </div>
         <dl className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-ink-muted">
+          {report.clinical_perception?.patient_dni?.trim() && (
+            <div>
+              <dt className="sr-only">DNI</dt>
+              <dd>DNI: {report.clinical_perception.patient_dni.trim()}</dd>
+            </div>
+          )}
           <div>
             <dt className="sr-only">Fecha de nacimiento</dt>
             <dd>

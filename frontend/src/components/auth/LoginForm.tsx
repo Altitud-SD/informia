@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { TextField } from "@/components/ui/FormField";
 import { useLoginForm } from "@/hooks/useLoginForm";
 
-export function LoginForm() {
+export function LoginForm({ initialNotice }: { initialNotice?: string }) {
   const {
     mode,
     email,
@@ -19,7 +19,7 @@ export function LoginForm() {
     feedback,
     toggleMode,
     handleSubmit,
-  } = useLoginForm();
+  } = useLoginForm(initialNotice);
 
   return (
     <section

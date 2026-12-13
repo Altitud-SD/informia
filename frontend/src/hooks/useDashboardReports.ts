@@ -28,6 +28,17 @@ export function useDashboardReports(
     setSavedClinicNames(merged.map((clinic) => clinic.name));
   }, [userId, reports]);
 
+  const patientDniById = useMemo(() => {
+    const map: Record<string, string> = {};
+    for (const report of reports) {
+      const dni = (report.clinical_perception?.patient_dni ?? "").trim();
+      if (dni && report.patient_id && !map[report.patient_id]) {
+        map[report.patient_id] = dni;
+      }
+    }
+    return map;
+  }, [reports]);
+
   const clinicOptions = useMemo(() => {
     const unique = new Set<string>(savedClinicNames);
     for (const report of reports) {
@@ -90,6 +101,7 @@ export function useDashboardReports(
 
   return {
     patients,
+    patientDniById,
     visibleReports,
     search,
     setSearch,

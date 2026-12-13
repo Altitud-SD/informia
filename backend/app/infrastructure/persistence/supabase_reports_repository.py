@@ -101,6 +101,7 @@ def _map_clinical_perception(raw: dict[str, Any] | None) -> ClinicalPerception:
         referrals=tuple(str(r) for r in (data.get("referrals") or []) if r),
         clinic_name=str(data.get("clinic_name") or ""),
         clinic_address=str(data.get("clinic_address") or ""),
+        patient_dni=str(data.get("patient_dni") or ""),
     )
 
 

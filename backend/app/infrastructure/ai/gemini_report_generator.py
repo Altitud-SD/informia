@@ -60,7 +60,7 @@ class GeminiReportGenerator(ReportGeneratorPort):
         if not self._settings.gemini_api_key:
             raise ConfigurationError(
                 ErrorCode.AI_NOT_CONFIGURED,
-                "Falta configurar GEMINI_API_KEY en el servidor.",
+                "El asistente de redacción no está disponible en este momento.",
             )
         return genai.Client(
             api_key=self._settings.gemini_api_key,
@@ -96,7 +96,7 @@ class GeminiReportGenerator(ReportGeneratorPort):
                 )
                 raise ExternalDependencyError(
                     ErrorCode.AI_INVALID_RESPONSE,
-                    "La respuesta de Gemini no respetó el formato estructurado esperado.",
+                    "No se pudo procesar la redacción automática. Intentá nuevamente.",
                 ) from exc
             except genai_errors.APIError as exc:
                 is_transient = exc.code in (429, 500, 502, 503, 504)
@@ -116,18 +116,18 @@ class GeminiReportGenerator(ReportGeneratorPort):
                 if exc.code == 429:
                     raise ExternalDependencyError(
                         ErrorCode.AI_RATE_LIMITED,
-                        "Se alcanzó el límite temporal de solicitudes a Gemini. Intentá nuevamente en unos segundos.",
+                        "Hay muchas solicitudes en este momento. Esperá unos segundos e intentá nuevamente.",
                         http_status=429,
                     ) from exc
                 if exc.code == 504:
                     raise ExternalDependencyError(
                         ErrorCode.AI_TIMEOUT,
-                        "Gemini tardó demasiado en responder.",
+                        "La redacción tardó más de lo esperado. Intentá nuevamente.",
                         http_status=504,
                     ) from exc
                 raise ExternalDependencyError(
                     ErrorCode.AI_GENERATION_FAILED,
-                    "No se pudo completar la generación con Gemini.",
+                    "No se pudo completar la redacción del informe. Intentá nuevamente.",
                     http_status=502,
                 ) from exc
             except ExternalDependencyError:
@@ -144,18 +144,18 @@ class GeminiReportGenerator(ReportGeneratorPort):
                 if is_timeout:
                     raise ExternalDependencyError(
                         ErrorCode.AI_TIMEOUT,
-                        "Se agotó el tiempo de espera al conectar con Gemini.",
+                        "La redacción tardó más de lo esperado. Intentá nuevamente.",
                         http_status=504,
                     ) from exc
                 raise ExternalDependencyError(
                     ErrorCode.AI_GENERATION_FAILED,
-                    "Ocurrió un error inesperado al comunicarse con el servicio de IA.",
+                    "No se pudo completar la redacción del informe. Intentá nuevamente.",
                     http_status=502,
                 ) from exc
 
         raise ExternalDependencyError(
             ErrorCode.AI_GENERATION_FAILED,
-            "No se pudo completar la generación con Gemini.",
+            "No se pudo completar la redacción del informe. Intentá nuevamente.",
             http_status=502,
         )
 

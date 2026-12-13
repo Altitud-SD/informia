@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { DEFAULT_CLINICAL_PERCEPTION } from "@/constants/clinical";
 import { patientsService } from "@/services/patientsService";
 import { reportsService } from "@/services/reportsService";
 import { getTodayIsoDate } from "@/utils/dateFormat";
@@ -11,16 +12,19 @@ import type { Gender, Patient } from "@/types";
 export function useNewReportForm({
   userId,
   patients,
+  patientDniById,
   onPatientCreated,
 }: {
   userId: string;
   patients: Patient[];
+  patientDniById: Record<string, string>;
   onPatientCreated: (patient: Patient) => void;
 }) {
   const router = useRouter();
   const [patientMode, setPatientMode] = useState<"new" | "existing">("new");
   const [selectedPatientId, setSelectedPatientId] = useState(patients[0]?.id ?? "");
   const [fullName, setFullName] = useState("");
+  const [dni, setDni] = useState("");
   const [birthDate, setBirthDate] = useState("");
   const [gender, setGender] = useState<Gender>("M");
   const [schoolName, setSchoolName] = useState("");
@@ -29,6 +33,14 @@ export function useNewReportForm({
   const [creating, setCreating] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
+  useEffect(() => {
+    if (patientMode === "existing" && selectedPatientId) {
+      setDni(patientDniById[selectedPatientId] ?? "");
+    } else if (patientMode === "new") {
+      setDni("");
+    }
+  }, [patientMode, selectedPatientId, patientDniById]);
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setCreating(true);
@@ -36,6 +48,7 @@ export function useNewReportForm({
     try {
       let patientId = selectedPatientId;
       let educationSnapshot = "";
+      const cleanedDni = dni.trim();
 
       if (patientMode === "new" || !patientId) {
         const createdPatient = await patientsService.createPatient({
@@ -59,6 +72,10 @@ export function useNewReportForm({
         patient_id: patientId,
         evaluation_date: evaluationDate,
         education_snapshot: educationSnapshot,
+        clinical_perception: {
+          ...DEFAULT_CLINICAL_PERCEPTION,
+          patient_dni: cleanedDni,
+        },
       });
 
       router.push(`/reports/${reportId}`);
@@ -75,6 +92,8 @@ export function useNewReportForm({
     setSelectedPatientId,
     fullName,
     setFullName,
+    dni,
+    setDni,
     birthDate,
     setBirthDate,
     gender,

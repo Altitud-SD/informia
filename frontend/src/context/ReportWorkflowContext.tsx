@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import { DEFAULT_CLINICAL_PERCEPTION } from "@/constants/clinical";
 import { useTestCatalog } from "@/hooks/useTestCatalog";
 import { reportsService } from "@/services/reportsService";
@@ -12,7 +13,9 @@ import type {
   ClinicalPerception,
   GeneratedSection,
   Patient,
+  PreviewAnonymizedResponse,
   Report,
+  ReportGenerationMode,
   ReportTestResult,
   ReportWorkflowStep,
 } from "@/types";
@@ -30,11 +33,15 @@ export interface ReportWorkflowContextValue {
   step: ReportWorkflowStep;
   saving: boolean;
   computing: boolean;
+  previewingPrivacy: boolean;
   generating: boolean;
   exporting: boolean;
+  exportingAndDeleting: boolean;
   regeneratingSectionKey: string | null;
+  anonymizedPreview: PreviewAnonymizedResponse | null;
   feedback: WorkspaceFeedback | null;
   clearFeedback: () => void;
+  clearAnonymizedPreview: () => void;
   setStep: (step: ReportWorkflowStep) => void;
   updateReportField: <K extends keyof Report>(field: K, value: Report[K]) => void;
   updatePerception: <K extends keyof ClinicalPerception>(
@@ -48,9 +55,11 @@ export interface ReportWorkflowContextValue {
   deleteTest: (testResultId: string) => Promise<void>;
   saveAll: (showToast?: boolean) => Promise<boolean>;
   computeScores: () => Promise<void>;
-  generateWithAI: () => Promise<void>;
+  requestAiPreview: () => Promise<void>;
+  generateWithAI: (mode?: ReportGenerationMode) => Promise<void>;
   regenerateSection: (sectionKey: string, instruction: string) => Promise<void>;
   exportDocx: () => Promise<void>;
+  exportDocxAndDelete: () => Promise<void>;
 }
 
 export const ReportWorkflowContext = createContext<ReportWorkflowContextValue | undefined>(
@@ -84,6 +93,7 @@ export function ReportWorkflowProvider({
   initialTestResults: ReportTestResult[];
   children: React.ReactNode;
 }) {
+  const router = useRouter();
   const { getByCode } = useTestCatalog();
   const [report, setReport] = useState<Report>(() => normalizeInitialReport(initialReport));
   const [testResults, setTestResults] = useState<ReportTestResult[]>(initialTestResults);
@@ -92,12 +102,16 @@ export function ReportWorkflowProvider({
   );
   const [saving, setSaving] = useState(false);
   const [computing, setComputing] = useState(false);
+  const [previewingPrivacy, setPreviewingPrivacy] = useState(false);
   const [generating, setGenerating] = useState(false);
   const [exporting, setExporting] = useState(false);
+  const [exportingAndDeleting, setExportingAndDeleting] = useState(false);
   const [regeneratingSectionKey, setRegeneratingSectionKey] = useState<string | null>(null);
+  const [anonymizedPreview, setAnonymizedPreview] = useState<PreviewAnonymizedResponse | null>(null);
   const [feedback, setFeedback] = useState<WorkspaceFeedback | null>(null);
 
   const clearFeedback = useCallback(() => setFeedback(null), []);
+  const clearAnonymizedPreview = useCallback(() => setAnonymizedPreview(null), []);
 
   const updateReportField = useCallback(<K extends keyof Report>(field: K, value: Report[K]) => {
     setReport((prev) => ({ ...prev, [field]: value }));
@@ -167,7 +181,7 @@ export function ReportWorkflowProvider({
           rememberClinic(userId, clinicName, report.clinical_perception.clinic_address ?? "");
         }
         if (showToast) {
-          setFeedback({ variant: "success", text: "Cambios guardados en Supabase." });
+          setFeedback({ variant: "success", text: "Cambios guardados." });
         }
         return true;
       } catch (err) {
@@ -180,7 +194,7 @@ export function ReportWorkflowProvider({
         setSaving(false);
       }
     },
-    [report, testResults]
+    [report, testResults, userId]
   );
 
   const addTest = useCallback(
@@ -255,37 +269,69 @@ export function ReportWorkflowProvider({
     }
   }, [report.id, saveAll]);
 
-  const generateWithAI = useCallback(async () => {
+  const requestAiPreview = useCallback(async () => {
     const saved = await saveAll(false);
     if (!saved) return;
 
-    setGenerating(true);
-    setFeedback({
-      variant: "info",
-      text: "Anonimizando datos y redactando el informe con IA...",
-    });
+    setPreviewingPrivacy(true);
+    setFeedback(null);
     try {
-      const data = await reportsService.generateReport(report.id);
-      setReport((prev) => ({
-        ...prev,
-        age_at_evaluation: data.age_at_evaluation,
-        generated_sections: data.sections,
-        status: data.status,
-      }));
-      setStep(4);
-      setFeedback({
-        variant: "success",
-        text: "Borrador generado. Revisá y editá cada sección antes de exportar.",
-      });
+      const preview = await reportsService.previewAnonymized(report.id);
+      setAnonymizedPreview(preview);
     } catch (err) {
       setFeedback({
         variant: "error",
-        text: formatErrorMessage(err, "Error al generar el informe con IA."),
+        text: formatErrorMessage(
+          err,
+          "No se pudo preparar la vista previa antes de generar el borrador."
+        ),
       });
     } finally {
-      setGenerating(false);
+      setPreviewingPrivacy(false);
     }
   }, [report.id, saveAll]);
+
+  const generateWithAI = useCallback(
+    async (mode: ReportGenerationMode = "ai_assisted") => {
+      const saved = await saveAll(false);
+      if (!saved) return;
+
+      setGenerating(true);
+      setFeedback({
+        variant: "info",
+        text:
+          mode === "template_from_references"
+            ? "Armando el borrador con tus plantillas de referencia..."
+            : "Redactando el borrador del informe...",
+      });
+      try {
+        const data = await reportsService.generateReport(report.id, mode);
+        setAnonymizedPreview(null);
+        setReport((prev) => ({
+          ...prev,
+          age_at_evaluation: data.age_at_evaluation,
+          generated_sections: data.sections,
+          status: data.status,
+        }));
+        setStep(4);
+        setFeedback({
+          variant: "success",
+          text:
+            mode === "template_from_references"
+              ? "Borrador armado con tus plantillas. Podés revisar y editar cada sección antes de descargar el Word."
+              : "Borrador listo. Podés revisar y editar cada sección antes de descargar el Word.",
+        });
+      } catch (err) {
+        setFeedback({
+          variant: "error",
+          text: formatErrorMessage(err, "No se pudo redactar el borrador. Intentá nuevamente."),
+        });
+      } finally {
+        setGenerating(false);
+      }
+    },
+    [report.id, saveAll]
+  );
 
   const regenerateSection = useCallback(
     async (sectionKey: string, instruction: string) => {
@@ -300,7 +346,7 @@ export function ReportWorkflowProvider({
           instruction,
         });
         setReport((prev) => ({ ...prev, generated_sections: data.sections }));
-        setFeedback({ variant: "success", text: "Sección regenerada." });
+        setFeedback({ variant: "success", text: "Sección actualizada." });
       } catch (err) {
         setFeedback({
           variant: "error",
@@ -318,7 +364,7 @@ export function ReportWorkflowProvider({
     if (!saved) return;
 
     setExporting(true);
-    setFeedback({ variant: "info", text: "Armando archivo Word (.docx)..." });
+    setFeedback({ variant: "info", text: "Preparando archivo Word..." });
     try {
       const fallbackFilename = `Informe_${patient.full_name.replace(/\s+/g, "_")}.docx`;
       const includeSignatureData = getIncludeSignatureDataPreference(userId);
@@ -337,7 +383,37 @@ export function ReportWorkflowProvider({
     } finally {
       setExporting(false);
     }
-  }, [patient.full_name, report.id, saveAll]);
+  }, [patient.full_name, report.id, saveAll, userId]);
+
+  const exportDocxAndDelete = useCallback(async () => {
+    const saved = await saveAll(false);
+    if (!saved) return;
+
+    setExportingAndDeleting(true);
+    setFeedback({ variant: "info", text: "Preparando archivo Word y eliminando copia de la nube..." });
+    try {
+      const fallbackFilename = `Informe_${patient.full_name.replace(/\s+/g, "_")}.docx`;
+      const includeSignatureData = getIncludeSignatureDataPreference(userId);
+      const exported = await reportsService.exportDocx(
+        report.id,
+        fallbackFilename,
+        includeSignatureData
+      );
+      triggerBrowserDownload(exported.blob, exported.filename);
+      await reportsService.deleteReport(report.id);
+      router.push("/dashboard");
+      router.refresh();
+    } catch (err) {
+      setFeedback({
+        variant: "error",
+        text: formatErrorMessage(
+          err,
+          "No se pudo completar la descarga y eliminación del informe."
+        ),
+      });
+      setExportingAndDeleting(false);
+    }
+  }, [patient.full_name, report.id, router, saveAll, userId]);
 
   const value = useMemo<ReportWorkflowContextValue>(
     () => ({
@@ -348,11 +424,15 @@ export function ReportWorkflowProvider({
       step,
       saving,
       computing,
+      previewingPrivacy,
       generating,
       exporting,
+      exportingAndDeleting,
       regeneratingSectionKey,
+      anonymizedPreview,
       feedback,
       clearFeedback,
+      clearAnonymizedPreview,
       setStep,
       updateReportField,
       updatePerception,
@@ -363,9 +443,11 @@ export function ReportWorkflowProvider({
       deleteTest,
       saveAll,
       computeScores,
+      requestAiPreview,
       generateWithAI,
       regenerateSection,
       exportDocx,
+      exportDocxAndDelete,
     }),
     [
       userId,
@@ -375,11 +457,15 @@ export function ReportWorkflowProvider({
       step,
       saving,
       computing,
+      previewingPrivacy,
       generating,
       exporting,
+      exportingAndDeleting,
       regeneratingSectionKey,
+      anonymizedPreview,
       feedback,
       clearFeedback,
+      clearAnonymizedPreview,
       updateReportField,
       updatePerception,
       toggleReferral,
@@ -389,9 +475,11 @@ export function ReportWorkflowProvider({
       deleteTest,
       saveAll,
       computeScores,
+      requestAiPreview,
       generateWithAI,
       regenerateSection,
       exportDocx,
+      exportDocxAndDelete,
     ]
   );
 

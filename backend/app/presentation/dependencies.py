@@ -7,6 +7,7 @@ from app.application.use_cases import (
     ExportReportDocxUseCase,
     ExtractStyleExampleUseCase,
     GenerateReportUseCase,
+    PreviewAnonymizedUseCase,
     RegenerateSectionUseCase,
     ReportComputationCoordinator,
 )
@@ -101,6 +102,16 @@ def get_export_report_docx_use_case(
         catalog_repo=container.catalog_repo,
         exporter=container.docx_exporter,
         event_bus=container.event_bus,
+    )
+
+
+def get_preview_anonymized_use_case(
+    container: AppContainer = Depends(get_container),
+) -> PreviewAnonymizedUseCase:
+    return PreviewAnonymizedUseCase(
+        coordinator=container.coordinator,
+        reports_repo=container.reports_repo,
+        catalog_repo=container.catalog_repo,
     )
 
 

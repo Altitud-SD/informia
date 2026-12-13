@@ -46,3 +46,15 @@ class ExtractStyleExampleResult:
     extracted_text: str
     char_count: int
     truncated: bool
+
+
+@dataclass(frozen=True)
+class PreviewAnonymizedResult:
+    age_at_evaluation: str
+    reason_for_consultation: str
+    attitude_during_eval: str
+    clinical_hypotheses: str
+    key_family_notes: str
+    key_school_notes: str
+    style_examples_count: int
+    tests_count: int

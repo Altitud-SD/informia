@@ -25,6 +25,11 @@ class Gender(StrEnum):
     NEUTRAL = "X"
 
 
+class GenerationMode(StrEnum):
+    AI_ASSISTED = "ai_assisted"
+    TEMPLATE_FROM_REFERENCES = "template_from_references"
+
+
 @dataclass(frozen=True)
 class AuthenticatedUser:
     user_id: str
@@ -128,6 +133,7 @@ class ClinicalPerception:
     referrals: tuple[str, ...]
     clinic_name: str = ""
     clinic_address: str = ""
+    patient_dni: str = ""
 
     def has_meaningful_content(self) -> bool:
         return bool(

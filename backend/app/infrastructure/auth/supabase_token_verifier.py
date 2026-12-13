@@ -22,13 +22,13 @@ class SupabaseTokenVerifier(TokenVerifierPort):
         if not authorization_header:
             raise AuthenticationError(
                 ErrorCode.AUTH_MISSING_TOKEN,
-                "Falta el encabezado Authorization.",
+                "Tu sesión no es válida. Volvé a iniciar sesión.",
             )
         parts = authorization_header.strip().split(" ", 1)
         if len(parts) != 2 or parts[0].lower() != "bearer" or not parts[1].strip():
             raise AuthenticationError(
                 ErrorCode.AUTH_INVALID_TOKEN_FORMAT,
-                "El encabezado Authorization debe usar el formato 'Bearer <token>'.",
+                "Tu sesión no es válida. Volvé a iniciar sesión.",
             )
         token = parts[1].strip()
 
@@ -52,14 +52,14 @@ class SupabaseTokenVerifier(TokenVerifierPort):
         except jwt.PyJWTError as exc:
             raise AuthenticationError(
                 ErrorCode.AUTH_INVALID_TOKEN,
-                "El token de sesión es inválido.",
+                "Tu sesión no es válida. Volvé a iniciar sesión.",
             ) from exc
 
         user_id = str(payload.get("sub") or "").strip()
         if not user_id:
             raise AuthenticationError(
                 ErrorCode.AUTH_INVALID_TOKEN,
-                "El token no contiene identificador de usuario.",
+                "Tu sesión no es válida. Volvé a iniciar sesión.",
             )
         return AuthenticatedUser(
             user_id=user_id,
@@ -71,7 +71,7 @@ class SupabaseTokenVerifier(TokenVerifierPort):
         if not self._settings.supabase_url or not self._settings.supabase_anon_key:
             raise ConfigurationError(
                 ErrorCode.AUTH_CONFIG_MISSING,
-                "Configuración de Supabase incompleta en el servidor.",
+                "No pudimos verificar tu cuenta en este momento.",
             )
         try:
             client = create_anon_supabase_client(self._settings)
@@ -90,12 +90,12 @@ class SupabaseTokenVerifier(TokenVerifierPort):
             if "timeout" in message or "connect" in message:
                 raise ExternalDependencyError(
                     ErrorCode.PERSISTENCE_ERROR,
-                    "No se pudo contactar al servicio de autenticación.",
+                    "No pudimos verificar tu sesión en este momento. Intentá nuevamente.",
                     http_status=503,
                 ) from exc
             raise AuthenticationError(
                 ErrorCode.AUTH_INVALID_TOKEN,
-                "No se pudo validar la sesión con Supabase.",
+                "Tu sesión no es válida. Volvé a iniciar sesión.",
             ) from exc
 
         if not response or not response.user:

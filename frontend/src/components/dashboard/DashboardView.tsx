@@ -24,6 +24,7 @@ export function DashboardView({
 }) {
   const {
     patients,
+    patientDniById,
     visibleReports,
     search,
     setSearch,
@@ -92,6 +93,7 @@ export function DashboardView({
         <NewReportModal
           userId={userId}
           patients={patients}
+          patientDniById={patientDniById}
           onPatientCreated={addCreatedPatient}
           onClose={() => setNewReportModalOpen(false)}
         />

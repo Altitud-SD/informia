@@ -7,14 +7,13 @@ from pypdf import PdfReader
 
 from app.domain.exceptions import ErrorCode, ValidationDomainError
 from app.domain.ports import StyleDocumentExtractorPort
+from app.domain.services.anonymizer import sanitize_unstructured_pii
 
 _SUPPORTED_EXTENSIONS = {".pdf", ".docx"}
 _PII_HEADER_LINE_RE = re.compile(
-    r"^\s*(?:nombre(?:\s+y\s+apellido)?|paciente|alumno|alumna|fecha\s+de\s+nacimiento|edad|dni|documento|escuela|colegio|instituci[oó]n)\s*[:\-].*$",
+    r"^\s*(?:nombre(?:\s+y\s+apellido)?|paciente|alumno|alumna|fecha\s+de\s+nacimiento|edad|dni|documento|escuela|colegio|instituci[oó]n|profesional|matr[ií]cula|tel[eé]fono|domicilio)\s*[:\-].*$",
     re.IGNORECASE | re.MULTILINE,
 )
-_DNI_INLINE_RE = re.compile(r"\bD\.?N\.?I\.?\s*[:.]?\s*\d{1,3}(?:\.?\d{3}){2}\b", re.IGNORECASE)
-_EMAIL_RE = re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b")
 
 
 class DocumentTextExtractor(StyleDocumentExtractorPort):
@@ -63,8 +62,7 @@ class DocumentTextExtractor(StyleDocumentExtractorPort):
 
     def _sanitize_and_normalize(self, raw_text: str) -> str:
         cleaned = _PII_HEADER_LINE_RE.sub("", raw_text)
-        cleaned = _DNI_INLINE_RE.sub("[DNI]", cleaned)
-        cleaned = _EMAIL_RE.sub("[EMAIL]", cleaned)
+        cleaned, _ = sanitize_unstructured_pii(cleaned)
         cleaned = re.sub(r"[ \t]+\n", "\n", cleaned)
         cleaned = re.sub(r"\n{3,}", "\n\n", cleaned)
         return cleaned.strip()

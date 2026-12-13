@@ -3,6 +3,7 @@ import type { Patient } from "./patient";
 export type ReportStatus = "draft" | "review" | "final";
 export type DiagnosisMode = "confirmed" | "presumptive" | "inconclusive" | "descriptive_only";
 export type ReportWorkflowStep = 1 | 2 | 3 | 4;
+export type ReportGenerationMode = "ai_assisted" | "template_from_references";
 
 export interface ClinicalPerception {
   hypotheses: string;
@@ -17,6 +18,7 @@ export interface ClinicalPerception {
   referrals: string[];
   clinic_name?: string;
   clinic_address?: string;
+  patient_dni?: string;
 }
 
 export interface GeneratedSection {
@@ -51,6 +53,7 @@ export interface CreateReportInput {
   patient_id: string;
   evaluation_date: string;
   education_snapshot: string;
+  clinical_perception?: ClinicalPerception;
 }
 
 export interface SaveReportDraftInput {
@@ -83,4 +86,15 @@ export interface GenerateReportResponse {
 
 export interface RegenerateSectionResponse {
   sections: GeneratedSection[];
+}
+
+export interface PreviewAnonymizedResponse {
+  age_at_evaluation: string;
+  reason_for_consultation: string;
+  attitude_during_eval: string;
+  clinical_hypotheses: string;
+  key_family_notes: string;
+  key_school_notes: string;
+  style_examples_count: number;
+  tests_count: number;
 }

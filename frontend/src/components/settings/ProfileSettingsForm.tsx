@@ -1,6 +1,7 @@
 "use client";
 
-import { FileUp, Loader2, Trash2, Upload } from "lucide-react";
+import { useState } from "react";
+import { Eye, EyeOff, FileUp, Loader2, Trash2, Upload } from "lucide-react";
 import { AlertBanner } from "@/components/ui/AlertBanner";
 import { Button } from "@/components/ui/Button";
 import { CardSection } from "@/components/ui/Card";
@@ -32,13 +33,15 @@ export function ProfileSettingsForm({ initialProfile }: { initialProfile: Profes
     handleStyleFileUpload,
   } = useProfileSettings(initialProfile);
 
+  const [expandedSlotIndex, setExpandedSlotIndex] = useState<number | null>(null);
+
   return (
     <form onSubmit={(e) => void handleSave(e)} className="space-y-6">
       <header>
         <h1 className="text-2xl font-bold text-ink">Mi Perfil</h1>
         <p className="mt-1 text-sm text-ink-muted">
           Configurá tus datos, tu firma digital y tus modelos de informes para guiar el estilo de
-          redacción de la IA.
+          redacción.
         </p>
       </header>
 
@@ -115,17 +118,17 @@ export function ProfileSettingsForm({ initialProfile }: { initialProfile: Profes
       <CardSection className="space-y-4">
         <fieldset className="space-y-4">
           <legend className="text-base font-semibold text-ink">
-            Ejemplos de estilo propio (hasta 3 archivos PDF o Word)
+            Ejemplos de estilo propio (3 archivos PDF o Word)
           </legend>
-          <p className="text-xs leading-relaxed text-ink-muted">
-            Subí hasta 3 informes modelo tuyos en formato PDF o Word (.docx). Los archivos no se
-            almacenan: solo se toma el estilo de redacción para que los próximos informes mantengan
-            tu vocabulario y estructura.
-          </p>
+
+          <AlertBanner
+            variant="info"
+            message="Importante: subí únicamente informes sin datos personales de pacientes ni propios (sin nombres, apellidos, DNI, escuelas ni teléfonos, ni en los encabezados ni en el relato). Al subirlos, el sistema limpia automáticamente datos sensibles detectados y los 3 modelos se usan para respetar tu estilo y tus plantillas."
+          />
 
           {extractionNotice && (
             <AlertBanner
-              variant="info"
+              variant="success"
               message={extractionNotice}
               onDismiss={clearExtractionNotice}
             />
@@ -137,71 +140,103 @@ export function ProfileSettingsForm({ initialProfile }: { initialProfile: Profes
               const currentText = profile.style_examples[idx] ?? "";
               const hasContent = currentText.trim().length > 0;
               const fileMeta = styleFilesMeta[idx];
+              const isPreviewOpen = expandedSlotIndex === idx && hasContent;
 
               return (
                 <li
                   key={idx}
-                  className="flex flex-col justify-between gap-3 rounded-xl border border-line-subtle bg-surface-hover p-4 sm:flex-row sm:items-center"
+                  className="space-y-3 rounded-xl border border-line-subtle bg-surface-hover p-4"
                 >
-                  <div className="flex items-center gap-3">
-                    {hasContent ? (
-                      <DocumentTypeIcon kind={fileMeta?.kind ?? "document"} />
-                    ) : (
-                      <div className="flex items-center gap-1" aria-hidden="true">
-                        <DocumentTypeIcon kind="pdf" className="h-8 w-7" />
-                        <DocumentTypeIcon kind="word" className="h-8 w-7" />
-                      </div>
-                    )}
+                  <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+                    <div className="flex items-center gap-3">
+                      {hasContent ? (
+                        <DocumentTypeIcon kind={fileMeta?.kind ?? "document"} />
+                      ) : (
+                        <div className="flex items-center gap-1" aria-hidden="true">
+                          <DocumentTypeIcon kind="pdf" className="h-8 w-7" />
+                          <DocumentTypeIcon kind="word" className="h-8 w-7" />
+                        </div>
+                      )}
 
-                    <div>
-                      <p className="text-sm font-semibold text-ink">
-                        {hasContent
-                          ? fileMeta?.filename ?? `Informe modelo #${idx + 1}`
-                          : `Ejemplo de estilo #${idx + 1}`}
-                      </p>
-                      <p className="text-xs text-ink-muted">
-                        {hasContent
-                          ? "Modelo cargado correctamente"
-                          : "Permitido: archivos PDF (.pdf) o Word (.docx), máx. 5 MB"}
-                      </p>
+                      <div>
+                        <p className="text-sm font-semibold text-ink">
+                          {hasContent
+                            ? fileMeta?.filename ?? `Informe modelo #${idx + 1}`
+                            : `Ejemplo de estilo #${idx + 1}`}
+                        </p>
+                        <p className="text-xs text-ink-muted">
+                          {hasContent
+                            ? "Modelo limpio cargado (se incluye en las generaciones)"
+                            : "Permitido: archivos PDF (.pdf) o Word (.docx) sin datos personales"}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2">
+                      {hasContent && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setExpandedSlotIndex((prev) => (prev === idx ? null : idx))
+                          }
+                          className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-line-subtle bg-surface px-3 py-1.5 text-xs font-semibold text-ink-secondary transition hover:bg-surface-subtle"
+                        >
+                          {isPreviewOpen ? (
+                            <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
+                          ) : (
+                            <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                          )}
+                          <span>{isPreviewOpen ? "Ocultar texto" : "Ver texto limpio"}</span>
+                        </button>
+                      )}
+
+                      <label className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-lg border border-brand-soft-border bg-brand-soft-bg px-3 py-1.5 text-xs font-semibold text-brand-soft-ink transition hover:bg-brand-soft-hover focus-within:ring-2 focus-within:ring-focus-ring">
+                        {isExtracting ? (
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                        ) : (
+                          <FileUp className="h-3.5 w-3.5" aria-hidden="true" />
+                        )}
+                        <span>
+                          {isExtracting
+                            ? "Procesando..."
+                            : hasContent
+                              ? "Cambiar archivo"
+                              : "Subir PDF o Word"}
+                        </span>
+                        <input
+                          type="file"
+                          accept={ACCEPTED_STYLE_FILES}
+                          disabled={isExtracting}
+                          onChange={(e) => void handleStyleFileUpload(idx, e)}
+                          className="sr-only"
+                        />
+                      </label>
+
+                      {hasContent && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (expandedSlotIndex === idx) setExpandedSlotIndex(null);
+                            removeExample(idx);
+                          }}
+                          aria-label={`Quitar ejemplo de estilo ${idx + 1}`}
+                          className="inline-flex min-h-[38px] items-center gap-1 rounded-lg border border-line-subtle bg-surface px-2.5 py-1.5 text-xs font-medium text-ink-muted transition hover:bg-danger-bg hover:text-danger-ink"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>Quitar</span>
+                        </button>
+                      )}
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-2">
-                    <label className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-lg border border-brand-soft-border bg-brand-soft-bg px-3 py-1.5 text-xs font-semibold text-brand-soft-ink transition hover:bg-brand-soft-hover focus-within:ring-2 focus-within:ring-focus-ring">
-                      {isExtracting ? (
-                        <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-                      ) : (
-                        <FileUp className="h-3.5 w-3.5" aria-hidden="true" />
-                      )}
-                      <span>
-                        {isExtracting
-                          ? "Procesando..."
-                          : hasContent
-                            ? "Cambiar archivo"
-                            : "Subir PDF o Word"}
-                      </span>
-                      <input
-                        type="file"
-                        accept={ACCEPTED_STYLE_FILES}
-                        disabled={isExtracting}
-                        onChange={(e) => void handleStyleFileUpload(idx, e)}
-                        className="sr-only"
-                      />
-                    </label>
-
-                    {hasContent && (
-                      <button
-                        type="button"
-                        onClick={() => removeExample(idx)}
-                        aria-label={`Quitar ejemplo de estilo ${idx + 1}`}
-                        className="inline-flex min-h-[38px] items-center gap-1 rounded-lg border border-line-subtle bg-surface px-2.5 py-1.5 text-xs font-medium text-ink-muted transition hover:bg-danger-bg hover:text-danger-ink"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Quitar</span>
-                      </button>
-                    )}
-                  </div>
+                  {isPreviewOpen && (
+                    <section
+                      aria-label={`Vista previa del ejemplo ${idx + 1}`}
+                      className="max-h-48 overflow-y-auto rounded-lg border border-line-subtle bg-surface p-3 text-xs leading-relaxed whitespace-pre-wrap text-ink-secondary"
+                    >
+                      {currentText}
+                    </section>
+                  )}
                 </li>
               );
             })}

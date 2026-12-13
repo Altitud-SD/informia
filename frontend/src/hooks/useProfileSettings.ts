@@ -94,7 +94,9 @@ export function useProfileSettings(initialProfile: ProfessionalProfile) {
       const path = await profilesService.uploadSignature(profile.id, file);
       setProfile((prev) => ({ ...prev, signature_path: path }));
     } catch (err) {
-      setErrorMessage(formatErrorMessage(err, "Error al subir la firma."));
+      setErrorMessage(
+        formatErrorMessage(err, "No se pudo subir la imagen de la firma. Intentá nuevamente.")
+      );
     } finally {
       setUploadingSignature(false);
     }

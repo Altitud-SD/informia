@@ -8,9 +8,11 @@ import type {
   DashboardReportFilters,
   ExportedFilePayload,
   GenerateReportResponse,
+  PreviewAnonymizedResponse,
   RegenerateSectionRequest,
   RegenerateSectionResponse,
   Report,
+  ReportGenerationMode,
   ReportTestResult,
   SaveReportDraftInput,
 } from "@/types";
@@ -119,9 +121,22 @@ export const reportsService = {
     });
   },
 
-  generateReport(reportId: string): Promise<GenerateReportResponse> {
+  previewAnonymized(reportId: string): Promise<PreviewAnonymizedResponse> {
+    return apiClient.requestJson<PreviewAnonymizedResponse>(
+      `/reports/${reportId}/preview-anonymized`,
+      {
+        method: "POST",
+      }
+    );
+  },
+
+  generateReport(
+    reportId: string,
+    mode: ReportGenerationMode = "ai_assisted"
+  ): Promise<GenerateReportResponse> {
     return apiClient.requestJson<GenerateReportResponse>(`/reports/${reportId}/generate`, {
       method: "POST",
+      body: { mode },
     });
   },
 

@@ -5,6 +5,7 @@ import { Building2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { CardSection } from "@/components/ui/Card";
 import { TextAreaField, TextField } from "@/components/ui/FormField";
+import { FREE_TEXT_PRIVACY_HINT } from "@/constants/clinical";
 import { useReportWorkspace } from "@/hooks/useReportWorkspace";
 import {
   findClinicAddress,
@@ -70,14 +71,19 @@ export function StepGeneralInfo() {
             type="text"
             value={report.education_snapshot}
             onChange={(e) => updateReportField("education_snapshot", e.target.value)}
-            placeholder="Ej. 2° Año Nivel Secundario"
           />
           <TextField
             label="Derivado / Solicitado por"
             type="text"
             value={report.referral_source}
             onChange={(e) => updateReportField("referral_source", e.target.value)}
-            placeholder="Ej. A pedido de la familia y neurólogo tratante"
+          />
+          <TextField
+            label="DNI del paciente"
+            type="text"
+            inputMode="numeric"
+            value={report.clinical_perception.patient_dni ?? ""}
+            onChange={(e) => updatePerception("patient_dni", e.target.value)}
           />
         </div>
 
@@ -90,7 +96,6 @@ export function StepGeneralInfo() {
                 list={datalistId}
                 value={clinicName}
                 onChange={(e) => handleClinicNameChange(e.target.value)}
-                placeholder="Ej. Consultorios Pellegrini"
               />
               <datalist id={datalistId}>
                 {savedClinics.map((clinic) => (
@@ -104,7 +109,6 @@ export function StepGeneralInfo() {
               type="text"
               value={clinicAddress}
               onChange={(e) => updatePerception("clinic_address", e.target.value)}
-              placeholder="Ej. Pellegrini 889"
             />
           </div>
 
@@ -141,7 +145,8 @@ export function StepGeneralInfo() {
           rows={5}
           value={report.reason_for_consultation}
           onChange={(e) => updateReportField("reason_for_consultation", e.target.value)}
-          placeholder="Pegá o escribí acá lo referido por padres/escuela/paciente, diagnósticos previos, historia escolar..."
+          hint={FREE_TEXT_PRIVACY_HINT}
+          placeholder="Pegá o escribí acá lo referido sobre el motivo de consulta, diagnósticos previos e historia escolar usando roles genéricos..."
         />
 
         <TextAreaField
@@ -149,6 +154,7 @@ export function StepGeneralInfo() {
           rows={4}
           value={report.attitude_during_eval}
           onChange={(e) => updateReportField("attitude_during_eval", e.target.value)}
+          hint="Evitá incluir datos personales; usá roles genéricos o iniciales si mencionás a algún acompañante o tercero."
           placeholder="Ej. Ingresa sin dificultad, vínculo afectivo positivo, atención lábil, requiere redireccionamiento..."
         />
       </fieldset>

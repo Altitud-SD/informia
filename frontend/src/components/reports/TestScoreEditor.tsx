@@ -5,6 +5,7 @@ import { ChevronDown, ChevronUp, Trash2 } from "lucide-react";
 import { AlertBanner } from "@/components/ui/AlertBanner";
 import { CardArticle } from "@/components/ui/Card";
 import { TextAreaField } from "@/components/ui/FormField";
+import { FREE_TEXT_PRIVACY_HINT } from "@/constants/clinical";
 import { useTestCatalog } from "@/hooks/useTestCatalog";
 import type {
   ReportTestResult,
@@ -35,7 +36,7 @@ export function TestScoreEditor({
     return (
       <AlertBanner
         variant="error"
-        message={`Plantilla desconocida: ${testResult.template_code}`}
+        message="Este test no se encuentra disponible en este momento."
       />
     );
   }
@@ -167,6 +168,7 @@ export function TestScoreEditor({
             onChange={(e) =>
               onChange({ ...testResult, behavioral_observation: e.target.value })
             }
+            hint={FREE_TEXT_PRIVACY_HINT}
             placeholder="Ej. Se fatigó hacia el final, necesitó repetición de consignas, impulsivo en ítems visuales..."
             textareaClassName="text-xs"
           />

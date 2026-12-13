@@ -25,14 +25,23 @@ export function CatalogProvider({ children }: { children: React.ReactNode }) {
     setError(null);
     try {
       const items = await catalogService.listTemplates(signal);
-      setTemplates(Array.isArray(items) ? items : []);
+      if (!signal?.aborted) {
+        setTemplates(Array.isArray(items) ? items : []);
+      }
     } catch (err) {
-      if (err instanceof DOMException && err.name === "AbortError") {
+      if (signal?.aborted || (err instanceof Error && err.name === "AbortError")) {
         return;
       }
-      setError(formatErrorMessage(err, "No se pudo cargar el catálogo de tests desde el servidor."));
+      setError(
+        formatErrorMessage(
+          err,
+          "No se pudieron cargar los tests disponibles. Intentá recargar la página."
+        )
+      );
     } finally {
-      setLoading(false);
+      if (!signal?.aborted) {
+        setLoading(false);
+      }
     }
   }, []);
 

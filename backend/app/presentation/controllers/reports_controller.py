@@ -1,5 +1,5 @@
 from urllib.parse import quote
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Body, Depends
 from fastapi.responses import StreamingResponse
 
 from app.application.dtos import RegenerateSectionCommand
@@ -7,19 +7,23 @@ from app.application.use_cases import (
     ComputeReportUseCase,
     ExportReportDocxUseCase,
     GenerateReportUseCase,
+    PreviewAnonymizedUseCase,
     RegenerateSectionUseCase,
 )
-from app.domain.models import AuthenticatedUser
+from app.domain.models import AuthenticatedUser, GenerationMode
 from app.presentation.dependencies import (
     get_compute_report_use_case,
     get_current_user,
     get_export_report_docx_use_case,
     get_generate_report_use_case,
+    get_preview_anonymized_use_case,
     get_regenerate_section_use_case,
 )
 from app.presentation.schemas.report_schemas import (
     ComputeReportResponseSchema,
+    GenerateReportRequestSchema,
     GenerateReportResponseSchema,
+    PreviewAnonymizedResponseSchema,
     RegenerateSectionRequestSchema,
     RegenerateSectionResponseSchema,
 )
@@ -40,13 +44,34 @@ def compute_report(
     )
 
 
+@router.post("/{report_id}/preview-anonymized", response_model=PreviewAnonymizedResponseSchema)
+def preview_anonymized_report(
+    report_id: str,
+    user: AuthenticatedUser = Depends(get_current_user),
+    use_case: PreviewAnonymizedUseCase = Depends(get_preview_anonymized_use_case),
+) -> PreviewAnonymizedResponseSchema:
+    result = use_case.execute(user, report_id)
+    return PreviewAnonymizedResponseSchema(
+        age_at_evaluation=result.age_at_evaluation,
+        reason_for_consultation=result.reason_for_consultation,
+        attitude_during_eval=result.attitude_during_eval,
+        clinical_hypotheses=result.clinical_hypotheses,
+        key_family_notes=result.key_family_notes,
+        key_school_notes=result.key_school_notes,
+        style_examples_count=result.style_examples_count,
+        tests_count=result.tests_count,
+    )
+
+
 @router.post("/{report_id}/generate", response_model=GenerateReportResponseSchema)
 def generate_report(
     report_id: str,
+    body: GenerateReportRequestSchema | None = Body(default=None),
     user: AuthenticatedUser = Depends(get_current_user),
     use_case: GenerateReportUseCase = Depends(get_generate_report_use_case),
 ) -> GenerateReportResponseSchema:
-    result = use_case.execute(user, report_id)
+    raw_mode = body.mode if body else GenerationMode.AI_ASSISTED.value
+    result = use_case.execute(user, report_id, mode=GenerationMode(raw_mode))
     return GenerateReportResponseSchema(
         age_at_evaluation=result.age_at_evaluation,
         sections=result.sections,

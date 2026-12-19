@@ -1,11 +1,32 @@
 "use client";
 
+import { ClipboardList, TrendingUp } from "lucide-react";
 import { AlertBanner } from "@/components/ui/AlertBanner";
 import { Button } from "@/components/ui/Button";
 import { SelectField, TextField } from "@/components/ui/FormField";
 import { ModalDialog } from "@/components/ui/ModalDialog";
 import { useNewReportForm } from "@/hooks/useNewReportForm";
-import type { Gender, Patient } from "@/types";
+import type { Gender, Patient, ReportType } from "@/types";
+
+const REPORT_TYPE_CHOICES: ReadonlyArray<{
+  value: ReportType;
+  title: string;
+  description: string;
+  icon: typeof ClipboardList;
+}> = [
+  {
+    value: "tests",
+    title: "Informe de Tests",
+    description: "Evaluación con batería estandarizada y baremos",
+    icon: ClipboardList,
+  },
+  {
+    value: "evolutive",
+    title: "Informe Evolutivo",
+    description: "Evolución clínica, avances, articulación y objetivos",
+    icon: TrendingUp,
+  },
+];
 
 export function NewReportModal({
   userId,
@@ -21,6 +42,8 @@ export function NewReportModal({
   onClose: () => void;
 }) {
   const {
+    reportType,
+    setReportType,
     patientMode,
     setPatientMode,
     selectedPatientId,
@@ -47,9 +70,45 @@ export function NewReportModal({
   return (
     <ModalDialog
       title="Nuevo Informe Psicopedagógico"
-      subtitle="Registrá un paciente nuevo o elegí uno existente para una nueva evaluación."
+      subtitle="Elegí el tipo de informe y registrá o seleccioná al paciente."
       onClose={onClose}
     >
+      <fieldset className="mb-4 space-y-2">
+        <legend className="text-xs font-semibold text-ink-secondary">Tipo de informe</legend>
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          {REPORT_TYPE_CHOICES.map((choice) => {
+            const Icon = choice.icon;
+            const active = reportType === choice.value;
+            return (
+              <button
+                key={choice.value}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setReportType(choice.value)}
+                className={`flex items-start gap-2.5 rounded-xl border p-3 text-left transition ${
+                  active
+                    ? "border-brand-cta bg-brand-soft-bg text-ink shadow-sm"
+                    : "border-line-subtle bg-surface-hover text-ink-secondary hover:bg-surface-subtle"
+                }`}
+              >
+                <Icon
+                  className={`mt-0.5 h-4 w-4 shrink-0 ${
+                    active ? "text-brand-primary" : "text-ink-muted"
+                  }`}
+                  aria-hidden="true"
+                />
+                <span>
+                  <span className="block text-xs font-bold text-ink">{choice.title}</span>
+                  <span className="mt-0.5 block text-[11px] leading-snug text-ink-muted">
+                    {choice.description}
+                  </span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </fieldset>
+
       {patients.length > 0 && (
         <div
           role="tablist"

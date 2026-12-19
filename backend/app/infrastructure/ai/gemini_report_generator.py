@@ -173,22 +173,39 @@ class GeminiReportGenerator(ReportGeneratorPort):
                 f"{joined}"
             )
 
-        prompt = "\n".join([
-            "Redactá un informe psicopedagógico completo y bien estructurado a partir de los siguientes datos verificados del caso.",
-            "",
-            "ESTRUCTURA ESPERADA DE SECCIONES (en orden):",
-            "1. `motivo_consulta`: Motivo de consulta y síntesis de antecedentes / entrevista inicial.",
-            "2. `actitud_evaluacion`: Observación de la conducta y actitud durante la evaluación.",
-            "3. Una sección por cada prueba administrada en `tests_administrados` (usando `linked_test_code` con su `template_code` exacto), integrando la lectura clínica de sus puntajes y su `behavioral_observation`. Para pruebas Wechsler, destacá primero fortalezas y luego debilidades/disarmonías.",
-            "4. `conclusiones`: Síntesis diagnóstica / Impresión clínica integradora (entrecruzando todas las pruebas y la mirada clínica de la profesional).",
-            "5. `orientaciones_familia`: Orientaciones claras, empáticas y prácticas para la familia.",
-            "6. `orientaciones_escuela`: Orientaciones pedagógicas y adecuaciones de acceso para la escuela (y MAI/AT si aplica).",
-            "7. `sugerencias_pronostico`: Sugerencias terapéuticas, interconsultas, CUD (si aplica) y pronóstico.",
-            "",
-            "DATOS DEL CASO (JSON):",
-            json.dumps(anonymized_case_payload, ensure_ascii=False, indent=2),
-            examples_block,
-        ])
+        if anonymized_case_payload.get("report_type") == "evolutive":
+            prompt = "\n".join([
+                "Redactá un informe evolutivo psicopedagógico breve, conciso y clínicamente preciso a partir de los datos verificados del caso.",
+                "NO inventes pruebas estandarizadas ni puntajes numéricos si `tests_administrados` está vacío.",
+                "",
+                "ESTRUCTURA ESPERADA DE SECCIONES (en orden):",
+                "1. `informe_evolutivo`: Síntesis diagnóstica/encuadre clínico (integrando Dx si figura en `mirada_clinica`) y situación clínica/pedagógica actual del paciente en consultorio.",
+                "2. `avances_y_plan_trabajado`: Avances observados y plan de tratamiento abordado durante el período evaluado (`evaluation_period`).",
+                "3. `objetivos_proxima_etapa`: Objetivos terapéuticos concretos y acotados para la próxima etapa o ciclo lectivo (`target_period`), ordenados por áreas si corresponde.",
+                "4. `articulacion_y_notificacion`: Intercambio/articulación realizada con la escuela o instituciones y devoluciones o notificaciones comunicadas a los padres/familia.",
+                "5. `orientaciones_y_recomendaciones`: Orientaciones prácticas para la escuela, pautas para la familia y recomendaciones generales de continuidad/apoyos (MAI, AT, CUD, derivaciones si aplican).",
+                "",
+                "DATOS DEL CASO (JSON):",
+                json.dumps(anonymized_case_payload, ensure_ascii=False, indent=2),
+                examples_block,
+            ])
+        else:
+            prompt = "\n".join([
+                "Redactá un informe psicopedagógico completo y bien estructurado a partir de los siguientes datos verificados del caso.",
+                "",
+                "ESTRUCTURA ESPERADA DE SECCIONES (en orden):",
+                "1. `motivo_consulta`: Motivo de consulta y síntesis de antecedentes / entrevista inicial.",
+                "2. `actitud_evaluacion`: Observación de la conducta y actitud durante la evaluación.",
+                "3. Una sección por cada prueba administrada en `tests_administrados` (usando `linked_test_code` con su `template_code` exacto), integrando la lectura clínica de sus puntajes y su `behavioral_observation`. Para pruebas Wechsler, destacá primero fortalezas y luego debilidades/disarmonías.",
+                "4. `conclusiones`: Síntesis diagnóstica / Impresión clínica integradora (entrecruzando todas las pruebas y la mirada clínica de la profesional).",
+                "5. `orientaciones_familia`: Orientaciones claras, empáticas y prácticas para la familia.",
+                "6. `orientaciones_escuela`: Orientaciones pedagógicas y adecuaciones de acceso para la escuela (y MAI/AT si aplica).",
+                "7. `sugerencias_pronostico`: Sugerencias terapéuticas, interconsultas, CUD (si aplica) y pronóstico.",
+                "",
+                "DATOS DEL CASO (JSON):",
+                json.dumps(anonymized_case_payload, ensure_ascii=False, indent=2),
+                examples_block,
+            ])
 
         parsed = self._invoke_structured(prompt, _GeminiFullReportSchema)
         return [

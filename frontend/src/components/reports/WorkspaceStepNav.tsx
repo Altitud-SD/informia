@@ -1,17 +1,25 @@
 "use client";
 
-import { WORKSPACE_STEPS } from "@/constants/clinical";
+import { EVOLUTIVE_WORKSPACE_STEPS, WORKSPACE_STEPS } from "@/constants/clinical";
 import { useReportWorkspace } from "@/hooks/useReportWorkspace";
 
 export function WorkspaceStepNav() {
   const { step, setStep, report } = useReportWorkspace();
+  const isEvolutive = report.clinical_perception.report_type === "evolutive";
+  const steps = isEvolutive ? EVOLUTIVE_WORKSPACE_STEPS : WORKSPACE_STEPS;
+  const finalStepId = isEvolutive ? 3 : 4;
 
   return (
     <nav aria-label="Pasos del informe" className="no-print">
-      <ol className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-        {WORKSPACE_STEPS.map((item) => {
+      <ol
+        className={`grid grid-cols-1 gap-2 ${
+          isEvolutive ? "sm:grid-cols-3" : "sm:grid-cols-4"
+        }`}
+      >
+        {steps.map((item) => {
           const isCurrent = step === item.id;
-          const isStepDisabled = item.id === 4 && (report.generated_sections?.length ?? 0) === 0;
+          const isStepDisabled =
+            item.id === finalStepId && (report.generated_sections?.length ?? 0) === 0;
 
           return (
             <li key={item.id}>

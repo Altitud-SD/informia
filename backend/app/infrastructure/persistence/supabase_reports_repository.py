@@ -21,8 +21,10 @@ from app.domain.models import (
     ReportAggregate,
     ReportSection,
     ReportStatus,
+    ReportType,
     SectionRegenerationContext,
     TestResult,
+    parse_style_examples,
 )
 from app.domain.ports import ReportsRepositoryPort
 from app.infrastructure.config import Settings
@@ -86,6 +88,14 @@ def _parse_diagnosis_mode(raw_mode: Any) -> DiagnosisMode:
         return DiagnosisMode.PRESUMPTIVE
 
 
+def _parse_report_type(raw_type: Any) -> ReportType:
+    candidate = str(raw_type or ReportType.TESTS.value).lower()
+    try:
+        return ReportType(candidate)
+    except ValueError:
+        return ReportType.TESTS
+
+
 def _map_clinical_perception(raw: dict[str, Any] | None) -> ClinicalPerception:
     data = raw or {}
     return ClinicalPerception(
@@ -102,6 +112,15 @@ def _map_clinical_perception(raw: dict[str, Any] | None) -> ClinicalPerception:
         clinic_name=str(data.get("clinic_name") or ""),
         clinic_address=str(data.get("clinic_address") or ""),
         patient_dni=str(data.get("patient_dni") or ""),
+        report_type=_parse_report_type(data.get("report_type")),
+        evaluation_period=str(data.get("evaluation_period") or ""),
+        target_period=str(data.get("target_period") or ""),
+        current_situation=str(data.get("current_situation") or ""),
+        progress_and_work_done=str(data.get("progress_and_work_done") or ""),
+        next_stage_objectives=str(data.get("next_stage_objectives") or ""),
+        school_articulation=str(data.get("school_articulation") or ""),
+        family_notifications=str(data.get("family_notifications") or ""),
+        general_recommendations=str(data.get("general_recommendations") or ""),
     )
 
 
@@ -258,18 +277,20 @@ class SupabaseReportsRepository(ReportsRepositoryPort):
         sb = self._client(user)
         raw_report = self._fetch_report_with_join(sb, report_id, CASE_SELECT)
         raw_profile = self._fetch_profile_projection(sb, user.user_id, "full_name, style_examples", report_id)
-        examples = tuple(
-            str(ex)
-            for ex in (raw_profile.get("style_examples") or [])
-            if ex and str(ex).strip()
+        case = _map_case_snapshot(
+            report_id=report_id,
+            raw_report=raw_report,
+            professional_full_name=str(raw_profile.get("full_name") or ""),
+        )
+        test_examples, evolutive_examples = parse_style_examples(raw_profile.get("style_examples"))
+        selected_examples = (
+            evolutive_examples
+            if case.clinical_perception.report_type == ReportType.EVOLUTIVE
+            else test_examples
         )
         return GenerationContext(
-            case=_map_case_snapshot(
-                report_id=report_id,
-                raw_report=raw_report,
-                professional_full_name=str(raw_profile.get("full_name") or ""),
-            ),
-            style_examples=examples,
+            case=case,
+            style_examples=selected_examples,
         )
 
     def load_section_regeneration_context(

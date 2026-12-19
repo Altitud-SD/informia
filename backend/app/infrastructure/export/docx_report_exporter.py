@@ -9,7 +9,7 @@ from docx.oxml.ns import qn
 from docx.shared import Inches, Pt, RGBColor
 
 from app.domain.exceptions import ErrorCode, ExternalDependencyError
-from app.domain.models import ReportAggregate, TestResult, TestTemplate
+from app.domain.models import ReportAggregate, ReportType, TestResult, TestTemplate
 from app.domain.ports import DocumentExporterPort
 from app.infrastructure.export.chart_renderer import render_cognitive_profile_chart
 from app.infrastructure.logging import get_logger
@@ -169,60 +169,27 @@ class DocxReportExporter(DocumentExporterPort):
                 run.font.size = Pt(9.5)
                 run.font.color.rgb = PRIMARY_COLOR
 
+        is_evolutive = aggregate.report.clinical_perception.report_type == ReportType.EVOLUTIVE
+        default_title = (
+            "INFORME EVOLUTIVO - ÁREA PSICOPEDAGOGÍA"
+            if is_evolutive
+            else "INFORME PSICOPEDAGÓGICO"
+        )
+
         title_p = doc.add_paragraph()
         title_p.alignment = WD_ALIGN_PARAGRAPH.CENTER
         title_p.paragraph_format.space_after = Pt(14)
-        title_run = title_p.add_run(aggregate.report.report_title or "INFORME PSICOPEDAGÓGICO")
+        title_run = title_p.add_run(aggregate.report.report_title or default_title)
         title_run.bold = True
         title_run.underline = True
         title_run.font.name = "Calibri"
         title_run.font.size = Pt(13)
         title_run.font.color.rgb = PRIMARY_COLOR
 
-        prof_line = f"{aggregate.profile.full_name} ({aggregate.profile.license_info})".strip(" ()")
-        meta_fields = (
-            ("NOMBRE Y APELLIDO", aggregate.patient.full_name),
-            ("DNI", aggregate.report.clinical_perception.patient_dni.strip()),
-            ("FECHA DE NACIMIENTO", aggregate.patient.birth_date.isoformat()),
-            ("EDAD CRONOLÓGICA", aggregate.report.age_at_evaluation),
-            ("ESCOLARIDAD / OCUPACIÓN", aggregate.effective_education_level()),
-            ("INSTITUCIÓN", aggregate.patient.school_name),
-            ("PROFESIONAL INTERVINIENTE", prof_line),
-            ("FECHA DE EVALUACIÓN", aggregate.report.evaluation_date.isoformat()),
-        )
-        for label, value in meta_fields:
-            if not value:
-                continue
-            p = doc.add_paragraph()
-            p.paragraph_format.space_after = Pt(2)
-            r_lbl = p.add_run(f"{label}: ")
-            r_lbl.bold = True
-            r_lbl.font.name = "Calibri"
-            r_lbl.font.size = Pt(10)
-            r_val = p.add_run(value)
-            r_val.font.name = "Calibri"
-            r_val.font.size = Pt(10)
-
-        if aggregate.test_results:
-            p_tests = doc.add_paragraph()
-            p_tests.paragraph_format.space_before = Pt(10)
-            p_tests.paragraph_format.space_after = Pt(3)
-            r_tests = p_tests.add_run("PRUEBAS ADMINISTRADAS")
-            r_tests.bold = True
-            r_tests.underline = True
-            r_tests.font.name = "Calibri"
-            r_tests.font.size = Pt(11)
-            r_tests.font.color.rgb = PRIMARY_COLOR
-            for tr in aggregate.test_results:
-                tpl = templates_by_code.get(tr.template_code)
-                name = tpl.name if tpl else tr.template_code
-                if tr.variant:
-                    name = f"{name} ({tr.variant})"
-                bullet_p = doc.add_paragraph(style="List Bullet")
-                bullet_p.paragraph_format.space_after = Pt(2)
-                bullet_r = bullet_p.add_run(name)
-                bullet_r.font.name = "Calibri"
-                bullet_r.font.size = Pt(10)
+        if is_evolutive:
+            self._render_evolutive_header_blocks(doc, aggregate)
+        else:
+            self._render_tests_header_blocks(doc, aggregate, templates_by_code)
 
         tests_by_code: dict[str, list[TestResult]] = {}
         for tr in aggregate.test_results:
@@ -277,3 +244,95 @@ class DocxReportExporter(DocumentExporterPort):
         doc.save(output)
         output.seek(0)
         return output
+
+    def _add_sub_heading(self, doc: Document, heading: str) -> None:
+        p = doc.add_paragraph()
+        p.paragraph_format.space_before = Pt(10)
+        p.paragraph_format.space_after = Pt(3)
+        run = p.add_run(heading)
+        run.bold = True
+        run.underline = True
+        run.font.name = "Calibri"
+        run.font.size = Pt(11)
+        run.font.color.rgb = PRIMARY_COLOR
+
+    def _add_meta_rows(self, doc: Document, meta_fields: tuple[tuple[str, str], ...]) -> None:
+        for label, value in meta_fields:
+            if not value:
+                continue
+            p = doc.add_paragraph()
+            p.paragraph_format.space_after = Pt(2)
+            r_lbl = p.add_run(f"{label}: ")
+            r_lbl.bold = True
+            r_lbl.font.name = "Calibri"
+            r_lbl.font.size = Pt(10)
+            r_val = p.add_run(value)
+            r_val.font.name = "Calibri"
+            r_val.font.size = Pt(10)
+
+    def _render_evolutive_header_blocks(self, doc: Document, aggregate: ReportAggregate) -> None:
+        perception = aggregate.report.clinical_perception
+        dx_parts = [
+            part.strip()
+            for part in (
+                perception.diagnostic_impression,
+                ", ".join(perception.diagnostic_codes) if perception.diagnostic_codes else "",
+            )
+            if part and part.strip()
+        ]
+        dx_value = " — ".join(dx_parts)
+
+        self._add_sub_heading(doc, "I.- DATOS IDENTIFICATORIOS DEL PACIENTE")
+        patient_fields = (
+            ("Nombre y apellido", aggregate.patient.full_name),
+            ("Fecha de nacimiento", aggregate.patient.birth_date.isoformat()),
+            ("Edad", aggregate.report.age_at_evaluation),
+            ("DNI", perception.patient_dni.strip()),
+            ("Escolaridad", aggregate.effective_education_level()),
+            ("Institución", aggregate.patient.school_name),
+            ("Dx", dx_value),
+            ("Período evaluado", perception.evaluation_period.strip()),
+            ("Fecha de emisión", aggregate.report.evaluation_date.isoformat()),
+        )
+        self._add_meta_rows(doc, patient_fields)
+
+        prof_fields = (
+            ("Profesional", aggregate.profile.full_name.strip()),
+            ("Título", aggregate.profile.title.strip()),
+            ("Matrícula", aggregate.profile.license_info.strip()),
+        )
+        if any(val for _, val in prof_fields):
+            self._add_sub_heading(doc, "II.- DATOS DE LA PROFESIONAL TRATANTE")
+            self._add_meta_rows(doc, prof_fields)
+
+    def _render_tests_header_blocks(
+        self,
+        doc: Document,
+        aggregate: ReportAggregate,
+        templates_by_code: dict[str, TestTemplate],
+    ) -> None:
+        prof_line = f"{aggregate.profile.full_name} ({aggregate.profile.license_info})".strip(" ()")
+        meta_fields = (
+            ("NOMBRE Y APELLIDO", aggregate.patient.full_name),
+            ("DNI", aggregate.report.clinical_perception.patient_dni.strip()),
+            ("FECHA DE NACIMIENTO", aggregate.patient.birth_date.isoformat()),
+            ("EDAD CRONOLÓGICA", aggregate.report.age_at_evaluation),
+            ("ESCOLARIDAD / OCUPACIÓN", aggregate.effective_education_level()),
+            ("INSTITUCIÓN", aggregate.patient.school_name),
+            ("PROFESIONAL INTERVINIENTE", prof_line),
+            ("FECHA DE EVALUACIÓN", aggregate.report.evaluation_date.isoformat()),
+        )
+        self._add_meta_rows(doc, meta_fields)
+
+        if aggregate.test_results:
+            self._add_sub_heading(doc, "PRUEBAS ADMINISTRADAS")
+            for tr in aggregate.test_results:
+                tpl = templates_by_code.get(tr.template_code)
+                name = tpl.name if tpl else tr.template_code
+                if tr.variant:
+                    name = f"{name} ({tr.variant})"
+                bullet_p = doc.add_paragraph(style="List Bullet")
+                bullet_p.paragraph_format.space_after = Pt(2)
+                bullet_r = bullet_p.add_run(name)
+                bullet_r.font.name = "Calibri"
+                bullet_r.font.size = Pt(10)

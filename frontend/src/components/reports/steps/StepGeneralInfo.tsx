@@ -25,6 +25,19 @@ export function StepGeneralInfo() {
 
   const clinicName = report.clinical_perception.clinic_name ?? "";
   const clinicAddress = report.clinical_perception.clinic_address ?? "";
+  const isEvolutive = report.clinical_perception.report_type === "evolutive";
+  const [dxCodesText, setDxCodesText] = useState(() =>
+    (report.clinical_perception.diagnostic_codes || []).join(", ")
+  );
+
+  function handleDxCodesChange(rawValue: string) {
+    setDxCodesText(rawValue);
+    const parsedCodes = rawValue
+      .split(",")
+      .map((code) => code.trim())
+      .filter(Boolean);
+    updatePerception("diagnostic_codes", parsedCodes);
+  }
 
   function handleClinicNameChange(nextName: string) {
     updatePerception("clinic_name", nextName);
@@ -47,7 +60,11 @@ export function StepGeneralInfo() {
   return (
     <CardSection className="space-y-4">
       <header>
-        <h2 className="text-base font-bold text-ink">Datos generales, anamnesis y conducta</h2>
+        <h2 className="text-base font-bold text-ink">
+          {isEvolutive
+            ? "Encabezamiento y datos identificatorios"
+            : "Datos generales, anamnesis y conducta"}
+        </h2>
       </header>
 
       <fieldset className="space-y-4">
@@ -61,7 +78,7 @@ export function StepGeneralInfo() {
             onChange={(e) => updateReportField("report_title", e.target.value)}
           />
           <TextField
-            label="Fecha de evaluación"
+            label={isEvolutive ? "Fecha de emisión" : "Fecha de evaluación"}
             type="date"
             value={report.evaluation_date}
             onChange={(e) => updateReportField("evaluation_date", e.target.value)}
@@ -72,12 +89,14 @@ export function StepGeneralInfo() {
             value={report.education_snapshot}
             onChange={(e) => updateReportField("education_snapshot", e.target.value)}
           />
-          <TextField
-            label="Derivado / Solicitado por"
-            type="text"
-            value={report.referral_source}
-            onChange={(e) => updateReportField("referral_source", e.target.value)}
-          />
+          {!isEvolutive && (
+            <TextField
+              label="Derivado / Solicitado por"
+              type="text"
+              value={report.referral_source}
+              onChange={(e) => updateReportField("referral_source", e.target.value)}
+            />
+          )}
           <TextField
             label="DNI del paciente"
             type="text"
@@ -85,6 +104,22 @@ export function StepGeneralInfo() {
             value={report.clinical_perception.patient_dni ?? ""}
             onChange={(e) => updatePerception("patient_dni", e.target.value)}
           />
+          {isEvolutive && (
+            <>
+              <TextField
+                label="Diagnóstico (Dx)"
+                type="text"
+                value={report.clinical_perception.diagnostic_impression}
+                onChange={(e) => updatePerception("diagnostic_impression", e.target.value)}
+              />
+              <TextField
+                label="Códigos CIE-10 / CIE-11 / DSM-5 (opcional, por coma)"
+                type="text"
+                value={dxCodesText}
+                onChange={(e) => handleDxCodesChange(e.target.value)}
+              />
+            </>
+          )}
         </div>
 
         <div className="space-y-3 rounded-xl border border-line-subtle bg-surface-hover p-4">
@@ -140,28 +175,32 @@ export function StepGeneralInfo() {
           )}
         </div>
 
-        <TextAreaField
-          label="Motivo de consulta y notas en bruto de entrevista inicial / anamnesis"
-          rows={5}
-          value={report.reason_for_consultation}
-          onChange={(e) => updateReportField("reason_for_consultation", e.target.value)}
-          hint={FREE_TEXT_PRIVACY_HINT}
-          placeholder="Pegá o escribí acá lo referido sobre el motivo de consulta, diagnósticos previos e historia escolar usando roles genéricos..."
-        />
+        {!isEvolutive && (
+          <>
+            <TextAreaField
+              label="Motivo de consulta y notas en bruto de entrevista inicial / anamnesis"
+              rows={5}
+              value={report.reason_for_consultation}
+              onChange={(e) => updateReportField("reason_for_consultation", e.target.value)}
+              hint={FREE_TEXT_PRIVACY_HINT}
+              placeholder="Pegá o escribí acá lo referido sobre el motivo de consulta, diagnósticos previos e historia escolar usando roles genéricos..."
+            />
 
-        <TextAreaField
-          label="Observación de la conducta y actitud ante la evaluación"
-          rows={4}
-          value={report.attitude_during_eval}
-          onChange={(e) => updateReportField("attitude_during_eval", e.target.value)}
-          hint="Evitá incluir datos personales; usá roles genéricos o iniciales si mencionás a algún acompañante o tercero."
-          placeholder="Ej. Ingresa sin dificultad, vínculo afectivo positivo, atención lábil, requiere redireccionamiento..."
-        />
+            <TextAreaField
+              label="Observación de la conducta y actitud ante la evaluación"
+              rows={4}
+              value={report.attitude_during_eval}
+              onChange={(e) => updateReportField("attitude_during_eval", e.target.value)}
+              hint="Evitá incluir datos personales; usá roles genéricos o iniciales si mencionás a algún acompañante o tercero."
+              placeholder="Ej. Ingresa sin dificultad, vínculo afectivo positivo, atención lábil, requiere redireccionamiento..."
+            />
+          </>
+        )}
       </fieldset>
 
       <footer className="flex justify-end pt-2">
         <Button size="lg" onClick={handleContinue}>
-          Continuar a Batería de Tests
+          {isEvolutive ? "Continuar a Evolución y Objetivos" : "Continuar a Batería de Tests"}
         </Button>
       </footer>
     </CardSection>

@@ -97,9 +97,10 @@ export function ReportWorkflowProvider({
   const { getByCode } = useTestCatalog();
   const [report, setReport] = useState<Report>(() => normalizeInitialReport(initialReport));
   const [testResults, setTestResults] = useState<ReportTestResult[]>(initialTestResults);
-  const [step, setStep] = useState<ReportWorkflowStep>(
-    initialReport.generated_sections?.length ? 4 : 1
-  );
+  const [step, setStep] = useState<ReportWorkflowStep>(() => {
+    if (!initialReport.generated_sections?.length) return 1;
+    return initialReport.clinical_perception?.report_type === "evolutive" ? 3 : 4;
+  });
   const [saving, setSaving] = useState(false);
   const [computing, setComputing] = useState(false);
   const [previewingPrivacy, setPreviewingPrivacy] = useState(false);
@@ -313,7 +314,7 @@ export function ReportWorkflowProvider({
           generated_sections: data.sections,
           status: data.status,
         }));
-        setStep(4);
+        setStep(report.clinical_perception.report_type === "evolutive" ? 3 : 4);
         setFeedback({
           variant: "success",
           text:
@@ -330,7 +331,7 @@ export function ReportWorkflowProvider({
         setGenerating(false);
       }
     },
-    [report.id, saveAll]
+    [report.clinical_perception.report_type, report.id, saveAll]
   );
 
   const regenerateSection = useCallback(
@@ -356,7 +357,7 @@ export function ReportWorkflowProvider({
         setRegeneratingSectionKey(null);
       }
     },
-    [report.id, saveAll]
+    [report.clinical_perception.report_type, report.id, saveAll]
   );
 
   const exportDocx = useCallback(async () => {

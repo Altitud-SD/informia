@@ -130,6 +130,7 @@ class ReportComputationCoordinator:
             })
 
         raw_payload = {
+            "report_type": case.clinical_perception.report_type.value,
             "patient_ref": PATIENT_TOKEN,
             "patient_gender": case.patient_gender.value,
             "age_at_evaluation": age_str,
@@ -321,6 +322,15 @@ class PreviewAnonymizedUseCase:
             key_school_notes=str(mirada.get("key_school_notes") or ""),
             style_examples_count=len(ctx.style_examples[:3]),
             tests_count=len(ctx.case.test_results),
+            report_type=str(mirada.get("report_type") or safe_payload.get("report_type") or "tests"),
+            evaluation_period=str(mirada.get("evaluation_period") or ""),
+            target_period=str(mirada.get("target_period") or ""),
+            current_situation=str(mirada.get("current_situation") or ""),
+            progress_and_work_done=str(mirada.get("progress_and_work_done") or ""),
+            next_stage_objectives=str(mirada.get("next_stage_objectives") or ""),
+            school_articulation=str(mirada.get("school_articulation") or ""),
+            family_notifications=str(mirada.get("family_notifications") or ""),
+            general_recommendations=str(mirada.get("general_recommendations") or ""),
         )
 
 

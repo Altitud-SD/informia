@@ -30,6 +30,24 @@ class GenerationMode(StrEnum):
     TEMPLATE_FROM_REFERENCES = "template_from_references"
 
 
+class ReportType(StrEnum):
+    TESTS = "tests"
+    EVOLUTIVE = "evolutive"
+
+
+def parse_style_examples(raw_value: Any) -> tuple[tuple[str, ...], tuple[str, ...]]:
+    if isinstance(raw_value, dict):
+        raw_tests = raw_value.get("tests") or []
+        raw_evolutive = raw_value.get("evolutive") or []
+        tests = tuple(str(ex) for ex in raw_tests if ex and str(ex).strip())[:3]
+        evolutive = tuple(str(ex) for ex in raw_evolutive if ex and str(ex).strip())[:3]
+        return tests, evolutive
+    if isinstance(raw_value, (list, tuple)):
+        tests = tuple(str(ex) for ex in raw_value if ex and str(ex).strip())[:3]
+        return tests, ()
+    return (), ()
+
+
 @dataclass(frozen=True)
 class AuthenticatedUser:
     user_id: str
@@ -76,6 +94,12 @@ class ProfessionalProfile:
     phone: str
     signature_path: str | None
     style_examples: tuple[str, ...]
+    evolutive_style_examples: tuple[str, ...] = ()
+
+    def style_examples_for(self, report_type: ReportType) -> tuple[str, ...]:
+        if report_type == ReportType.EVOLUTIVE:
+            return self.evolutive_style_examples
+        return self.style_examples
 
     def display_signature_lines(self) -> tuple[str, ...]:
         return tuple(
@@ -102,6 +126,7 @@ class ProfessionalProfile:
             phone="",
             signature_path=self.signature_path,
             style_examples=self.style_examples,
+            evolutive_style_examples=self.evolutive_style_examples,
         )
 
 
@@ -134,6 +159,15 @@ class ClinicalPerception:
     clinic_name: str = ""
     clinic_address: str = ""
     patient_dni: str = ""
+    report_type: ReportType = ReportType.TESTS
+    evaluation_period: str = ""
+    target_period: str = ""
+    current_situation: str = ""
+    progress_and_work_done: str = ""
+    next_stage_objectives: str = ""
+    school_articulation: str = ""
+    family_notifications: str = ""
+    general_recommendations: str = ""
 
     def has_meaningful_content(self) -> bool:
         return bool(
@@ -143,10 +177,16 @@ class ClinicalPerception:
             or self.key_family_notes.strip()
             or self.key_school_notes.strip()
             or self.referrals
+            or self.current_situation.strip()
+            or self.progress_and_work_done.strip()
+            or self.next_stage_objectives.strip()
+            or self.school_articulation.strip()
+            or self.family_notifications.strip()
+            or self.general_recommendations.strip()
         )
 
     def to_payload(self) -> dict[str, Any]:
-        return {
+        payload: dict[str, Any] = {
             "hypotheses": self.hypotheses,
             "diagnosis_mode": self.diagnosis_mode.value,
             "diagnostic_impression": self.diagnostic_impression,
@@ -158,6 +198,19 @@ class ClinicalPerception:
             "key_school_notes": self.key_school_notes,
             "referrals": list(self.referrals),
         }
+        if self.report_type == ReportType.EVOLUTIVE:
+            payload.update({
+                "report_type": self.report_type.value,
+                "evaluation_period": self.evaluation_period,
+                "target_period": self.target_period,
+                "current_situation": self.current_situation,
+                "progress_and_work_done": self.progress_and_work_done,
+                "next_stage_objectives": self.next_stage_objectives,
+                "school_articulation": self.school_articulation,
+                "family_notifications": self.family_notifications,
+                "general_recommendations": self.general_recommendations,
+            })
+        return payload
 
 
 @dataclass(frozen=True)
@@ -293,6 +346,8 @@ class ReportAggregate:
 
     def build_export_filename(self) -> str:
         safe_name = (self.patient.full_name or "Paciente").strip().replace(" ", "_")
+        if self.report.clinical_perception.report_type == ReportType.EVOLUTIVE:
+            return f"Informe_Evolutivo_{safe_name}.docx"
         return f"Informe_{safe_name}.docx"
 
     def display_clinic_header_lines(self) -> tuple[str, ...]:
@@ -337,6 +392,19 @@ class CaseSnapshot:
     test_results: list[TestResult]
 
     def validate_ready_for_generation(self) -> None:
+        if self.clinical_perception.report_type == ReportType.EVOLUTIVE:
+            has_evolutive_context = bool(
+                self.reason_for_consultation.strip()
+                or self.attitude_during_eval.strip()
+                or self.clinical_perception.has_meaningful_content()
+            )
+            if not has_evolutive_context:
+                raise ValidationDomainError(
+                    ErrorCode.REPORT_INSUFFICIENT_DATA_FOR_GENERATION,
+                    "Cargá la situación actual, los avances u objetivos antes de generar el informe evolutivo.",
+                )
+            return
+
         has_tests = len(self.test_results) > 0
         has_context = bool(
             self.reason_for_consultation.strip()

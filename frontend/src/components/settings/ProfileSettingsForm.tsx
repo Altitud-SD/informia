@@ -8,20 +8,28 @@ import { CardSection } from "@/components/ui/Card";
 import { DocumentTypeIcon } from "@/components/ui/DocumentTypeIcon";
 import { TextField } from "@/components/ui/FormField";
 import { useProfileSettings } from "@/hooks/useProfileSettings";
-import type { ProfessionalProfile } from "@/types";
+import type { ProfessionalProfile, ReportType } from "@/types";
 
 const ACCEPTED_STYLE_FILES =
   ".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 
+const STYLE_TABS: ReadonlyArray<{ id: ReportType; label: string }> = [
+  { id: "tests", label: "Informes de Tests (3)" },
+  { id: "evolutive", label: "Informes Evolutivos (3)" },
+];
+
 export function ProfileSettingsForm({ initialProfile }: { initialProfile: ProfessionalProfile }) {
   const {
     profile,
+    activeStyleTab,
+    setActiveStyleTab,
+    styleExamplesByType,
+    styleFilesMetaByType,
     includeSignatureData,
-    styleFilesMeta,
     saving,
     savedOk,
     uploadingSignature,
-    extractingIndex,
+    extractingKey,
     extractionNotice,
     errorMessage,
     clearExtractionNotice,
@@ -33,7 +41,9 @@ export function ProfileSettingsForm({ initialProfile }: { initialProfile: Profes
     handleStyleFileUpload,
   } = useProfileSettings(initialProfile);
 
-  const [expandedSlotIndex, setExpandedSlotIndex] = useState<number | null>(null);
+  const [expandedSlotKey, setExpandedSlotKey] = useState<string | null>(null);
+  const currentExamples = styleExamplesByType[activeStyleTab] ?? [];
+  const currentFilesMeta = styleFilesMetaByType[activeStyleTab] ?? {};
 
   return (
     <form onSubmit={(e) => void handleSave(e)} className="space-y-6">
@@ -118,12 +128,45 @@ export function ProfileSettingsForm({ initialProfile }: { initialProfile: Profes
       <CardSection className="space-y-4">
         <fieldset className="space-y-4">
           <legend className="text-base font-semibold text-ink">
-            Ejemplos de estilo propio (3 archivos PDF o Word)
+            Ejemplos de estilo propio (3 archivos PDF o Word por tipo de informe)
           </legend>
+
+          <div
+            role="tablist"
+            aria-label="Tipo de informe para ejemplos de estilo"
+            className="flex gap-2 rounded-xl bg-surface-subtle p-1 text-xs font-semibold"
+          >
+            {STYLE_TABS.map((tab) => {
+              const count = (styleExamplesByType[tab.id] ?? []).filter((ex) => ex.trim()).length;
+              const isActive = activeStyleTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  onClick={() => {
+                    setActiveStyleTab(tab.id);
+                    setExpandedSlotKey(null);
+                  }}
+                  className={`flex min-h-[38px] flex-1 items-center justify-center gap-2 rounded-lg px-3 py-1.5 transition ${
+                    isActive
+                      ? "bg-surface text-ink shadow-sm"
+                      : "text-ink-muted hover:text-ink"
+                  }`}
+                >
+                  <span>{tab.label}</span>
+                  <span className="rounded-full bg-brand-soft-bg px-2 py-0.5 text-[11px] font-bold text-brand-soft-ink">
+                    {count}/3
+                  </span>
+                </button>
+              );
+            })}
+          </div>
 
           <AlertBanner
             variant="info"
-            message="Importante: subí únicamente informes sin datos personales de pacientes ni propios (sin nombres, apellidos, DNI, escuelas ni teléfonos, ni en los encabezados ni en el relato). Al subirlos, el sistema limpia automáticamente datos sensibles detectados y los 3 modelos se usan para respetar tu estilo y tus plantillas."
+            message="Importante: subí únicamente informes sin datos personales de pacientes ni propios (sin nombres, apellidos, DNI, escuelas ni teléfonos, ni en los encabezados ni en el relato). Al subirlos, el sistema limpia automáticamente datos sensibles detectados y los 3 modelos de cada tipo se usan para respetar tu estilo y tus plantillas."
           />
 
           {extractionNotice && (
@@ -136,15 +179,17 @@ export function ProfileSettingsForm({ initialProfile }: { initialProfile: Profes
 
           <ul className="grid gap-3">
             {[0, 1, 2].map((idx) => {
-              const isExtracting = extractingIndex === idx;
-              const currentText = profile.style_examples[idx] ?? "";
+              const slotKey = `${activeStyleTab}-${idx}`;
+              const isExtracting = extractingKey === slotKey;
+              const currentText = currentExamples[idx] ?? "";
               const hasContent = currentText.trim().length > 0;
-              const fileMeta = styleFilesMeta[idx];
-              const isPreviewOpen = expandedSlotIndex === idx && hasContent;
+              const fileMeta = currentFilesMeta[idx];
+              const isPreviewOpen = expandedSlotKey === slotKey && hasContent;
+              const typeLabel = activeStyleTab === "evolutive" ? "evolutivo" : "tests";
 
               return (
                 <li
-                  key={idx}
+                  key={slotKey}
                   className="space-y-3 rounded-xl border border-line-subtle bg-surface-hover p-4"
                 >
                   <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
@@ -161,8 +206,8 @@ export function ProfileSettingsForm({ initialProfile }: { initialProfile: Profes
                       <div>
                         <p className="text-sm font-semibold text-ink">
                           {hasContent
-                            ? fileMeta?.filename ?? `Informe modelo #${idx + 1}`
-                            : `Ejemplo de estilo #${idx + 1}`}
+                            ? fileMeta?.filename ?? `Modelo ${typeLabel} #${idx + 1}`
+                            : `Ejemplo de ${typeLabel} #${idx + 1}`}
                         </p>
                         <p className="text-xs text-ink-muted">
                           {hasContent
@@ -177,7 +222,7 @@ export function ProfileSettingsForm({ initialProfile }: { initialProfile: Profes
                         <button
                           type="button"
                           onClick={() =>
-                            setExpandedSlotIndex((prev) => (prev === idx ? null : idx))
+                            setExpandedSlotKey((prev) => (prev === slotKey ? null : slotKey))
                           }
                           className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-line-subtle bg-surface px-3 py-1.5 text-xs font-semibold text-ink-secondary transition hover:bg-surface-subtle"
                         >
@@ -207,7 +252,7 @@ export function ProfileSettingsForm({ initialProfile }: { initialProfile: Profes
                           type="file"
                           accept={ACCEPTED_STYLE_FILES}
                           disabled={isExtracting}
-                          onChange={(e) => void handleStyleFileUpload(idx, e)}
+                          onChange={(e) => void handleStyleFileUpload(activeStyleTab, idx, e)}
                           className="sr-only"
                         />
                       </label>
@@ -216,10 +261,10 @@ export function ProfileSettingsForm({ initialProfile }: { initialProfile: Profes
                         <button
                           type="button"
                           onClick={() => {
-                            if (expandedSlotIndex === idx) setExpandedSlotIndex(null);
-                            removeExample(idx);
+                            if (expandedSlotKey === slotKey) setExpandedSlotKey(null);
+                            removeExample(activeStyleTab, idx);
                           }}
-                          aria-label={`Quitar ejemplo de estilo ${idx + 1}`}
+                          aria-label={`Quitar ejemplo de ${typeLabel} ${idx + 1}`}
                           className="inline-flex min-h-[38px] items-center gap-1 rounded-lg border border-line-subtle bg-surface px-2.5 py-1.5 text-xs font-medium text-ink-muted transition hover:bg-danger-bg hover:text-danger-ink"
                         >
                           <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />

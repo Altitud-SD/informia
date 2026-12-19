@@ -58,3 +58,12 @@ class PreviewAnonymizedResult:
     key_school_notes: str
     style_examples_count: int
     tests_count: int
+    report_type: str = "tests"
+    evaluation_period: str = ""
+    target_period: str = ""
+    current_situation: str = ""
+    progress_and_work_done: str = ""
+    next_stage_objectives: str = ""
+    school_articulation: str = ""
+    family_notifications: str = ""
+    general_recommendations: str = ""

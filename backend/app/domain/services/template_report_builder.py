@@ -1,6 +1,6 @@
 import re
 
-from app.domain.models import CaseSnapshot, DiagnosisMode, ReportSection, TestTemplate
+from app.domain.models import CaseSnapshot, DiagnosisMode, ReportSection, ReportType, TestTemplate
 
 
 _DIAGNOSIS_PREFIX: dict[DiagnosisMode, str] = {
@@ -20,14 +20,26 @@ _SECTION_HEADING_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
 )
 
 
-def _extract_reference_titles(style_examples: list[str]) -> dict[str, str]:
+_EVOLUTIVE_HEADING_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
+    ("informe_evolutivo", re.compile(r"^\s*(?:(?:iii[-.\s]+)?informe\s+evolutivo(?:\s+y\s+situaci[oó]n\s+actual)?|evoluci[oó]n\s+cl[ií]nica(?:\s+y\s+pedag[oó]gica)?|impresi[oó]n\s+diagn[oó]stica\s+y\s+perfil\s+cognitivo)\s*[:.]?\s*$", re.IGNORECASE)),
+    ("avances_y_plan_trabajado", re.compile(r"^\s*(?:plan\s+de\s+tratamiento\s+(?:trabajado|abordado|desarrollado|llevado\s+a\s+cabo)|avances\s+y\s+logros\s+alcanzados|objetivos\s+de\s+tratamiento\s+abordados)\s*[:.]?\s*$", re.IGNORECASE)),
+    ("objetivos_proxima_etapa", re.compile(r"^\s*(?:objetivos\s+(?:terap[eé]uticos|proyectados)(?:\s+y\s+pedag[oó]gicos)?(?:\s+para\s+.+)?|plan\s+de\s+tratamiento\s+(?:y\s+objetivos\s+)?(?:proyectados?|sugerido))\s*[:.]?\s*$", re.IGNORECASE)),
+    ("articulacion_y_notificacion", re.compile(r"^\s*(?:articulaci[oó]n\s+(?:escuela[-/\s]familia|institucional)|comunicaci[oó]n\s+a\s+padres\s+e\s+instituci[oó]n)\s*[:.]?\s*$", re.IGNORECASE)),
+    ("orientaciones_y_recomendaciones", re.compile(r"^\s*(?:recomendaciones\s+generales|orientaciones\s+a\s+la\s+escuela\s+y\s+recomendaciones)\s*[:.]?\s*$", re.IGNORECASE)),
+)
+
+
+def _extract_reference_titles(
+    style_examples: list[str],
+    patterns: tuple[tuple[str, re.Pattern[str]], ...] = _SECTION_HEADING_PATTERNS,
+) -> dict[str, str]:
     discovered: dict[str, str] = {}
     for example in style_examples:
         for raw_line in example.splitlines():
             clean = raw_line.strip(" :-\t")
-            if not clean or len(clean) > 70:
+            if not clean or len(clean) > 85:
                 continue
-            for section_key, pattern in _SECTION_HEADING_PATTERNS:
+            for section_key, pattern in patterns:
                 if section_key not in discovered and pattern.match(clean):
                     discovered[section_key] = clean.title() if clean.isupper() else clean
     return discovered
@@ -35,6 +47,135 @@ def _extract_reference_titles(style_examples: list[str]) -> dict[str, str]:
 
 class TemplateReportBuilder:
     def build(
+        self,
+        case: CaseSnapshot,
+        templates_by_code: dict[str, TestTemplate],
+        style_examples: list[str],
+        age_str: str,
+    ) -> list[ReportSection]:
+        if case.clinical_perception.report_type == ReportType.EVOLUTIVE:
+            return self._build_evolutive(case=case, style_examples=style_examples, age_str=age_str)
+        return self._build_tests(
+            case=case,
+            templates_by_code=templates_by_code,
+            style_examples=style_examples,
+            age_str=age_str,
+        )
+
+    def _build_evolutive(
+        self,
+        case: CaseSnapshot,
+        style_examples: list[str],
+        age_str: str,
+    ) -> list[ReportSection]:
+        ref_titles = _extract_reference_titles(style_examples, _EVOLUTIVE_HEADING_PATTERNS)
+        perception = case.clinical_perception
+        pronoun = case.patient_first_name or case.patient_full_name or "el/la paciente"
+        period_suffix = f" ({perception.evaluation_period.strip()})" if perception.evaluation_period.strip() else ""
+        target_label = perception.target_period.strip() or "la próxima etapa"
+        sections: list[ReportSection] = []
+
+        situation_lines: list[str] = []
+        if perception.diagnostic_impression.strip() or perception.diagnostic_codes:
+            dx_label = perception.diagnostic_impression.strip() or "Encuadre clínico"
+            codes = f" ({', '.join(perception.diagnostic_codes)})" if perception.diagnostic_codes else ""
+            situation_lines.append(f"Diagnóstico / Encuadre clínico: {dx_label}{codes}.")
+        if perception.current_situation.strip():
+            situation_lines.append(perception.current_situation.strip())
+        elif case.reason_for_consultation.strip():
+            situation_lines.append(case.reason_for_consultation.strip())
+        else:
+            situation_lines.append(
+                f"Paciente {pronoun} ({age_str}) en seguimiento psicopedagógico{period_suffix}."
+            )
+        sections.append(
+            ReportSection(
+                key="informe_evolutivo",
+                title=ref_titles.get("informe_evolutivo", f"Informe evolutivo y situación actual{period_suffix}"),
+                content="\n\n".join(situation_lines),
+            )
+        )
+
+        progress_lines: list[str] = []
+        if perception.progress_and_work_done.strip():
+            progress_lines.append(perception.progress_and_work_done.strip())
+        if perception.hypotheses.strip():
+            progress_lines.append(perception.hypotheses.strip())
+        if not progress_lines:
+            progress_lines.append(
+                f"Durante el período trabajado se abordaron estrategias cognitivas, atencionales y pedagógicas acordes al perfil de {pronoun}."
+            )
+        sections.append(
+            ReportSection(
+                key="avances_y_plan_trabajado",
+                title=ref_titles.get("avances_y_plan_trabajado", "Avances observados y plan trabajado"),
+                content="\n\n".join(progress_lines),
+            )
+        )
+
+        objectives_lines: list[str] = []
+        if perception.next_stage_objectives.strip():
+            objectives_lines.append(perception.next_stage_objectives.strip())
+        else:
+            objectives_lines.extend([
+                f"- Consolidar la autonomía en tareas escolares y funciones ejecutivas durante {target_label}.",
+                "- Sostener el fortalecimiento de procesos de lectura, escritura y razonamiento lógico según etapa evolutiva.",
+            ])
+        sections.append(
+            ReportSection(
+                key="objetivos_proxima_etapa",
+                title=ref_titles.get("objetivos_proxima_etapa", f"Objetivos de tratamiento para {target_label}"),
+                content="\n".join(objectives_lines),
+            )
+        )
+
+        articulation_lines: list[str] = []
+        if perception.school_articulation.strip():
+            articulation_lines.append(f"**Articulación con institución escolar:** {perception.school_articulation.strip()}")
+        if perception.family_notifications.strip():
+            articulation_lines.append(f"**Devolución y notificación a la familia:** {perception.family_notifications.strip()}")
+        if not articulation_lines:
+            articulation_lines.append(
+                "Se mantuvo intercambio clínico con la familia y seguimiento de pautas junto a la institución educativa."
+            )
+        sections.append(
+            ReportSection(
+                key="articulacion_y_notificacion",
+                title=ref_titles.get("articulacion_y_notificacion", "Articulación escolar y notificación a padres"),
+                content="\n\n".join(articulation_lines),
+            )
+        )
+
+        rec_lines: list[str] = []
+        if perception.key_school_notes.strip():
+            rec_lines.append(f"**Orientaciones a la escuela:** {perception.key_school_notes.strip()}")
+        if perception.key_family_notes.strip():
+            rec_lines.append(f"**Orientaciones a la familia:** {perception.key_family_notes.strip()}")
+        if perception.general_recommendations.strip():
+            rec_lines.append(perception.general_recommendations.strip())
+        if perception.needs_mai:
+            rec_lines.append("- Sostener o tramitar acompañamiento mediante Maestra de Apoyo a la Inclusión (MAI).")
+        if perception.needs_at:
+            rec_lines.append("- Considerar continuidad de Acompañante Terapéutico (AT).")
+        if perception.needs_cud:
+            rec_lines.append("- Evaluar vigencia o gestión del Certificado Único de Discapacidad (CUD).")
+        if perception.referrals:
+            rec_lines.append(f"- Continuidad / Interconsultas sugeridas: {', '.join(perception.referrals)}.")
+        if not rec_lines:
+            rec_lines.extend([
+                "- Sostener continuidad del tratamiento psicopedagógico en la próxima etapa.",
+                "- Mantener comunicación periódica entre familia, escuela y equipo tratante.",
+            ])
+        sections.append(
+            ReportSection(
+                key="orientaciones_y_recomendaciones",
+                title=ref_titles.get("orientaciones_y_recomendaciones", "Orientaciones y recomendaciones generales"),
+                content="\n".join(rec_lines),
+            )
+        )
+        return sections
+
+    def _build_tests(
         self,
         case: CaseSnapshot,
         templates_by_code: dict[str, TestTemplate],

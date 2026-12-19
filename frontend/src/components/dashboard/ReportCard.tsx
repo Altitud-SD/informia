@@ -16,6 +16,7 @@ export function ReportCard({
 }) {
   const patientName = report.patients?.full_name ?? "Paciente";
   const clinicName = report.clinical_perception?.clinic_name?.trim();
+  const isEvolutive = report.clinical_perception?.report_type === "evolutive";
 
   return (
     <CardArticle className="flex flex-col justify-between gap-4 p-4 transition hover:border-brand-soft-border sm:flex-row sm:items-center">
@@ -23,6 +24,9 @@ export function ReportCard({
         <div className="flex flex-wrap items-center gap-2.5">
           <h2 className="font-semibold text-ink">{patientName}</h2>
           <StatusBadge status={report.status} />
+          <span className="rounded-full border border-line-subtle bg-surface-subtle px-2.5 py-0.5 text-[11px] font-semibold text-ink-secondary">
+            {isEvolutive ? "Evolutivo" : "Tests"}
+          </span>
         </div>
         <p className="text-sm text-ink-secondary">{report.report_title}</p>
         <dl className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-muted">

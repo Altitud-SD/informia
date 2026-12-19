@@ -1,4 +1,5 @@
 import type { StyleDocumentKind } from "@/components/ui/DocumentTypeIcon";
+import type { RawStyleExamples, ReportType, StyleExamplesByType } from "@/types";
 
 export interface StyleFileMetadata {
   filename: string;
@@ -9,8 +10,41 @@ function includeSigDataKey(userId: string): string {
   return `informia:include_signature_data:${userId}`;
 }
 
-function styleFilesMetaKey(userId: string): string {
-  return `informia:style_files_meta:${userId}`;
+function styleFilesMetaKey(userId: string, reportType: ReportType): string {
+  if (reportType === "tests") {
+    return `informia:style_files_meta:${userId}`;
+  }
+  return `informia:style_files_meta:${reportType}:${userId}`;
+}
+
+export function normalizeStyleExamplesByType(
+  raw: RawStyleExamples,
+  slots = 3
+): StyleExamplesByType {
+  const pad = (items: string[] | undefined): string[] => {
+    const next = [...(items ?? [])].slice(0, slots);
+    while (next.length < slots) {
+      next.push("");
+    }
+    return next;
+  };
+
+  if (Array.isArray(raw)) {
+    return {
+      tests: pad(raw),
+      evolutive: pad([]),
+    };
+  }
+  if (raw && typeof raw === "object") {
+    return {
+      tests: pad(raw.tests),
+      evolutive: pad(raw.evolutive),
+    };
+  }
+  return {
+    tests: pad([]),
+    evolutive: pad([]),
+  };
 }
 
 export function getIncludeSignatureDataPreference(userId: string): boolean {
@@ -25,10 +59,13 @@ export function setIncludeSignatureDataPreference(userId: string, include: boole
   window.localStorage.setItem(includeSigDataKey(userId), String(include));
 }
 
-export function getStyleFilesMetadata(userId: string): Record<number, StyleFileMetadata> {
+export function getStyleFilesMetadata(
+  userId: string,
+  reportType: ReportType = "tests"
+): Record<number, StyleFileMetadata> {
   if (typeof window === "undefined") return {};
   try {
-    const raw = window.localStorage.getItem(styleFilesMetaKey(userId));
+    const raw = window.localStorage.getItem(styleFilesMetaKey(userId, reportType));
     if (!raw) return {};
     return JSON.parse(raw) as Record<number, StyleFileMetadata>;
   } catch {
@@ -38,17 +75,18 @@ export function getStyleFilesMetadata(userId: string): Record<number, StyleFileM
 
 export function saveStyleFileMetadata(
   userId: string,
+  reportType: ReportType,
   index: number,
   meta: StyleFileMetadata | null
 ): Record<number, StyleFileMetadata> {
-  const current = getStyleFilesMetadata(userId);
+  const current = getStyleFilesMetadata(userId, reportType);
   if (meta) {
     current[index] = meta;
   } else {
     delete current[index];
   }
   if (typeof window !== "undefined") {
-    window.localStorage.setItem(styleFilesMetaKey(userId), JSON.stringify(current));
+    window.localStorage.setItem(styleFilesMetaKey(userId, reportType), JSON.stringify(current));
   }
   return current;
 }

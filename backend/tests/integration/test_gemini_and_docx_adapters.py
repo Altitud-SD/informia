@@ -7,7 +7,15 @@ import matplotlib.pyplot as plt
 import pytest
 
 from app.domain.exceptions import ConfigurationError, ErrorCode, ExternalDependencyError
-from app.domain.models import ComputedTestAnalysis, ReportAggregate, ReportSection, TestResult
+from app.domain.models import (
+    ClinicalPerception,
+    ComputedTestAnalysis,
+    DiagnosisMode,
+    ReportAggregate,
+    ReportSection,
+    ReportType,
+    TestResult,
+)
 from app.infrastructure.ai.gemini_report_generator import GeminiReportGenerator
 from app.infrastructure.config import Settings
 from app.infrastructure.export.chart_renderer import render_cognitive_profile_chart
@@ -310,3 +318,40 @@ def test_docx_exporter_wraps_unexpected_render_error(
     with pytest.raises(ExternalDependencyError) as exc_info:
         exporter.export_docx(sample_aggregate, real_catalog_repo.get_templates_map(), None)
     assert exc_info.value.code == ErrorCode.DOCX_EXPORT_FAILED
+
+
+def test_docx_exporter_renders_evolutive_report_without_tests_section(
+    sample_aggregate: ReportAggregate,
+    real_catalog_repo: JsonCatalogRepository,
+):
+    sample_aggregate.test_results = []
+    sample_aggregate.report.report_title = "INFORME EVOLUTIVO - ÁREA PSICOPEDAGOGÍA"
+    sample_aggregate.report.clinical_perception = ClinicalPerception(
+        hypotheses="",
+        diagnosis_mode=DiagnosisMode.CONFIRMED,
+        diagnostic_impression="F81.0",
+        diagnostic_codes=("6A03.0",),
+        needs_cud=False,
+        needs_mai=True,
+        needs_at=False,
+        key_family_notes="",
+        key_school_notes="",
+        referrals=(),
+        patient_dni="54039527",
+        report_type=ReportType.EVOLUTIVE,
+        evaluation_period="Ciclo 2026",
+    )
+    sample_aggregate.report.generated_sections = [
+        ReportSection("informe_evolutivo", "Informe evolutivo", "Evolución favorable.", None),
+        ReportSection("objetivos_proxima_etapa", "Objetivos 2027", "- Lectura autónoma", None),
+    ]
+    exporter = DocxReportExporter()
+    stream = exporter.export_docx(sample_aggregate, real_catalog_repo.get_templates_map(), None)
+    doc = Document(stream)
+    full_text = "\n".join(p.text for p in doc.paragraphs)
+    assert "I.- DATOS IDENTIFICATORIOS DEL PACIENTE" in full_text
+    assert "II.- DATOS DE LA PROFESIONAL TRATANTE" in full_text
+    assert "PRUEBAS ADMINISTRADAS" not in full_text
+    assert "54039527" in full_text
+    assert "Ciclo 2026" in full_text
+    assert sample_aggregate.build_export_filename() == "Informe_Evolutivo_Rodrigo_Alcaráz.docx"

@@ -60,6 +60,15 @@ def preview_anonymized_report(
         key_school_notes=result.key_school_notes,
         style_examples_count=result.style_examples_count,
         tests_count=result.tests_count,
+        report_type=result.report_type,
+        evaluation_period=result.evaluation_period,
+        target_period=result.target_period,
+        current_situation=result.current_situation,
+        progress_and_work_done=result.progress_and_work_done,
+        next_stage_objectives=result.next_stage_objectives,
+        school_articulation=result.school_articulation,
+        family_notifications=result.family_notifications,
+        general_recommendations=result.general_recommendations,
     )
 
 

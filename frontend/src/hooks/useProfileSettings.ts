@@ -7,39 +7,44 @@ import {
   getIncludeSignatureDataPreference,
   getStyleFilesMetadata,
   inferDocumentKind,
+  normalizeStyleExamplesByType,
   saveStyleFileMetadata,
   setIncludeSignatureDataPreference,
   type StyleFileMetadata,
 } from "@/utils/profilePreferences";
-import type { ProfessionalProfile } from "@/types";
+import type { ProfessionalProfile, ReportType, StyleExamplesByType } from "@/types";
 
 const MAX_STYLE_EXAMPLES = 3;
 
-function normalizeStyleSlots(existing: string[] | undefined): string[] {
-  const padded = [...(existing ?? [])];
-  while (padded.length < MAX_STYLE_EXAMPLES) {
-    padded.push("");
-  }
-  return padded.slice(0, MAX_STYLE_EXAMPLES);
-}
-
 export function useProfileSettings(initialProfile: ProfessionalProfile) {
-  const [profile, setProfile] = useState<ProfessionalProfile>({
+  const [styleExamplesByType, setStyleExamplesByType] = useState<StyleExamplesByType>(() =>
+    normalizeStyleExamplesByType(initialProfile.style_examples, MAX_STYLE_EXAMPLES)
+  );
+  const [activeStyleTab, setActiveStyleTab] = useState<ReportType>("tests");
+  const [profile, setProfile] = useState<ProfessionalProfile>(() => ({
     ...initialProfile,
-    style_examples: normalizeStyleSlots(initialProfile.style_examples),
-  });
+    style_examples: normalizeStyleExamplesByType(initialProfile.style_examples, MAX_STYLE_EXAMPLES),
+  }));
   const [includeSignatureData, setIncludeSignatureData] = useState(true);
-  const [styleFilesMeta, setStyleFilesMeta] = useState<Record<number, StyleFileMetadata>>({});
+  const [styleFilesMetaByType, setStyleFilesMetaByType] = useState<
+    Record<ReportType, Record<number, StyleFileMetadata>>
+  >({
+    tests: {},
+    evolutive: {},
+  });
   const [saving, setSaving] = useState(false);
   const [savedOk, setSavedOk] = useState(false);
   const [uploadingSignature, setUploadingSignature] = useState(false);
-  const [extractingIndex, setExtractingIndex] = useState<number | null>(null);
+  const [extractingKey, setExtractingKey] = useState<string | null>(null);
   const [extractionNotice, setExtractionNotice] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   useEffect(() => {
     setIncludeSignatureData(getIncludeSignatureDataPreference(initialProfile.id));
-    setStyleFilesMeta(getStyleFilesMetadata(initialProfile.id));
+    setStyleFilesMetaByType({
+      tests: getStyleFilesMetadata(initialProfile.id, "tests"),
+      evolutive: getStyleFilesMetadata(initialProfile.id, "evolutive"),
+    });
   }, [initialProfile.id]);
 
   function updateField<K extends keyof ProfessionalProfile>(
@@ -49,11 +54,16 @@ export function useProfileSettings(initialProfile: ProfessionalProfile) {
     setProfile((prev) => ({ ...prev, [field]: value }));
   }
 
-  function updateExample(index: number, value: string) {
-    setProfile((prev) => {
-      const next = [...prev.style_examples];
-      next[index] = value;
-      return { ...prev, style_examples: next };
+  function updateExample(reportType: ReportType, index: number, value: string) {
+    setStyleExamplesByType((prev) => {
+      const updatedList = [...prev[reportType]];
+      updatedList[index] = value;
+      const nextByType: StyleExamplesByType = {
+        ...prev,
+        [reportType]: updatedList,
+      };
+      setProfile((prevProfile) => ({ ...prevProfile, style_examples: nextByType }));
+      return nextByType;
     });
   }
 
@@ -62,10 +72,10 @@ export function useProfileSettings(initialProfile: ProfessionalProfile) {
     setIncludeSignatureDataPreference(profile.id, nextValue);
   }
 
-  function removeExample(index: number) {
-    updateExample(index, "");
-    const updatedMeta = saveStyleFileMetadata(profile.id, index, null);
-    setStyleFilesMeta({ ...updatedMeta });
+  function removeExample(reportType: ReportType, index: number) {
+    updateExample(reportType, index, "");
+    const updatedMeta = saveStyleFileMetadata(profile.id, reportType, index, null);
+    setStyleFilesMetaByType((prev) => ({ ...prev, [reportType]: { ...updatedMeta } }));
     setExtractionNotice(null);
   }
 
@@ -76,7 +86,10 @@ export function useProfileSettings(initialProfile: ProfessionalProfile) {
     setErrorMessage(null);
     try {
       setIncludeSignatureDataPreference(profile.id, includeSignatureData);
-      await profilesService.saveProfile(profile);
+      await profilesService.saveProfile({
+        ...profile,
+        style_examples: styleExamplesByType,
+      });
       setSavedOk(true);
     } catch (err) {
       setErrorMessage(formatErrorMessage(err, "No se pudo guardar el perfil."));
@@ -102,43 +115,52 @@ export function useProfileSettings(initialProfile: ProfessionalProfile) {
     }
   }
 
-  async function handleStyleFileUpload(index: number, e: React.ChangeEvent<HTMLInputElement>) {
+  async function handleStyleFileUpload(
+    reportType: ReportType,
+    index: number,
+    e: React.ChangeEvent<HTMLInputElement>
+  ) {
     const input = e.target;
     const file = input.files?.[0];
     if (!file) return;
 
-    setExtractingIndex(index);
+    const slotKey = `${reportType}-${index}`;
+    setExtractingKey(slotKey);
     setSavedOk(false);
     setErrorMessage(null);
     setExtractionNotice(null);
 
     try {
       const result = await profilesService.extractStyleExample(file);
-      updateExample(index, result.extracted_text);
-      const updatedMeta = saveStyleFileMetadata(profile.id, index, {
+      updateExample(reportType, index, result.extracted_text);
+      const updatedMeta = saveStyleFileMetadata(profile.id, reportType, index, {
         filename: result.filename || file.name,
         kind: inferDocumentKind(file.name),
       });
-      setStyleFilesMeta({ ...updatedMeta });
+      setStyleFilesMetaByType((prev) => ({ ...prev, [reportType]: { ...updatedMeta } }));
+      const typeLabel = reportType === "evolutive" ? "informe evolutivo" : "informe de tests";
       setExtractionNotice(
-        `Archivo "${result.filename || file.name}" cargado en el ejemplo #${index + 1}. Tocá "Guardar perfil" para confirmar.`
+        `Archivo "${result.filename || file.name}" cargado en el ejemplo #${index + 1} de ${typeLabel}. Tocá "Guardar perfil" para confirmar.`
       );
     } catch (err) {
       setErrorMessage(formatErrorMessage(err, "No se pudo procesar el archivo."));
     } finally {
       input.value = "";
-      setExtractingIndex(null);
+      setExtractingKey(null);
     }
   }
 
   return {
     profile,
+    activeStyleTab,
+    setActiveStyleTab,
+    styleExamplesByType,
+    styleFilesMetaByType,
     includeSignatureData,
-    styleFilesMeta,
     saving,
     savedOk,
     uploadingSignature,
-    extractingIndex,
+    extractingKey,
     extractionNotice,
     errorMessage,
     clearExtractionNotice: () => setExtractionNotice(null),

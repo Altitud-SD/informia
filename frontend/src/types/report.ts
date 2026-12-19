@@ -4,6 +4,7 @@ export type ReportStatus = "draft" | "review" | "final";
 export type DiagnosisMode = "confirmed" | "presumptive" | "inconclusive" | "descriptive_only";
 export type ReportWorkflowStep = 1 | 2 | 3 | 4;
 export type ReportGenerationMode = "ai_assisted" | "template_from_references";
+export type ReportType = "tests" | "evolutive";
 
 export interface ClinicalPerception {
   hypotheses: string;
@@ -19,6 +20,15 @@ export interface ClinicalPerception {
   clinic_name?: string;
   clinic_address?: string;
   patient_dni?: string;
+  report_type?: ReportType;
+  evaluation_period?: string;
+  target_period?: string;
+  current_situation?: string;
+  progress_and_work_done?: string;
+  next_stage_objectives?: string;
+  school_articulation?: string;
+  family_notifications?: string;
+  general_recommendations?: string;
 }
 
 export interface GeneratedSection {
@@ -51,6 +61,7 @@ export interface Report {
 export interface CreateReportInput {
   owner_id: string;
   patient_id: string;
+  report_title?: string;
   evaluation_date: string;
   education_snapshot: string;
   clinical_perception?: ClinicalPerception;
@@ -97,4 +108,13 @@ export interface PreviewAnonymizedResponse {
   key_school_notes: string;
   style_examples_count: number;
   tests_count: number;
+  report_type?: string;
+  evaluation_period?: string;
+  target_period?: string;
+  current_situation?: string;
+  progress_and_work_done?: string;
+  next_stage_objectives?: string;
+  school_articulation?: string;
+  family_notifications?: string;
+  general_recommendations?: string;
 }

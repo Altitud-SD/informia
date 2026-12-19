@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ClipboardCheck, FileSpreadsheet, ShieldCheck, Sparkles } from "lucide-react";
@@ -46,12 +47,22 @@ const HOME_FEATURES = [
 export default async function HomePage() {
   const { url, anonKey } = getSupabasePublicConfig();
   if (url && anonKey) {
-    const supabase = await createServerSupabase();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-    if (user) {
-      redirect("/dashboard");
+    const cookieStore = await cookies();
+    const hasAuthCookie = cookieStore.getAll().some((cookie) => cookie.name.startsWith("sb-"));
+    if (hasAuthCookie) {
+      let authenticatedUser = null;
+      try {
+        const supabase = await createServerSupabase();
+        const {
+          data: { user },
+        } = await supabase.auth.getUser();
+        authenticatedUser = user;
+      } catch {
+        authenticatedUser = null;
+      }
+      if (authenticatedUser) {
+        redirect("/dashboard");
+      }
     }
   }
 

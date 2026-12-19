@@ -7,7 +7,7 @@ import { patientsService } from "@/services/patientsService";
 import { reportsService } from "@/services/reportsService";
 import { getTodayIsoDate } from "@/utils/dateFormat";
 import { formatErrorMessage } from "@/utils/errorMessages";
-import type { Gender, Patient } from "@/types";
+import type { Gender, Patient, ReportType } from "@/types";
 
 export function useNewReportForm({
   userId,
@@ -21,6 +21,7 @@ export function useNewReportForm({
   onPatientCreated: (patient: Patient) => void;
 }) {
   const router = useRouter();
+  const [reportType, setReportType] = useState<ReportType>("tests");
   const [patientMode, setPatientMode] = useState<"new" | "existing">("new");
   const [selectedPatientId, setSelectedPatientId] = useState(patients[0]?.id ?? "");
   const [fullName, setFullName] = useState("");
@@ -70,10 +71,15 @@ export function useNewReportForm({
       const reportId = await reportsService.createReport({
         owner_id: userId,
         patient_id: patientId,
+        report_title:
+          reportType === "evolutive"
+            ? "Informe Evolutivo - Área Psicopedagogía"
+            : "Informe Psicopedagógico",
         evaluation_date: evaluationDate,
         education_snapshot: educationSnapshot,
         clinical_perception: {
           ...DEFAULT_CLINICAL_PERCEPTION,
+          report_type: reportType,
           patient_dni: cleanedDni,
         },
       });
@@ -86,6 +92,8 @@ export function useNewReportForm({
   }
 
   return {
+    reportType,
+    setReportType,
     patientMode,
     setPatientMode,
     selectedPatientId,

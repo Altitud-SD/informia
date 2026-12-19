@@ -1,3 +1,8 @@
+import type { ReportType } from "./report";
+
+export type StyleExamplesByType = Record<ReportType, string[]>;
+export type RawStyleExamples = string[] | Partial<StyleExamplesByType> | null | undefined;
+
 export interface ProfessionalProfile {
   id: string;
   full_name: string;
@@ -7,7 +12,7 @@ export interface ProfessionalProfile {
   contact_email: string;
   phone: string;
   signature_path: string | null;
-  style_examples: string[];
+  style_examples: RawStyleExamples;
 }
 
 export interface ExtractStyleExampleResponse {

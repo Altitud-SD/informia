@@ -1,14 +1,17 @@
 import { createClient } from "@/lib/supabase/client";
 import { apiClient } from "@/services/api/apiClient";
 import { toSupabaseApiError } from "@/services/api/supabaseError";
+import { normalizeStyleExamplesByType } from "@/utils/profilePreferences";
 import type { ExtractStyleExampleResponse, ProfessionalProfile } from "@/types";
 
 export const profilesService = {
   async saveProfile(profile: ProfessionalProfile): Promise<void> {
     const supabase = createClient();
-    const cleanedExamples = profile.style_examples
-      .map((example) => example.trim())
-      .filter(Boolean);
+    const normalized = normalizeStyleExamplesByType(profile.style_examples);
+    const cleanedExamples = {
+      tests: normalized.tests.map((example) => example.trim()).filter(Boolean),
+      evolutive: normalized.evolutive.map((example) => example.trim()).filter(Boolean),
+    };
 
     const { error } = await supabase.from("professional_profiles").upsert(
       {

@@ -14,6 +14,15 @@ export const DEFAULT_CLINICAL_PERCEPTION: ClinicalPerception = {
   clinic_name: "",
   clinic_address: "",
   patient_dni: "",
+  report_type: "tests",
+  evaluation_period: "",
+  target_period: "",
+  current_situation: "",
+  progress_and_work_done: "",
+  next_stage_objectives: "",
+  school_articulation: "",
+  family_notifications: "",
+  general_recommendations: "",
 };
 
 export const REFERRAL_OPTIONS = [
@@ -61,4 +70,10 @@ export const WORKSPACE_STEPS: ReadonlyArray<{ id: ReportWorkflowStep; label: str
   { id: 2, label: "2. Batería de Tests" },
   { id: 3, label: "3. Percepción Clínica" },
   { id: 4, label: "4. Informe Final" },
+];
+
+export const EVOLUTIVE_WORKSPACE_STEPS: ReadonlyArray<{ id: ReportWorkflowStep; label: string }> = [
+  { id: 1, label: "1. Datos y Encuadre" },
+  { id: 2, label: "2. Evolución y Objetivos" },
+  { id: 3, label: "3. Informe Final" },
 ];

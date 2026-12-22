@@ -76,6 +76,7 @@ export function StepGeneralInfo() {
             type="text"
             value={report.report_title}
             onChange={(e) => updateReportField("report_title", e.target.value)}
+            onVoiceChange={(next) => updateReportField("report_title", next)}
           />
           <TextField
             label={isEvolutive ? "Fecha de emisión" : "Fecha de evaluación"}
@@ -88,6 +89,7 @@ export function StepGeneralInfo() {
             type="text"
             value={report.education_snapshot}
             onChange={(e) => updateReportField("education_snapshot", e.target.value)}
+            onVoiceChange={(next) => updateReportField("education_snapshot", next)}
           />
           {!isEvolutive && (
             <TextField
@@ -95,6 +97,7 @@ export function StepGeneralInfo() {
               type="text"
               value={report.referral_source}
               onChange={(e) => updateReportField("referral_source", e.target.value)}
+              onVoiceChange={(next) => updateReportField("referral_source", next)}
             />
           )}
           <TextField
@@ -103,6 +106,7 @@ export function StepGeneralInfo() {
             inputMode="numeric"
             value={report.clinical_perception.patient_dni ?? ""}
             onChange={(e) => updatePerception("patient_dni", e.target.value)}
+            onVoiceChange={(next) => updatePerception("patient_dni", next)}
           />
           {isEvolutive && (
             <>
@@ -111,12 +115,14 @@ export function StepGeneralInfo() {
                 type="text"
                 value={report.clinical_perception.diagnostic_impression}
                 onChange={(e) => updatePerception("diagnostic_impression", e.target.value)}
+                onVoiceChange={(next) => updatePerception("diagnostic_impression", next)}
               />
               <TextField
                 label="Códigos CIE-10 / CIE-11 / DSM-5 (opcional, por coma)"
                 type="text"
                 value={dxCodesText}
                 onChange={(e) => handleDxCodesChange(e.target.value)}
+                onVoiceChange={handleDxCodesChange}
               />
             </>
           )}
@@ -131,6 +137,7 @@ export function StepGeneralInfo() {
                 list={datalistId}
                 value={clinicName}
                 onChange={(e) => handleClinicNameChange(e.target.value)}
+                onVoiceChange={handleClinicNameChange}
               />
               <datalist id={datalistId}>
                 {savedClinics.map((clinic) => (
@@ -144,6 +151,7 @@ export function StepGeneralInfo() {
               type="text"
               value={clinicAddress}
               onChange={(e) => updatePerception("clinic_address", e.target.value)}
+              onVoiceChange={(next) => updatePerception("clinic_address", next)}
             />
           </div>
 
@@ -182,6 +190,7 @@ export function StepGeneralInfo() {
               rows={5}
               value={report.reason_for_consultation}
               onChange={(e) => updateReportField("reason_for_consultation", e.target.value)}
+              onVoiceChange={(next) => updateReportField("reason_for_consultation", next)}
               hint={FREE_TEXT_PRIVACY_HINT}
               placeholder="Pegá o escribí acá lo referido sobre el motivo de consulta, diagnósticos previos e historia escolar usando roles genéricos..."
             />
@@ -191,6 +200,7 @@ export function StepGeneralInfo() {
               rows={4}
               value={report.attitude_during_eval}
               onChange={(e) => updateReportField("attitude_during_eval", e.target.value)}
+              onVoiceChange={(next) => updateReportField("attitude_during_eval", next)}
               hint="Evitá incluir datos personales; usá roles genéricos o iniciales si mencionás a algún acompañante o tercero."
               placeholder="Ej. Ingresa sin dificultad, vínculo afectivo positivo, atención lábil, requiere redireccionamiento..."
             />

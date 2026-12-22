@@ -168,6 +168,9 @@ export function TestScoreEditor({
             onChange={(e) =>
               onChange({ ...testResult, behavioral_observation: e.target.value })
             }
+            onVoiceChange={(next) =>
+              onChange({ ...testResult, behavioral_observation: next })
+            }
             hint={FREE_TEXT_PRIVACY_HINT}
             placeholder="Ej. Se fatigó hacia el final, necesitó repetición de consignas, impulsivo en ítems visuales..."
             textareaClassName="text-xs"

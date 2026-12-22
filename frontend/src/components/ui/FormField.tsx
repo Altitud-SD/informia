@@ -1,9 +1,11 @@
 "use client";
 
 import { useId } from "react";
+import { useVoiceDictation } from "@/hooks/useVoiceDictation";
+import { VoiceDictationButton, VoiceDictationStatus } from "./VoiceDictationButton";
 
 const TEXTAREA_BASE =
-  "mt-1 w-full rounded-lg border border-line bg-surface px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-muted transition focus:border-brand-600 focus-visible:ring-2 focus-visible:ring-focus-ring";
+  "w-full rounded-lg border border-line bg-surface px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-muted transition focus:border-brand-600 focus-visible:ring-2 focus-visible:ring-focus-ring";
 
 const FLOATING_INPUT_BASE =
   "peer h-13 w-full rounded-lg border border-line bg-surface px-3.5 pt-5 pb-1.5 text-sm text-ink placeholder:text-transparent transition focus:border-brand-600 focus-visible:ring-2 focus-visible:ring-focus-ring";
@@ -62,15 +64,23 @@ export function TextField({
   type = "text",
   placeholder,
   className = "",
+  onVoiceChange,
+  value,
   ...inputProps
 }: React.InputHTMLAttributes<HTMLInputElement> & {
   label: string;
   hint?: string;
+  onVoiceChange?: (nextValue: string) => void;
 }) {
   const generatedId = useId();
   const fieldId = id ?? generatedId;
   const hintId = hint ? `${fieldId}-hint` : undefined;
   const isFixedTopType = type === "date" || type === "time" || type === "datetime-local";
+  const voiceEnabled = Boolean(onVoiceChange) && !isFixedTopType;
+  const voice = useVoiceDictation({
+    value: String(value ?? ""),
+    onChangeText: onVoiceChange,
+  });
 
   return (
     <div className={className}>
@@ -79,14 +89,19 @@ export function TextField({
           id={fieldId}
           type={type}
           required={required}
+          value={value}
           placeholder={isFixedTopType ? placeholder : placeholder || " "}
           aria-describedby={hintId}
-          className={isFixedTopType ? STATIC_TOP_INPUT_BASE : FLOATING_INPUT_BASE}
+          className={`${isFixedTopType ? STATIC_TOP_INPUT_BASE : FLOATING_INPUT_BASE} ${
+            voiceEnabled ? "pr-11" : ""
+          }`}
           {...inputProps}
         />
         <label
           htmlFor={fieldId}
-          className={isFixedTopType ? STATIC_TOP_LABEL_BASE : FLOATING_LABEL_BASE}
+          className={`${isFixedTopType ? STATIC_TOP_LABEL_BASE : FLOATING_LABEL_BASE} ${
+            voiceEnabled ? "max-w-[calc(100%-3rem)] truncate" : ""
+          }`}
         >
           {label}
           {required && (
@@ -95,7 +110,25 @@ export function TextField({
             </span>
           )}
         </label>
+        {voiceEnabled && (
+          <div className="absolute top-1/2 right-2 -translate-y-1/2">
+            <VoiceDictationButton
+              fieldLabel={label}
+              isListening={voice.isListening}
+              isSupported={voice.isSupported}
+              onClick={voice.toggleListening}
+              size="sm"
+            />
+          </div>
+        )}
       </div>
+      {voiceEnabled && (
+        <VoiceDictationStatus
+          isListening={voice.isListening}
+          interimText={voice.interimText}
+          errorMessage={voice.errorMessage}
+        />
+      )}
       {hint && (
         <p id={hintId} className="mt-1 text-xs text-ink-muted">
           {hint}
@@ -112,15 +145,23 @@ export function TextAreaField({
   id,
   className = "",
   textareaClassName = "",
+  onVoiceChange,
+  value,
   ...textareaProps
 }: React.TextareaHTMLAttributes<HTMLTextAreaElement> & {
   label: string;
   hint?: string;
   textareaClassName?: string;
+  onVoiceChange?: (nextValue: string) => void;
 }) {
   const generatedId = useId();
   const fieldId = id ?? generatedId;
   const hintId = hint ? `${fieldId}-hint` : undefined;
+  const voiceEnabled = Boolean(onVoiceChange);
+  const voice = useVoiceDictation({
+    value: String(value ?? ""),
+    onChangeText: onVoiceChange,
+  });
 
   return (
     <FormField
@@ -131,13 +172,36 @@ export function TextAreaField({
       required={required}
       className={className}
     >
-      <textarea
-        id={fieldId}
-        required={required}
-        aria-describedby={hintId}
-        className={`${TEXTAREA_BASE} leading-relaxed ${textareaClassName}`}
-        {...textareaProps}
-      />
+      <div className="relative mt-1">
+        <textarea
+          id={fieldId}
+          required={required}
+          value={value}
+          aria-describedby={hintId}
+          className={`${TEXTAREA_BASE} leading-relaxed ${
+            voiceEnabled ? "pr-11" : ""
+          } ${textareaClassName}`}
+          {...textareaProps}
+        />
+        {voiceEnabled && (
+          <div className="absolute top-2 right-2">
+            <VoiceDictationButton
+              fieldLabel={label}
+              isListening={voice.isListening}
+              isSupported={voice.isSupported}
+              onClick={voice.toggleListening}
+              size="sm"
+            />
+          </div>
+        )}
+      </div>
+      {voiceEnabled && (
+        <VoiceDictationStatus
+          isListening={voice.isListening}
+          interimText={voice.interimText}
+          errorMessage={voice.errorMessage}
+        />
+      )}
     </FormField>
   );
 }

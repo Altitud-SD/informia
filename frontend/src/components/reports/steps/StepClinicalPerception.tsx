@@ -93,6 +93,7 @@ export function StepClinicalPerception() {
         rows={5}
         value={perception.hypotheses}
         onChange={(e) => updatePerception("hypotheses", e.target.value)}
+        onVoiceChange={(next) => updatePerception("hypotheses", next)}
         hint={FREE_TEXT_PRIVACY_HINT}
         placeholder="Ej. Tiene buen razonamiento verbal y perceptual, pero la atención sostenida y la memoria de trabajo tiran abajo la lectura y el CIT. No es déficit intelectual, es compromiso ejecutivo/atencional..."
       />
@@ -115,6 +116,7 @@ export function StepClinicalPerception() {
           type="text"
           value={codesText}
           onChange={(e) => handleCodesChange(e.target.value)}
+          onVoiceChange={handleCodesChange}
           placeholder="Ej. CIE-11: 6A05.0, DSM-5: 314.00"
         />
       </div>
@@ -124,6 +126,7 @@ export function StepClinicalPerception() {
         type="text"
         value={perception.diagnostic_impression}
         onChange={(e) => updatePerception("diagnostic_impression", e.target.value)}
+        onVoiceChange={(next) => updatePerception("diagnostic_impression", next)}
         placeholder="Ej. Trastorno por Déficit de Atención con predominio inatento / Dislexia..."
       />
 
@@ -191,6 +194,7 @@ export function StepClinicalPerception() {
           rows={3}
           value={perception.key_family_notes}
           onChange={(e) => updatePerception("key_family_notes", e.target.value)}
+          onVoiceChange={(next) => updatePerception("key_family_notes", next)}
           hint="Evitá nombres propios o datos personales; usá roles genéricos (ej. 'los padres', 'cuidador')."
           placeholder="Ej. Rutinas visuales en casa, psicoeducación, reevaluación en 6-8 meses..."
           textareaClassName="text-xs"
@@ -200,6 +204,7 @@ export function StepClinicalPerception() {
           rows={3}
           value={perception.key_school_notes}
           onChange={(e) => updatePerception("key_school_notes", e.target.value)}
+          onVoiceChange={(next) => updatePerception("key_school_notes", next)}
           hint="Evitá nombres propios o datos personales; usá roles genéricos (ej. 'docente', 'equipo directivo')."
           placeholder="Ej. Sentar adelante, fragmentar consignas, tiempo adicional en exámenes..."
           textareaClassName="text-xs"

@@ -164,6 +164,7 @@ export function NewReportModal({
               inputMode="numeric"
               value={dni}
               onChange={(e) => setDni(e.target.value)}
+              onVoiceChange={setDni}
             />
           </div>
         ) : (
@@ -176,6 +177,7 @@ export function NewReportModal({
                 required
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
+                onVoiceChange={setFullName}
               />
               <TextField
                 label="DNI"
@@ -183,6 +185,7 @@ export function NewReportModal({
                 inputMode="numeric"
                 value={dni}
                 onChange={(e) => setDni(e.target.value)}
+                onVoiceChange={setDni}
               />
             </div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -209,12 +212,14 @@ export function NewReportModal({
                 type="text"
                 value={educationLevel}
                 onChange={(e) => setEducationLevel(e.target.value)}
+                onVoiceChange={setEducationLevel}
               />
               <TextField
                 label="Escuela / Institución"
                 type="text"
                 value={schoolName}
                 onChange={(e) => setSchoolName(e.target.value)}
+                onVoiceChange={setSchoolName}
               />
             </div>
           </fieldset>

@@ -84,12 +84,14 @@ export function StepEvolutiveClinical() {
           type="text"
           value={perception.evaluation_period ?? ""}
           onChange={(e) => updatePerception("evaluation_period", e.target.value)}
+          onVoiceChange={(next) => updatePerception("evaluation_period", next)}
         />
         <TextField
           label="Próxima etapa / Ciclo objetivo"
           type="text"
           value={perception.target_period ?? ""}
           onChange={(e) => updatePerception("target_period", e.target.value)}
+          onVoiceChange={(next) => updatePerception("target_period", next)}
         />
       </div>
 
@@ -98,6 +100,7 @@ export function StepEvolutiveClinical() {
         rows={4}
         value={perception.current_situation ?? ""}
         onChange={(e) => updatePerception("current_situation", e.target.value)}
+        onVoiceChange={(next) => updatePerception("current_situation", next)}
         hint={FREE_TEXT_PRIVACY_HINT}
       />
 
@@ -106,6 +109,7 @@ export function StepEvolutiveClinical() {
         rows={4}
         value={perception.progress_and_work_done ?? ""}
         onChange={(e) => updatePerception("progress_and_work_done", e.target.value)}
+        onVoiceChange={(next) => updatePerception("progress_and_work_done", next)}
         hint={FREE_TEXT_PRIVACY_HINT}
       />
 
@@ -114,6 +118,7 @@ export function StepEvolutiveClinical() {
         rows={4}
         value={perception.next_stage_objectives ?? ""}
         onChange={(e) => updatePerception("next_stage_objectives", e.target.value)}
+        onVoiceChange={(next) => updatePerception("next_stage_objectives", next)}
         hint={FREE_TEXT_PRIVACY_HINT}
       />
 
@@ -123,6 +128,7 @@ export function StepEvolutiveClinical() {
           rows={3}
           value={perception.school_articulation ?? ""}
           onChange={(e) => updatePerception("school_articulation", e.target.value)}
+          onVoiceChange={(next) => updatePerception("school_articulation", next)}
           hint="Indicá si se conversó con la escuela o equipo directivo usando roles genéricos."
           textareaClassName="text-xs"
         />
@@ -131,6 +137,7 @@ export function StepEvolutiveClinical() {
           rows={3}
           value={perception.family_notifications ?? ""}
           onChange={(e) => updatePerception("family_notifications", e.target.value)}
+          onVoiceChange={(next) => updatePerception("family_notifications", next)}
           hint="Indicá qué se notificó o acordó con los padres sin nombres propios."
           textareaClassName="text-xs"
         />
@@ -142,6 +149,7 @@ export function StepEvolutiveClinical() {
           rows={3}
           value={perception.key_school_notes}
           onChange={(e) => updatePerception("key_school_notes", e.target.value)}
+          onVoiceChange={(next) => updatePerception("key_school_notes", next)}
           hint="Evitá nombres propios; usá roles genéricos (ej. 'docente', 'equipo escolar')."
           textareaClassName="text-xs"
         />
@@ -150,6 +158,7 @@ export function StepEvolutiveClinical() {
           rows={3}
           value={perception.general_recommendations ?? ""}
           onChange={(e) => updatePerception("general_recommendations", e.target.value)}
+          onVoiceChange={(next) => updatePerception("general_recommendations", next)}
           hint="Continuidad terapéutica, pautas generales o apoyos para la próxima etapa."
           textareaClassName="text-xs"
         />

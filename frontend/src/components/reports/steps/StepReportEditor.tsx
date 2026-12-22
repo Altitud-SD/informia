@@ -5,6 +5,7 @@ import { Download, RefreshCw, Save, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { CardArticle, CardSection } from "@/components/ui/Card";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { VoiceInlineInput, VoicePlainTextArea } from "@/components/ui/VoiceDictationButton";
 import { REPORT_STATUS_OPTIONS } from "@/constants/clinical";
 import { useReportWorkspace } from "@/hooks/useReportWorkspace";
 import type { ReportStatus } from "@/types";
@@ -101,21 +102,29 @@ export function StepReportEditor() {
                       e.preventDefault();
                       void regenerateSection(section.key, sectionPrompts[section.key] ?? "");
                     }}
-                    className="no-print flex flex-col gap-2 sm:flex-row sm:items-center"
+                    className="no-print flex flex-col gap-2 sm:flex-row sm:items-start"
                   >
-                    <input
-                      type="text"
-                      aria-label={`Indicación para regenerar ${section.title}`}
-                      value={sectionPrompts[section.key] ?? ""}
-                      onChange={(e) =>
-                        setSectionPrompts((prev) => ({
-                          ...prev,
-                          [section.key]: e.target.value,
-                        }))
-                      }
-                      placeholder="Indicación opcional (ej. hacelo más breve)..."
-                      className="min-h-[36px] w-full rounded-lg border border-line-subtle bg-surface px-2.5 py-1 text-xs text-ink placeholder:text-ink-muted transition focus:border-brand-600 focus-visible:ring-2 focus-visible:ring-focus-ring sm:w-56"
-                    />
+                    <div className="w-full sm:w-64">
+                      <VoiceInlineInput
+                        fieldLabel={`Indicación para regenerar ${section.title}`}
+                        type="text"
+                        value={sectionPrompts[section.key] ?? ""}
+                        onChange={(e) =>
+                          setSectionPrompts((prev) => ({
+                            ...prev,
+                            [section.key]: e.target.value,
+                          }))
+                        }
+                        onChangeText={(next) =>
+                          setSectionPrompts((prev) => ({
+                            ...prev,
+                            [section.key]: next,
+                          }))
+                        }
+                        placeholder="Indicación opcional (ej. hacelo más breve)..."
+                        className="min-h-[36px] w-full rounded-lg border border-line-subtle bg-surface px-2.5 py-1 text-xs text-ink placeholder:text-ink-muted transition focus:border-brand-600 focus-visible:ring-2 focus-visible:ring-focus-ring"
+                      />
+                    </div>
                     <Button
                       type="submit"
                       variant="outlineBrand"
@@ -128,11 +137,12 @@ export function StepReportEditor() {
                   </form>
                 </header>
 
-                <textarea
-                  aria-label={section.title}
+                <VoicePlainTextArea
+                  fieldLabel={section.title}
                   rows={Math.max(4, Math.min(14, Math.ceil((section.content?.length ?? 0) / 95)))}
                   value={section.content ?? ""}
                   onChange={(e) => updateSection(idx, e.target.value)}
+                  onChangeText={(next) => updateSection(idx, next)}
                   className="w-full rounded-lg border border-line-subtle bg-surface p-3 text-sm leading-relaxed text-ink transition focus:border-brand-600 focus-visible:ring-2 focus-visible:ring-focus-ring"
                 />
               </CardArticle>

@@ -4,40 +4,65 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { authService } from "@/services/authService";
 import { formatErrorMessage } from "@/utils/errorMessages";
+import type { AuthFeedback, LoginMode } from "@/types";
 
-export function useLoginForm(initialNotice?: string) {
+interface UseLoginFormOptions {
+  initialMode?: LoginMode;
+  initialFeedback?: AuthFeedback | null;
+}
+
+export function useLoginForm({
+  initialMode = "signin",
+  initialFeedback = null,
+}: UseLoginFormOptions = {}) {
   const router = useRouter();
-  const [mode, setMode] = useState<"signin" | "signup">("signin");
+  const [mode, setMode] = useState<LoginMode>(initialMode);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
   const [loading, setLoading] = useState(false);
-  const [feedback, setFeedback] = useState<{
-    variant: "error" | "success" | "info";
-    text: string;
-  } | null>(() => (initialNotice ? { variant: "info", text: initialNotice } : null));
+  const [feedback, setFeedback] = useState<AuthFeedback | null>(initialFeedback);
+
+  function switchMode(nextMode: LoginMode) {
+    setMode(nextMode);
+    setPassword("");
+    setFeedback(null);
+  }
 
   function toggleMode() {
-    setMode((prev) => (prev === "signin" ? "signup" : "signin"));
-    setFeedback(null);
+    switchMode(mode === "signin" ? "signup" : "signin");
   }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true);
     setFeedback(null);
+    const trimmedEmail = email.trim();
+
     try {
+      if (mode === "forgot") {
+        await authService.requestPasswordReset({
+          email: trimmedEmail,
+          redirectTo: `${window.location.origin}/auth/callback?next=/reset-password`,
+        });
+        setFeedback({
+          variant: "success",
+          text: "Si existe una cuenta con ese correo, te enviamos un enlace para restablecer tu clave. Revisá tu bandeja de entrada y la carpeta de spam.",
+        });
+        return;
+      }
+
       if (mode === "signin") {
-        await authService.signInWithEmail({ email, password });
+        await authService.signInWithEmail({ email: trimmedEmail, password });
         router.push("/dashboard");
         router.refresh();
         return;
       }
 
       const outcome = await authService.signUpWithEmail({
-        email,
+        email: trimmedEmail,
         password,
-        fullName,
+        fullName: fullName.trim(),
         redirectTo: `${window.location.origin}/auth/callback`,
       });
       if (outcome.hasActiveSession) {
@@ -51,9 +76,13 @@ export function useLoginForm(initialNotice?: string) {
         text: "Cuenta creada. Revisá tu correo para confirmarla o iniciá sesión.",
       });
     } catch (err) {
+      const fallback =
+        mode === "forgot"
+          ? "No se pudo enviar el correo de recuperación."
+          : "No se pudo iniciar sesión.";
       setFeedback({
         variant: "error",
-        text: formatErrorMessage(err, "No se pudo iniciar sesión."),
+        text: formatErrorMessage(err, fallback),
       });
     } finally {
       setLoading(false);
@@ -70,6 +99,7 @@ export function useLoginForm(initialNotice?: string) {
     setFullName,
     loading,
     feedback,
+    switchMode,
     toggleMode,
     handleSubmit,
   };

@@ -5,8 +5,25 @@ import { BrandMark } from "@/components/ui/BrandMark";
 import { Button } from "@/components/ui/Button";
 import { TextField } from "@/components/ui/FormField";
 import { useLoginForm } from "@/hooks/useLoginForm";
+import type { AuthFeedback, LoginMode } from "@/types";
 
-export function LoginForm({ initialNotice }: { initialNotice?: string }) {
+function getSubmitLabel(mode: LoginMode, loading: boolean): string {
+  if (mode === "forgot") {
+    return loading ? "Enviando..." : "Enviar enlace de recuperación";
+  }
+  if (mode === "signup") {
+    return loading ? "Creando cuenta..." : "Crear cuenta";
+  }
+  return loading ? "Ingresando..." : "Iniciar sesión";
+}
+
+export function LoginForm({
+  initialMode = "signin",
+  initialFeedback = null,
+}: {
+  initialMode?: LoginMode;
+  initialFeedback?: AuthFeedback | null;
+}) {
   const {
     mode,
     email,
@@ -17,9 +34,13 @@ export function LoginForm({ initialNotice }: { initialNotice?: string }) {
     setFullName,
     loading,
     feedback,
+    switchMode,
     toggleMode,
     handleSubmit,
-  } = useLoginForm(initialNotice);
+  } = useLoginForm({ initialMode, initialFeedback });
+
+  const subtitle =
+    mode === "forgot" ? "Recuperación de clave" : "Acceso privado para profesionales";
 
   return (
     <section
@@ -28,11 +49,17 @@ export function LoginForm({ initialNotice }: { initialNotice?: string }) {
     >
       <header>
         <h1 id="login-heading">
-          <BrandMark size="md" subtitle="Acceso privado para profesionales" />
+          <BrandMark size="md" subtitle={subtitle} />
         </h1>
       </header>
 
       <form onSubmit={(e) => void handleSubmit(e)} className="mt-6 space-y-4">
+        {mode === "forgot" && (
+          <p className="text-sm leading-relaxed text-ink-secondary">
+            Ingresá tu correo electrónico y te enviaremos un enlace para restablecer tu clave.
+          </p>
+        )}
+
         {mode === "signup" && (
           <TextField
             label="Nombre profesional"
@@ -55,33 +82,63 @@ export function LoginForm({ initialNotice }: { initialNotice?: string }) {
           placeholder="nombre@consultorio.com"
         />
 
-        <TextField
-          label="Contraseña"
-          type="password"
-          required
-          minLength={6}
-          autoComplete={mode === "signin" ? "current-password" : "new-password"}
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          placeholder="Mínimo 6 caracteres"
-        />
+        {mode !== "forgot" && (
+          <div className="space-y-1.5">
+            <TextField
+              label="Contraseña"
+              type="password"
+              required
+              minLength={6}
+              autoComplete={mode === "signin" ? "current-password" : "new-password"}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Mínimo 6 caracteres"
+            />
+            {mode === "signin" && (
+              <div className="flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => switchMode("forgot")}
+                  className="inline-flex min-h-[32px] items-center text-xs font-semibold text-brand-soft-ink underline-offset-2 hover:underline"
+                >
+                  ¿Olvidaste tu clave?
+                </button>
+              </div>
+            )}
+          </div>
+        )}
 
         {feedback && <AlertBanner variant={feedback.variant} message={feedback.text} />}
 
         <Button type="submit" loading={loading} size="lg" className="w-full">
-          {loading ? "Ingresando..." : mode === "signin" ? "Iniciar sesión" : "Crear cuenta"}
+          {getSubmitLabel(mode, loading)}
         </Button>
       </form>
 
       <footer className="mt-5 text-center text-xs text-ink-muted">
-        {mode === "signin" ? "¿Primera vez?" : "¿Ya tenés cuenta?"}{" "}
-        <button
-          type="button"
-          onClick={toggleMode}
-          className="inline-flex min-h-[32px] items-center font-semibold text-brand-soft-ink underline-offset-2 hover:underline"
-        >
-          {mode === "signin" ? "Registrate acá" : "Iniciá sesión"}
-        </button>
+        {mode === "forgot" ? (
+          <>
+            ¿Recordaste tu clave?{" "}
+            <button
+              type="button"
+              onClick={() => switchMode("signin")}
+              className="inline-flex min-h-[32px] items-center font-semibold text-brand-soft-ink underline-offset-2 hover:underline"
+            >
+              Volver a iniciar sesión
+            </button>
+          </>
+        ) : (
+          <>
+            {mode === "signin" ? "¿Primera vez?" : "¿Ya tenés cuenta?"}{" "}
+            <button
+              type="button"
+              onClick={toggleMode}
+              className="inline-flex min-h-[32px] items-center font-semibold text-brand-soft-ink underline-offset-2 hover:underline"
+            >
+              {mode === "signin" ? "Registrate acá" : "Iniciá sesión"}
+            </button>
+          </>
+        )}
       </footer>
     </section>
   );

@@ -171,7 +171,7 @@ class DocxReportExporter(DocumentExporterPort):
 
         is_evolutive = aggregate.report.clinical_perception.report_type == ReportType.EVOLUTIVE
         default_title = (
-            "INFORME EVOLUTIVO - ÁREA PSICOPEDAGOGÍA"
+            "INFORME EVOLUTIVO"
             if is_evolutive
             else "INFORME PSICOPEDAGÓGICO"
         )

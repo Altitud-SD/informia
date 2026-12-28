@@ -7,12 +7,16 @@ export function ModalDialog({
   title,
   subtitle,
   onClose,
+  onBackdropClick,
+  closeOnEscape = true,
   maxWidthClass = "max-w-lg",
   children,
 }: {
   title: string;
   subtitle?: string;
   onClose: () => void;
+  onBackdropClick?: () => void;
+  closeOnEscape?: boolean;
   maxWidthClass?: string;
   children: React.ReactNode;
 }) {
@@ -22,6 +26,12 @@ export function ModalDialog({
   useEffect(() => {
     const previouslyFocused = document.activeElement as HTMLElement | null;
     dialogRef.current?.focus();
+
+    if (!closeOnEscape) {
+      return () => {
+        previouslyFocused?.focus?.();
+      };
+    }
 
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
@@ -33,7 +43,7 @@ export function ModalDialog({
       window.removeEventListener("keydown", handleKeyDown);
       previouslyFocused?.focus?.();
     };
-  }, [onClose]);
+  }, [onClose, closeOnEscape]);
 
   return (
     <div
@@ -42,7 +52,7 @@ export function ModalDialog({
       aria-labelledby={titleId}
       onClick={(e) => {
         if (e.target === e.currentTarget) {
-          onClose();
+          (onBackdropClick ?? onClose)();
         }
       }}
       className="fixed inset-0 z-50 flex items-center justify-center bg-backdrop p-4"

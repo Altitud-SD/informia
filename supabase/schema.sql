@@ -170,6 +170,26 @@ create trigger trg_test_results_updated_at
   for each row execute function public.set_updated_at();
 
 -- ----------------------------------------------------------------------------
+-- 5b. Consultorios compartidos (generales para todos los profesionales)
+-- ----------------------------------------------------------------------------
+create table if not exists public.clinics (
+  id uuid primary key default gen_random_uuid(),
+  name text not null,
+  name_key text not null unique,
+  address text not null default '',
+  created_by uuid references auth.users(id) on delete set null,
+  created_at timestamptz not null default timezone('utc', now()),
+  updated_at timestamptz not null default timezone('utc', now())
+);
+
+create index if not exists idx_clinics_name on public.clinics(name);
+
+drop trigger if exists trg_clinics_updated_at on public.clinics;
+create trigger trg_clinics_updated_at
+  before update on public.clinics
+  for each row execute function public.set_updated_at();
+
+-- ----------------------------------------------------------------------------
 -- 6. Row Level Security (RLS)
 -- ----------------------------------------------------------------------------
 alter table public.professional_profiles enable row level security;
@@ -177,6 +197,7 @@ alter table public.patients enable row level security;
 alter table public.test_templates enable row level security;
 alter table public.reports enable row level security;
 alter table public.report_test_results enable row level security;
+alter table public.clinics enable row level security;
 
 -- professional_profiles
 create policy "profiles_select_own" on public.professional_profiles
@@ -203,6 +224,14 @@ create policy "reports_all_own" on public.reports
 -- report_test_results
 create policy "test_results_all_own" on public.report_test_results
   for all using (auth.uid() = owner_id) with check (auth.uid() = owner_id);
+
+-- clinics (generales para todos los profesionales autenticados)
+create policy "clinics_select_authenticated" on public.clinics
+  for select to authenticated using (true);
+create policy "clinics_insert_authenticated" on public.clinics
+  for insert to authenticated with check (true);
+create policy "clinics_update_authenticated" on public.clinics
+  for update to authenticated using (true) with check (true);
 
 -- ----------------------------------------------------------------------------
 -- 7. Bucket de Storage para firmas profesionales (privado por carpeta = uid)

@@ -2,12 +2,12 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { reportsService } from "@/services/reportsService";
-import { mergeClinicsFromReports } from "@/utils/clinicDirectory";
+import { mergeClinicsFromReports, syncClinicsFromReports } from "@/utils/clinicDirectory";
 import { formatErrorMessage } from "@/utils/errorMessages";
 import type { Patient, Report, ReportStatus } from "@/types";
 
 export function useDashboardReports(
-  userId: string,
+  _userId: string,
   initialPatients: Patient[],
   initialReports: Report[]
 ) {
@@ -24,9 +24,20 @@ export function useDashboardReports(
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   useEffect(() => {
-    const merged = mergeClinicsFromReports(userId, reports);
-    setSavedClinicNames(merged.map((clinic) => clinic.name));
-  }, [userId, reports]);
+    let active = true;
+    const localMerged = mergeClinicsFromReports(reports);
+    setSavedClinicNames(localMerged.map((clinic) => clinic.name));
+
+    void syncClinicsFromReports(reports).then((synced) => {
+      if (active) {
+        setSavedClinicNames(synced.map((clinic) => clinic.name));
+      }
+    });
+
+    return () => {
+      active = false;
+    };
+  }, [reports]);
 
   const patientDniById = useMemo(() => {
     const map: Record<string, string> = {};

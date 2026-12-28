@@ -73,7 +73,7 @@ export const WORKSPACE_STEPS: ReadonlyArray<{ id: ReportWorkflowStep; label: str
 ];
 
 export const EVOLUTIVE_WORKSPACE_STEPS: ReadonlyArray<{ id: ReportWorkflowStep; label: string }> = [
-  { id: 1, label: "1. Datos y Encuadre" },
+  { id: 1, label: "1. Datos" },
   { id: 2, label: "2. Evolución y Objetivos" },
   { id: 3, label: "3. Informe Final" },
 ];

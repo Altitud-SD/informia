@@ -7,7 +7,7 @@ import { useTestCatalog } from "@/hooks/useTestCatalog";
 import { reportsService } from "@/services/reportsService";
 import { formatErrorMessage } from "@/utils/errorMessages";
 import { triggerBrowserDownload } from "@/utils/fileDownload";
-import { rememberClinic } from "@/utils/clinicDirectory";
+import { saveGeneralClinic } from "@/utils/clinicDirectory";
 import { getIncludeSignatureDataPreference } from "@/utils/profilePreferences";
 import type {
   ClinicalPerception,
@@ -179,7 +179,7 @@ export function ReportWorkflowProvider({
         );
         const clinicName = report.clinical_perception.clinic_name?.trim() ?? "";
         if (clinicName) {
-          rememberClinic(userId, clinicName, report.clinical_perception.clinic_address ?? "");
+          void saveGeneralClinic(clinicName, report.clinical_perception.clinic_address ?? "");
         }
         if (showToast) {
           setFeedback({ variant: "success", text: "Cambios guardados." });

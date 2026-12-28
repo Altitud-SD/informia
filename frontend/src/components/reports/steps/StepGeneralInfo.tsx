@@ -1,42 +1,65 @@
 "use client";
 
 import { useEffect, useId, useState } from "react";
-import { Building2 } from "lucide-react";
+import { Building2, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { CardSection } from "@/components/ui/Card";
 import { TextAreaField, TextField } from "@/components/ui/FormField";
 import { FREE_TEXT_PRIVACY_HINT } from "@/constants/clinical";
 import { useReportWorkspace } from "@/hooks/useReportWorkspace";
 import {
+  fetchGeneralClinics,
   findClinicAddress,
   loadSavedClinics,
   type SavedClinic,
 } from "@/utils/clinicDirectory";
+import { capitalizeFirstLetter } from "@/utils/textFormatting";
+
+function formatCombinedDiagnosis(impression: string, codes: string[]): string {
+  const cleanImpression = impression.trim();
+  const cleanCodes = codes.map((c) => c.trim()).filter(Boolean);
+  if (cleanImpression && cleanCodes.length > 0) {
+    return `${cleanImpression} (${cleanCodes.join(", ")})`;
+  }
+  if (cleanImpression) return cleanImpression;
+  if (cleanCodes.length > 0) return cleanCodes.join(", ");
+  return "";
+}
 
 export function StepGeneralInfo() {
-  const { userId, report, updateReportField, updatePerception, saveAll, setStep } =
-    useReportWorkspace();
+  const { report, updateReportField, updatePerception, saveAll, setStep } = useReportWorkspace();
   const datalistId = useId();
   const [savedClinics, setSavedClinics] = useState<SavedClinic[]>([]);
 
   useEffect(() => {
-    setSavedClinics(loadSavedClinics(userId));
-  }, [userId]);
+    let active = true;
+    setSavedClinics(loadSavedClinics());
+    void fetchGeneralClinics().then((clinics) => {
+      if (active) {
+        setSavedClinics(clinics);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const clinicName = report.clinical_perception.clinic_name ?? "";
   const clinicAddress = report.clinical_perception.clinic_address ?? "";
   const isEvolutive = report.clinical_perception.report_type === "evolutive";
-  const [dxCodesText, setDxCodesText] = useState(() =>
-    (report.clinical_perception.diagnostic_codes || []).join(", ")
+  const [diagnosisAndCodes, setDiagnosisAndCodes] = useState(() =>
+    formatCombinedDiagnosis(
+      report.clinical_perception.diagnostic_impression ?? "",
+      report.clinical_perception.diagnostic_codes ?? []
+    )
   );
 
-  function handleDxCodesChange(rawValue: string) {
-    setDxCodesText(rawValue);
-    const parsedCodes = rawValue
-      .split(",")
-      .map((code) => code.trim())
-      .filter(Boolean);
-    updatePerception("diagnostic_codes", parsedCodes);
+  function handleDiagnosisAndCodesChange(nextValue: string) {
+    setDiagnosisAndCodes(nextValue);
+    updatePerception("diagnostic_impression", nextValue);
+    if ((report.clinical_perception.diagnostic_codes?.length ?? 0) > 0) {
+      updatePerception("diagnostic_codes", []);
+    }
   }
 
   function handleClinicNameChange(nextName: string) {
@@ -61,9 +84,7 @@ export function StepGeneralInfo() {
     <CardSection className="space-y-4">
       <header>
         <h2 className="text-base font-bold text-ink">
-          {isEvolutive
-            ? "Encabezamiento y datos identificatorios"
-            : "Datos generales, anamnesis y conducta"}
+          {isEvolutive ? "Datos" : "Datos generales, anamnesis y conducta"}
         </h2>
       </header>
 
@@ -76,7 +97,6 @@ export function StepGeneralInfo() {
             type="text"
             value={report.report_title}
             onChange={(e) => updateReportField("report_title", e.target.value)}
-            onVoiceChange={(next) => updateReportField("report_title", next)}
           />
           <TextField
             label={isEvolutive ? "Fecha de emisión" : "Fecha de evaluación"}
@@ -88,8 +108,9 @@ export function StepGeneralInfo() {
             label="Escolaridad / Ocupación actual"
             type="text"
             value={report.education_snapshot}
-            onChange={(e) => updateReportField("education_snapshot", e.target.value)}
-            onVoiceChange={(next) => updateReportField("education_snapshot", next)}
+            onChange={(e) =>
+              updateReportField("education_snapshot", capitalizeFirstLetter(e.target.value))
+            }
           />
           {!isEvolutive && (
             <TextField
@@ -97,7 +118,6 @@ export function StepGeneralInfo() {
               type="text"
               value={report.referral_source}
               onChange={(e) => updateReportField("referral_source", e.target.value)}
-              onVoiceChange={(next) => updateReportField("referral_source", next)}
             />
           )}
           <TextField
@@ -106,81 +126,112 @@ export function StepGeneralInfo() {
             inputMode="numeric"
             value={report.clinical_perception.patient_dni ?? ""}
             onChange={(e) => updatePerception("patient_dni", e.target.value)}
-            onVoiceChange={(next) => updatePerception("patient_dni", next)}
           />
           {isEvolutive && (
-            <>
-              <TextField
-                label="Diagnóstico (Dx)"
-                type="text"
-                value={report.clinical_perception.diagnostic_impression}
-                onChange={(e) => updatePerception("diagnostic_impression", e.target.value)}
-                onVoiceChange={(next) => updatePerception("diagnostic_impression", next)}
-              />
-              <TextField
-                label="Códigos CIE-10 / CIE-11 / DSM-5 (opcional, por coma)"
-                type="text"
-                value={dxCodesText}
-                onChange={(e) => handleDxCodesChange(e.target.value)}
-                onVoiceChange={handleDxCodesChange}
-              />
-            </>
+            <TextField
+              label="Diagnóstico y códigos"
+              type="text"
+              value={diagnosisAndCodes}
+              onChange={(e) => handleDiagnosisAndCodesChange(e.target.value)}
+              placeholder="Ej. TDAH (CIE-11: 6A05.0 / DSM-5: 314.00)"
+              className="sm:col-span-2"
+            />
           )}
         </div>
 
-        <div className="space-y-3 rounded-xl border border-line-subtle bg-surface-hover p-4">
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <TextField
-                label="Consultorio"
-                type="text"
-                list={datalistId}
-                value={clinicName}
-                onChange={(e) => handleClinicNameChange(e.target.value)}
-                onVoiceChange={handleClinicNameChange}
-              />
-              <datalist id={datalistId}>
-                {savedClinics.map((clinic) => (
-                  <option key={clinic.name} value={clinic.name} />
-                ))}
-              </datalist>
+        <div className="space-y-4 rounded-xl border border-line-subtle bg-surface-hover p-4">
+          <div className="space-y-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-ink">
+                <Building2 className="h-4 w-4 text-brand-primary" aria-hidden="true" />
+                Consultorios disponibles
+              </span>
+              {savedClinics.length > 0 && (
+                <span className="rounded-full bg-brand-soft-bg px-2.5 py-0.5 text-[11px] font-semibold text-brand-soft-ink">
+                  {savedClinics.length}{" "}
+                  {savedClinics.length === 1 ? "opción guardada" : "opciones guardadas"}
+                </span>
+              )}
             </div>
 
-            <TextField
-              label="Dirección del consultorio"
-              type="text"
-              value={clinicAddress}
-              onChange={(e) => updatePerception("clinic_address", e.target.value)}
-              onVoiceChange={(next) => updatePerception("clinic_address", next)}
-            />
+            {savedClinics.length > 0 ? (
+              <div className="grid gap-2 sm:grid-cols-2">
+                {savedClinics.map((clinic) => {
+                  const isSelected =
+                    clinicName.trim().toLowerCase() === clinic.name.toLowerCase();
+                  return (
+                    <button
+                      key={clinic.name}
+                      type="button"
+                      aria-pressed={isSelected}
+                      onClick={() => handleSelectSavedClinic(clinic)}
+                      className={`flex items-center justify-between gap-3 rounded-xl border-2 px-3.5 py-2.5 text-left transition ${
+                        isSelected
+                          ? "border-brand-cta bg-brand-100 text-ink shadow-sm ring-2 ring-brand-primary/20"
+                          : "border-line-subtle bg-surface text-ink-secondary hover:border-brand-soft-border hover:bg-brand-soft-bg/50"
+                      }`}
+                    >
+                      <span className="min-w-0">
+                        <span className="block truncate text-xs font-bold text-ink">
+                          {clinic.name}
+                        </span>
+                        {clinic.address && (
+                          <span className="mt-0.5 block truncate text-[11px] text-ink-muted">
+                            {clinic.address}
+                          </span>
+                        )}
+                      </span>
+                      {isSelected ? (
+                        <CheckCircle2
+                          className="h-4 w-4 shrink-0 text-brand-cta"
+                          aria-hidden="true"
+                        />
+                      ) : (
+                        <span
+                          className="h-4 w-4 shrink-0 rounded-full border-2 border-line"
+                          aria-hidden="true"
+                        />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            ) : (
+              <p className="rounded-lg border border-dashed border-line bg-surface px-3 py-2 text-xs text-ink-muted">
+                Todavía no hay consultorios guardados. Completá los campos de abajo y, al guardar,
+                quedará disponible para todos los profesionales.
+              </p>
+            )}
           </div>
 
-          {savedClinics.length > 0 && (
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-ink-muted">
-                <Building2 className="h-3.5 w-3.5" aria-hidden="true" />
-                Consultorios guardados:
-              </span>
-              {savedClinics.map((clinic) => {
-                const isSelected =
-                  clinicName.trim().toLowerCase() === clinic.name.toLowerCase();
-                return (
-                  <button
-                    key={clinic.name}
-                    type="button"
-                    onClick={() => handleSelectSavedClinic(clinic)}
-                    className={`min-h-[28px] rounded-full border px-2.5 py-0.5 text-[11px] font-semibold transition ${
-                      isSelected
-                        ? "border-brand-cta bg-brand-cta text-ink-inverse"
-                        : "border-line bg-surface text-ink-secondary hover:bg-surface-subtle"
-                    }`}
-                  >
-                    {clinic.name}
-                  </button>
-                );
-              })}
+          <div className="space-y-3 border-t border-line-subtle pt-3">
+            <p className="text-xs font-semibold text-ink-secondary">
+              Completar o cargar un nuevo consultorio
+            </p>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <TextField
+                  label="Consultorio"
+                  type="text"
+                  list={datalistId}
+                  value={clinicName}
+                  onChange={(e) => handleClinicNameChange(e.target.value)}
+                />
+                <datalist id={datalistId}>
+                  {savedClinics.map((clinic) => (
+                    <option key={clinic.name} value={clinic.name} />
+                  ))}
+                </datalist>
+              </div>
+
+              <TextField
+                label="Dirección del consultorio"
+                type="text"
+                value={clinicAddress}
+                onChange={(e) => updatePerception("clinic_address", e.target.value)}
+              />
             </div>
-          )}
+          </div>
         </div>
 
         {!isEvolutive && (
@@ -210,7 +261,7 @@ export function StepGeneralInfo() {
 
       <footer className="flex justify-end pt-2">
         <Button size="lg" onClick={handleContinue}>
-          {isEvolutive ? "Continuar a Evolución y Objetivos" : "Continuar a Batería de Tests"}
+          Continuar
         </Button>
       </footer>
     </CardSection>

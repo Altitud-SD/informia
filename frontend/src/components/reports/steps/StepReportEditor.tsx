@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Download, RefreshCw, Save } from "lucide-react";
+import { Copy, Download, ExternalLink, RefreshCw, Save } from "lucide-react";
 import { CustomHeaderPasteBox } from "@/components/reports/CustomHeaderPasteBox";
 import { AlertBanner } from "@/components/ui/AlertBanner";
 import { Button } from "@/components/ui/Button";
@@ -16,12 +16,14 @@ export function StepReportEditor() {
     report,
     saving,
     exporting,
+    copyingForGoogleDocs,
     regeneratingSectionKey,
     updateReportField,
     updateSection,
     regenerateSection,
     saveAll,
     exportDocx,
+    copyForGoogleDocs,
   } = useReportWorkspace();
 
   const [sectionPrompts, setSectionPrompts] = useState<Record<string, string>>({});
@@ -132,7 +134,25 @@ export function StepReportEditor() {
         })}
       </ol>
 
-      <footer className="no-print flex flex-wrap justify-end gap-2 pt-2">
+      <footer className="no-print flex flex-wrap items-center justify-end gap-2 pt-2">
+        <a
+          href="https://docs.new"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border border-line-subtle bg-surface px-4 py-2.5 text-sm font-semibold text-ink-secondary transition hover:bg-surface-hover"
+        >
+          <ExternalLink className="h-4 w-4" aria-hidden="true" />
+          <span>Abrir Google Doc nuevo</span>
+        </a>
+        <Button
+          variant="outlineBrand"
+          size="lg"
+          loading={copyingForGoogleDocs}
+          onClick={() => void copyForGoogleDocs()}
+          icon={<Copy className="h-4 w-4" aria-hidden="true" />}
+        >
+          {copyingForGoogleDocs ? "Copiando..." : "Copiar para Google Docs"}
+        </Button>
         <Button
           variant="secondary"
           size="lg"

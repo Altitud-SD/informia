@@ -5,6 +5,19 @@ import { normalizeStyleExamplesByType } from "@/utils/profilePreferences";
 import type { ExtractStyleExampleResponse, ProfessionalProfile } from "@/types";
 
 export const profilesService = {
+  async getProfile(userId: string): Promise<ProfessionalProfile | null> {
+    const supabase = createClient();
+    const { data, error } = await supabase
+      .from("professional_profiles")
+      .select("*")
+      .eq("id", userId)
+      .maybeSingle();
+    if (error) {
+      return null;
+    }
+    return (data as ProfessionalProfile | null) ?? null;
+  },
+
   async saveProfile(profile: ProfessionalProfile): Promise<void> {
     const supabase = createClient();
     const normalized = normalizeStyleExamplesByType(profile.style_examples);

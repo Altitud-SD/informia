@@ -35,12 +35,14 @@ export function NewReportModal({
   patients,
   patientDniById,
   onPatientCreated,
+  onPatientUpdated,
   onClose,
 }: {
   userId: string;
   patients: Patient[];
   patientDniById: Record<string, string>;
   onPatientCreated: (patient: Patient) => void;
+  onPatientUpdated?: (patient: Patient) => void;
   onClose: () => void;
 }) {
   const [confirmLeaveOpen, setConfirmLeaveOpen] = useState(false);
@@ -71,7 +73,7 @@ export function NewReportModal({
     creating,
     errorMessage,
     handleSubmit,
-  } = useNewReportForm({ userId, patients, patientDniById, onPatientCreated });
+  } = useNewReportForm({ userId, patients, patientDniById, onPatientCreated, onPatientUpdated });
 
   return (
     <>
@@ -96,7 +98,7 @@ export function NewReportModal({
                   onClick={() => setReportType(choice.value)}
                   className={`relative flex items-start justify-between gap-2.5 rounded-xl border-2 p-3.5 text-left transition ${
                     active
-                      ? "border-brand-cta bg-brand-100 text-ink shadow-md ring-2 ring-brand-primary/20"
+                      ? "border-brand-cta bg-brand-100 text-ink ring-2 ring-brand-primary/20"
                       : "border-line-subtle bg-surface text-ink-muted opacity-80 hover:border-line hover:bg-surface-hover hover:opacity-100"
                   }`}
                 >
@@ -104,7 +106,7 @@ export function NewReportModal({
                     <span
                       className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition ${
                         active
-                          ? "bg-brand-cta text-ink-inverse shadow-xs"
+                          ? "bg-brand-cta text-ink-inverse"
                           : "bg-surface-subtle text-ink-muted"
                       }`}
                     >

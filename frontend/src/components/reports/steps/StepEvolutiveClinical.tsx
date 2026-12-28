@@ -8,10 +8,19 @@ import { AlertBanner } from "@/components/ui/AlertBanner";
 import { Button } from "@/components/ui/Button";
 import { CardSection } from "@/components/ui/Card";
 import { TextAreaField, TextField } from "@/components/ui/FormField";
-import { FREE_TEXT_PRIVACY_HINT, REFERRAL_OPTIONS } from "@/constants/clinical";
+import { REFERRAL_OPTIONS } from "@/constants/clinical";
 import { useReportWorkspace } from "@/hooks/useReportWorkspace";
 import { detectSensitiveNotePatterns } from "@/utils/privacyCheck";
 import type { ReportGenerationMode } from "@/types";
+
+function mergeSchoolNotes(articulation: string | undefined, schoolNotes: string): string {
+  const cleanArticulation = (articulation ?? "").trim();
+  const cleanSchoolNotes = schoolNotes.trim();
+  if (cleanArticulation && cleanSchoolNotes) {
+    return `${cleanArticulation}\n${cleanSchoolNotes}`;
+  }
+  return articulation ?? schoolNotes;
+}
 
 export function StepEvolutiveClinical() {
   const {
@@ -30,30 +39,35 @@ export function StepEvolutiveClinical() {
 
   const perception = report.clinical_perception;
   const [generationMode, setGenerationMode] = useState<ReportGenerationMode>("ai_assisted");
+  const schoolNotesValue = useMemo(
+    () => mergeSchoolNotes(perception.school_articulation, perception.key_school_notes),
+    [perception.school_articulation, perception.key_school_notes]
+  );
 
   const detectedSensitiveKinds = useMemo(
     () =>
       detectSensitiveNotePatterns([
-        perception.current_situation ?? "",
         perception.progress_and_work_done ?? "",
         perception.next_stage_objectives ?? "",
-        perception.school_articulation ?? "",
+        schoolNotesValue,
         perception.family_notifications ?? "",
-        perception.key_school_notes,
-        perception.key_family_notes,
         perception.general_recommendations ?? "",
       ]),
     [
-      perception.current_situation,
       perception.progress_and_work_done,
       perception.next_stage_objectives,
-      perception.school_articulation,
+      schoolNotesValue,
       perception.family_notifications,
-      perception.key_school_notes,
-      perception.key_family_notes,
       perception.general_recommendations,
     ]
   );
+
+  function handleSchoolNotesChange(nextValue: string) {
+    updatePerception("school_articulation", nextValue);
+    if (perception.key_school_notes) {
+      updatePerception("key_school_notes", "");
+    }
+  }
 
   function handleBack() {
     void saveAll(false);
@@ -71,38 +85,28 @@ export function StepEvolutiveClinical() {
   return (
     <CardSection className="space-y-5">
       <header>
-        <h2 className="text-base font-bold text-ink">Evolución clínica, articulación y objetivos</h2>
-        <p className="mt-1 text-xs text-ink-muted">
-          Podés escribir ideas breves o desordenadas sobre lo trabajado y los próximos objetivos.
-          Se redactará un informe breve y conciso siguiendo tus 3 modelos evolutivos de referencia.
-        </p>
+        <h2 className="text-base font-bold text-ink">Evaluación y Objetivos</h2>
       </header>
+
+      <AlertBanner
+        variant="warning"
+        message="Evitá incluir datos personales. Usá roles genéricos o iniciales."
+      />
 
       <div className="grid gap-4 sm:grid-cols-2">
         <TextField
-          label="Período o etapa evaluada"
+          label="Etapa evaluada"
           type="text"
           value={perception.evaluation_period ?? ""}
           onChange={(e) => updatePerception("evaluation_period", e.target.value)}
-          onVoiceChange={(next) => updatePerception("evaluation_period", next)}
         />
         <TextField
-          label="Próxima etapa / Ciclo objetivo"
+          label="Próxima etapa"
           type="text"
           value={perception.target_period ?? ""}
           onChange={(e) => updatePerception("target_period", e.target.value)}
-          onVoiceChange={(next) => updatePerception("target_period", next)}
         />
       </div>
-
-      <TextAreaField
-        label="Situación actual en consultorio y desempeño observado"
-        rows={4}
-        value={perception.current_situation ?? ""}
-        onChange={(e) => updatePerception("current_situation", e.target.value)}
-        onVoiceChange={(next) => updatePerception("current_situation", next)}
-        hint={FREE_TEXT_PRIVACY_HINT}
-      />
 
       <TextAreaField
         label="Avances notados y plan de tratamiento trabajado"
@@ -110,56 +114,42 @@ export function StepEvolutiveClinical() {
         value={perception.progress_and_work_done ?? ""}
         onChange={(e) => updatePerception("progress_and_work_done", e.target.value)}
         onVoiceChange={(next) => updatePerception("progress_and_work_done", next)}
-        hint={FREE_TEXT_PRIVACY_HINT}
       />
 
       <TextAreaField
-        label="Objetivos de tratamiento para la próxima etapa / próximo año"
+        label="Objetivos de tratamiento para la próxima etapa"
         rows={4}
         value={perception.next_stage_objectives ?? ""}
         onChange={(e) => updatePerception("next_stage_objectives", e.target.value)}
         onVoiceChange={(next) => updatePerception("next_stage_objectives", next)}
-        hint={FREE_TEXT_PRIVACY_HINT}
       />
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-4 md:grid-cols-3">
         <TextAreaField
-          label="Articulación con escuelas / instituciones"
-          rows={3}
-          value={perception.school_articulation ?? ""}
-          onChange={(e) => updatePerception("school_articulation", e.target.value)}
-          onVoiceChange={(next) => updatePerception("school_articulation", next)}
-          hint="Indicá si se conversó con la escuela o equipo directivo usando roles genéricos."
+          label="Articulación y orientación a escuelas / instituciones"
+          rows={4}
+          value={schoolNotesValue}
+          onChange={(e) => handleSchoolNotesChange(e.target.value)}
+          onVoiceChange={handleSchoolNotesChange}
+          className="flex h-full flex-col justify-between"
           textareaClassName="text-xs"
         />
         <TextAreaField
           label="Notificaciones y devolución a padres / familia"
-          rows={3}
+          rows={4}
           value={perception.family_notifications ?? ""}
           onChange={(e) => updatePerception("family_notifications", e.target.value)}
           onVoiceChange={(next) => updatePerception("family_notifications", next)}
-          hint="Indicá qué se notificó o acordó con los padres sin nombres propios."
-          textareaClassName="text-xs"
-        />
-      </div>
-
-      <div className="grid gap-4 sm:grid-cols-2">
-        <TextAreaField
-          label="Orientaciones sugeridas a la escuela"
-          rows={3}
-          value={perception.key_school_notes}
-          onChange={(e) => updatePerception("key_school_notes", e.target.value)}
-          onVoiceChange={(next) => updatePerception("key_school_notes", next)}
-          hint="Evitá nombres propios; usá roles genéricos (ej. 'docente', 'equipo escolar')."
+          className="flex h-full flex-col justify-between"
           textareaClassName="text-xs"
         />
         <TextAreaField
           label="Orientaciones y recomendaciones generales"
-          rows={3}
+          rows={4}
           value={perception.general_recommendations ?? ""}
           onChange={(e) => updatePerception("general_recommendations", e.target.value)}
           onVoiceChange={(next) => updatePerception("general_recommendations", next)}
-          hint="Continuidad terapéutica, pautas generales o apoyos para la próxima etapa."
+          className="flex h-full flex-col justify-between"
           textareaClassName="text-xs"
         />
       </div>
@@ -229,11 +219,7 @@ export function StepEvolutiveClinical() {
         />
       )}
 
-      <GenerationModeSelector
-        value={generationMode}
-        onChange={setGenerationMode}
-        templateDescription="Arma el borrador localmente desde tus 3 referencias evolutivas y tus notas, sin enviar datos afuera."
-      />
+      <GenerationModeSelector value={generationMode} onChange={setGenerationMode} />
 
       <footer className="flex flex-wrap justify-between gap-3 pt-2">
         <Button variant="secondary" size="lg" onClick={handleBack}>

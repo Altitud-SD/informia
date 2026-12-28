@@ -167,7 +167,7 @@ export function StepGeneralInfo() {
                       onClick={() => handleSelectSavedClinic(clinic)}
                       className={`flex items-center justify-between gap-3 rounded-xl border-2 px-3.5 py-2.5 text-left transition ${
                         isSelected
-                          ? "border-brand-cta bg-brand-100 text-ink shadow-sm ring-2 ring-brand-primary/20"
+                          ? "border-brand-cta bg-brand-100 text-ink ring-2 ring-brand-primary/20"
                           : "border-line-subtle bg-surface text-ink-secondary hover:border-brand-soft-border hover:bg-brand-soft-bg/50"
                       }`}
                     >

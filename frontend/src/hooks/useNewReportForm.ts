@@ -7,6 +7,7 @@ import { patientsService } from "@/services/patientsService";
 import { reportsService } from "@/services/reportsService";
 import { getTodayIsoDate } from "@/utils/dateFormat";
 import { formatErrorMessage } from "@/utils/errorMessages";
+import { extractPatientDni, mergePatientDniIntoNotes } from "@/utils/patientDni";
 import { capitalizeFirstLetter, formatPersonNamePart } from "@/utils/textFormatting";
 import type { Gender, Patient, ReportType } from "@/types";
 
@@ -15,11 +16,13 @@ export function useNewReportForm({
   patients,
   patientDniById,
   onPatientCreated,
+  onPatientUpdated,
 }: {
   userId: string;
   patients: Patient[];
   patientDniById: Record<string, string>;
   onPatientCreated: (patient: Patient) => void;
+  onPatientUpdated?: (patient: Patient) => void;
 }) {
   const router = useRouter();
   const [reportType, setReportType] = useState<ReportType>("tests");
@@ -83,6 +86,7 @@ export function useNewReportForm({
           gender,
           school_name: formattedSchool || null,
           education_level: formattedEducation,
+          notes: mergePatientDniIntoNotes(null, cleanedDni),
         });
         patientId = createdPatient.id;
         educationSnapshot = createdPatient.education_level;
@@ -90,6 +94,16 @@ export function useNewReportForm({
       } else {
         const existingPatient = patients.find((patient) => patient.id === patientId);
         educationSnapshot = existingPatient?.education_level ?? "";
+        const storedDni =
+          extractPatientDni(existingPatient?.notes) || (patientDniById[patientId] ?? "");
+        if (cleanedDni && cleanedDni !== storedDni) {
+          const updatedPatient = await patientsService.updatePatientDni(
+            patientId,
+            cleanedDni,
+            existingPatient?.notes
+          );
+          onPatientUpdated?.(updatedPatient);
+        }
       }
 
       const reportId = await reportsService.createReport({

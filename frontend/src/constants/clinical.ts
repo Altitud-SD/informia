@@ -30,7 +30,7 @@ export const REFERRAL_OPTIONS = [
   "Fonoaudiología",
   "Terapia Ocupacional",
   "Psicología",
-  "Neurología Infantil / Adultos",
+  "Neurología",
   "Psiquiatría",
 ] as const;
 

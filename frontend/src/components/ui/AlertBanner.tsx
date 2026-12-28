@@ -1,8 +1,8 @@
 "use client";
 
-import { AlertCircle, CheckCircle2, Info, X } from "lucide-react";
+import { AlertCircle, AlertTriangle, CheckCircle2, Info, X } from "lucide-react";
 
-type AlertVariant = "error" | "success" | "info";
+type AlertVariant = "error" | "success" | "info" | "warning";
 
 const ALERT_STYLES: Record<AlertVariant, { container: string; Icon: typeof Info }> = {
   error: {
@@ -16,6 +16,10 @@ const ALERT_STYLES: Record<AlertVariant, { container: string; Icon: typeof Info 
   info: {
     container: "border-info-border bg-info-bg text-info-ink",
     Icon: Info,
+  },
+  warning: {
+    container: "border-warning-border bg-warning-bg text-warning-ink",
+    Icon: AlertTriangle,
   },
 };
 

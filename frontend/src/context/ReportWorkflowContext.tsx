@@ -4,10 +4,12 @@ import { createContext, useCallback, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { DEFAULT_CLINICAL_PERCEPTION } from "@/constants/clinical";
 import { useTestCatalog } from "@/hooks/useTestCatalog";
+import { patientsService } from "@/services/patientsService";
 import { reportsService } from "@/services/reportsService";
 import { formatErrorMessage } from "@/utils/errorMessages";
 import { triggerBrowserDownload } from "@/utils/fileDownload";
 import { saveGeneralClinic } from "@/utils/clinicDirectory";
+import { extractPatientDni } from "@/utils/patientDni";
 import { getIncludeSignatureDataPreference } from "@/utils/profilePreferences";
 import type {
   ClinicalPerception,
@@ -180,6 +182,12 @@ export function ReportWorkflowProvider({
         const clinicName = report.clinical_perception.clinic_name?.trim() ?? "";
         if (clinicName) {
           void saveGeneralClinic(clinicName, report.clinical_perception.clinic_address ?? "");
+        }
+        const currentDni = (report.clinical_perception.patient_dni ?? "").trim();
+        if (currentDni && currentDni !== extractPatientDni(patient.notes)) {
+          void patientsService
+            .updatePatientDni(patient.id, currentDni, patient.notes)
+            .catch(() => undefined);
         }
         if (showToast) {
           setFeedback({ variant: "success", text: "Cambios guardados." });

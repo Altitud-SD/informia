@@ -30,8 +30,10 @@ export function LoginForm({
     setEmail,
     password,
     setPassword,
-    fullName,
-    setFullName,
+    firstName,
+    setFirstName,
+    lastName,
+    setLastName,
     loading,
     feedback,
     switchMode,
@@ -61,15 +63,26 @@ export function LoginForm({
         )}
 
         {mode === "signup" && (
-          <TextField
-            label="Nombre profesional"
-            type="text"
-            required
-            autoComplete="name"
-            value={fullName}
-            onChange={(e) => setFullName(e.target.value)}
-            placeholder="Lic. Claudia Fontana"
-          />
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <TextField
+              label="Nombre"
+              type="text"
+              required
+              autoComplete="given-name"
+              value={firstName}
+              onChange={(e) => setFirstName(e.target.value)}
+              placeholder="Claudia"
+            />
+            <TextField
+              label="Apellido"
+              type="text"
+              required
+              autoComplete="family-name"
+              value={lastName}
+              onChange={(e) => setLastName(e.target.value)}
+              placeholder="Fontana"
+            />
+          </div>
         )}
 
         <TextField

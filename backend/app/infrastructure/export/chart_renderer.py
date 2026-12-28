@@ -17,9 +17,11 @@ def render_cognitive_profile_chart(
     values = [float(item["value"]) for item in chart_series]
 
     fig, ax = plt.subplots(figsize=(6.4, 2.8), dpi=200)
-    ax.axhspan(90, 109, color="#DEECEC", alpha=0.6)
-    ax.axhline(100, color="#94A3B8", linestyle="--", linewidth=0.8)
-    ax.plot(labels, values, marker="o", color="#468486", linewidth=2.2, markersize=6)
+    plt.rcParams["font.family"] = "sans-serif"
+    plt.rcParams["font.sans-serif"] = ["Arial", "DejaVu Sans"]
+    ax.axhspan(90, 109, color="#E5E7EB", alpha=0.6)
+    ax.axhline(100, color="#4B5563", linestyle="--", linewidth=0.8)
+    ax.plot(labels, values, marker="o", color="#000000", linewidth=2.0, markersize=5.5)
 
     for idx, val in enumerate(values):
         ax.annotate(
@@ -30,15 +32,18 @@ def render_cognitive_profile_chart(
             ha="center",
             fontsize=8.5,
             fontweight="bold",
-            color="#2E5658",
+            color="#000000",
         )
 
     ax.set_ylim(40, 160)
     ax.set_yticks(range(40, 161, 20))
-    ax.set_title(title, fontsize=10, fontweight="bold", color="#468486", pad=10)
-    ax.grid(axis="y", linestyle=":", alpha=0.5)
+    ax.set_title(title, fontsize=10, fontweight="bold", color="#000000", pad=10)
+    ax.grid(axis="y", linestyle=":", color="#9CA3AF", alpha=0.6)
+    ax.tick_params(colors="#000000")
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
+    ax.spines["left"].set_color("#000000")
+    ax.spines["bottom"].set_color("#000000")
     plt.xticks(fontsize=8.5)
     plt.yticks(fontsize=8)
     plt.tight_layout()

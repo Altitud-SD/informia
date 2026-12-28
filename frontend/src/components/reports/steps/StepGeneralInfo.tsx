@@ -128,14 +128,29 @@ export function StepGeneralInfo() {
             onChange={(e) => updatePerception("patient_dni", e.target.value)}
           />
           {isEvolutive && (
-            <TextField
-              label="Diagnóstico y códigos"
-              type="text"
-              value={diagnosisAndCodes}
-              onChange={(e) => handleDiagnosisAndCodesChange(e.target.value)}
-              placeholder="Ej. TDAH (CIE-11: 6A05.0 / DSM-5: 314.00)"
-              className="sm:col-span-2"
-            />
+            <div className="space-y-2 sm:col-span-2">
+              <TextField
+                label="Diagnóstico y códigos"
+                type="text"
+                value={diagnosisAndCodes}
+                onChange={(e) => handleDiagnosisAndCodesChange(e.target.value)}
+                placeholder="Ej. TDAH (CIE-11: 6A05.0 / DSM-5: 314.00)"
+              />
+              <label className="inline-flex min-h-[28px] cursor-pointer items-center gap-2 text-xs font-semibold text-ink-secondary">
+                <input
+                  type="checkbox"
+                  checked={report.clinical_perception.diagnosis_mode === "presumptive"}
+                  onChange={(e) =>
+                    updatePerception(
+                      "diagnosis_mode",
+                      e.target.checked ? "presumptive" : "confirmed"
+                    )
+                  }
+                  className="h-4 w-4 accent-brand-primary"
+                />
+                <span>Diagnóstico presuntivo</span>
+              </label>
+            </div>
           )}
         </div>
 
@@ -167,7 +182,7 @@ export function StepGeneralInfo() {
                       onClick={() => handleSelectSavedClinic(clinic)}
                       className={`flex items-center justify-between gap-3 rounded-xl border-2 px-3.5 py-2.5 text-left transition ${
                         isSelected
-                          ? "border-brand-cta bg-brand-100 text-ink ring-2 ring-brand-primary/20"
+                          ? "border-brand-cta bg-surface text-ink"
                           : "border-line-subtle bg-surface text-ink-secondary hover:border-brand-soft-border hover:bg-brand-soft-bg/50"
                       }`}
                     >

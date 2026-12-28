@@ -168,6 +168,7 @@ class ClinicalPerception:
     school_articulation: str = ""
     family_notifications: str = ""
     general_recommendations: str = ""
+    custom_header_html: str = ""
 
     def has_meaningful_content(self) -> bool:
         return bool(

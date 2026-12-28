@@ -197,11 +197,45 @@ class GenerateReportUseCase:
         self._ai_generator = ai_generator
         self._event_bus = event_bus
 
+    @staticmethod
+    def _apply_anonymized_overrides(
+        safe_payload: dict[str, Any],
+        overrides: dict[str, str] | None,
+        anonymizer: AnonymizationSession,
+    ) -> None:
+        if not overrides:
+            return
+        top_level_fields = ("reason_for_consultation", "attitude_during_eval")
+        for field in top_level_fields:
+            if field in overrides:
+                safe_payload[field] = anonymizer.mask_text(overrides[field])
+
+        mirada = safe_payload.get("mirada_clinica")
+        if not isinstance(mirada, dict):
+            return
+        mirada_mapping = {
+            "clinical_hypotheses": "hypotheses",
+            "key_family_notes": "key_family_notes",
+            "key_school_notes": "key_school_notes",
+            "evaluation_period": "evaluation_period",
+            "target_period": "target_period",
+            "current_situation": "current_situation",
+            "progress_and_work_done": "progress_and_work_done",
+            "next_stage_objectives": "next_stage_objectives",
+            "school_articulation": "school_articulation",
+            "family_notifications": "family_notifications",
+            "general_recommendations": "general_recommendations",
+        }
+        for override_key, mirada_key in mirada_mapping.items():
+            if override_key in overrides:
+                mirada[mirada_key] = anonymizer.mask_text(overrides[override_key])
+
     def execute(
         self,
         user: AuthenticatedUser,
         report_id: str,
         mode: GenerationMode = GenerationMode.AI_ASSISTED,
+        anonymized_overrides: dict[str, str] | None = None,
     ) -> GenerateReportResult:
         normalized_id = _validate_uuid(report_id, ErrorCode.INVALID_REPORT_ID, "informe")
         ctx = self._reports_repo.load_generation_context(user, normalized_id)
@@ -241,6 +275,7 @@ class GenerateReportUseCase:
                 templates_by_code=templates_by_code,
                 age_str=age_str,
             )
+            self._apply_anonymized_overrides(safe_payload, anonymized_overrides, anonymizer)
             safe_examples = [anonymizer.mask_text(ex) for ex in ctx.style_examples[:3]]
 
             generated_masked = self._ai_generator.generate_full_report(

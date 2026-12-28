@@ -15,7 +15,7 @@ export function WorkspaceLayout({
     <section className="space-y-6">
       {header}
       {navigation}
-      {alert}
+      {alert && <div className="no-print sticky top-16 z-20">{alert}</div>}
       <div>{children}</div>
     </section>
   );

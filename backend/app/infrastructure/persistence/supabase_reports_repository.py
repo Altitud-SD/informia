@@ -121,6 +121,7 @@ def _map_clinical_perception(raw: dict[str, Any] | None) -> ClinicalPerception:
         school_articulation=str(data.get("school_articulation") or ""),
         family_notifications=str(data.get("family_notifications") or ""),
         general_recommendations=str(data.get("general_recommendations") or ""),
+        custom_header_html=str(data.get("custom_header_html") or ""),
     )
 
 

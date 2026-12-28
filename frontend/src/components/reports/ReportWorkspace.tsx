@@ -44,6 +44,7 @@ function ReportWorkspaceContent() {
             variant={feedback.variant}
             message={feedback.text}
             onDismiss={clearFeedback}
+            className="border-2 py-3 font-semibold shadow-md"
           />
         ) : undefined
       }

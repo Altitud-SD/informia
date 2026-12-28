@@ -10,7 +10,7 @@ const ALERT_STYLES: Record<AlertVariant, { container: string; Icon: typeof Info 
     Icon: AlertCircle,
   },
   success: {
-    container: "border-success-border bg-success-bg text-success-ink",
+    container: "border-success-ink bg-surface text-success-ink",
     Icon: CheckCircle2,
   },
   info: {

@@ -12,3 +12,16 @@ export function capitalizeFirstLetter(value: string): string {
     return `${spaces}${char.toLocaleUpperCase("es-AR")}`;
   });
 }
+
+export function splitFullName(fullName: string): { firstName: string; lastName: string } {
+  const cleaned = fullName.trim().replace(/\s+/g, " ");
+  if (!cleaned) return { firstName: "", lastName: "" };
+  const lastSpaceIndex = cleaned.lastIndexOf(" ");
+  if (lastSpaceIndex === -1) {
+    return { firstName: cleaned, lastName: "" };
+  }
+  return {
+    firstName: cleaned.slice(0, lastSpaceIndex),
+    lastName: cleaned.slice(lastSpaceIndex + 1),
+  };
+}

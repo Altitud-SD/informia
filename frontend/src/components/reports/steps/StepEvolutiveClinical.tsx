@@ -89,8 +89,8 @@ export function StepEvolutiveClinical() {
       </header>
 
       <AlertBanner
-        variant="warning"
-        message="Evitá incluir datos personales. Usá roles genéricos o iniciales."
+        variant="info"
+        message="Evitá incluir datos personales (usá roles genéricos o iniciales)."
       />
 
       <div className="grid gap-4 sm:grid-cols-2">
@@ -251,7 +251,7 @@ export function StepEvolutiveClinical() {
         <PrivacyPreviewModal
           preview={anonymizedPreview}
           generating={generating}
-          onConfirm={() => void generateWithAI("ai_assisted")}
+          onConfirm={(overrides) => void generateWithAI("ai_assisted", overrides)}
           onCancel={clearAnonymizedPreview}
         />
       )}

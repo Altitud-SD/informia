@@ -25,22 +25,23 @@ export default async function ReportDetailPage({
     redirect("/login");
   }
 
-  const { data: report } = await supabase
-    .from("reports")
-    .select("*, patients(*)")
-    .eq("id", id)
-    .maybeSingle();
+  const [{ data: report }, { data: testResults }] = await Promise.all([
+    supabase
+      .from("reports")
+      .select("*, patients(*)")
+      .eq("id", id)
+      .maybeSingle(),
+    supabase
+      .from("report_test_results")
+      .select("*")
+      .eq("report_id", id)
+      .order("display_order")
+      .order("created_at"),
+  ]);
 
   if (!report) {
     notFound();
   }
-
-  const { data: testResults } = await supabase
-    .from("report_test_results")
-    .select("*")
-    .eq("report_id", id)
-    .order("display_order")
-    .order("created_at");
 
   return (
     <AppShellLayout userEmail={user.email} paddingYClass="py-6">

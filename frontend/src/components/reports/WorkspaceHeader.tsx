@@ -1,13 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowLeft, Download, Save } from "lucide-react";
+import { ArrowLeft, Save } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { useReportWorkspace } from "@/hooks/useReportWorkspace";
 
 export function WorkspaceHeader() {
-  const { patient, report, saving, exporting, saveAll, exportDocx } = useReportWorkspace();
+  const { patient, report, saving, saveAll } = useReportWorkspace();
 
   return (
     <header className="no-print flex flex-col justify-between gap-4 rounded-xl border border-line-subtle bg-surface p-4 shadow-sm sm:flex-row sm:items-center">
@@ -34,16 +34,6 @@ export function WorkspaceHeader() {
         >
           {saving ? "Guardando..." : "Guardar borrador"}
         </Button>
-
-        {(report.generated_sections?.length ?? 0) > 0 && (
-          <Button
-            onClick={() => void exportDocx()}
-            loading={exporting}
-            icon={<Download className="h-4 w-4" aria-hidden="true" />}
-          >
-            {exporting ? "Exportando..." : "Descargar Word (.docx)"}
-          </Button>
-        )}
       </div>
     </header>
   );

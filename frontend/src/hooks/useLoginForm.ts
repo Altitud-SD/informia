@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { authService } from "@/services/authService";
 import { formatErrorMessage } from "@/utils/errorMessages";
+import { formatPersonNamePart } from "@/utils/textFormatting";
 import type { AuthFeedback, LoginMode } from "@/types";
 
 interface UseLoginFormOptions {
@@ -19,9 +20,18 @@ export function useLoginForm({
   const [mode, setMode] = useState<LoginMode>(initialMode);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [fullName, setFullName] = useState("");
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
   const [loading, setLoading] = useState(false);
   const [feedback, setFeedback] = useState<AuthFeedback | null>(initialFeedback);
+
+  function updateFirstName(value: string) {
+    setFirstName(formatPersonNamePart(value));
+  }
+
+  function updateLastName(value: string) {
+    setLastName(formatPersonNamePart(value));
+  }
 
   function switchMode(nextMode: LoginMode) {
     setMode(nextMode);
@@ -59,10 +69,17 @@ export function useLoginForm({
         return;
       }
 
+      const fullName = [
+        formatPersonNamePart(firstName).trim(),
+        formatPersonNamePart(lastName).trim(),
+      ]
+        .filter(Boolean)
+        .join(" ");
+
       const outcome = await authService.signUpWithEmail({
         email: trimmedEmail,
         password,
-        fullName: fullName.trim(),
+        fullName,
         redirectTo: `${window.location.origin}/auth/callback`,
       });
       if (outcome.hasActiveSession) {
@@ -95,8 +112,10 @@ export function useLoginForm({
     setEmail,
     password,
     setPassword,
-    fullName,
-    setFullName,
+    firstName,
+    setFirstName: updateFirstName,
+    lastName,
+    setLastName: updateLastName,
     loading,
     feedback,
     switchMode,

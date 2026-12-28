@@ -177,9 +177,10 @@ class GeminiReportGenerator(ReportGeneratorPort):
             prompt = "\n".join([
                 "Redactá un informe evolutivo psicopedagógico breve, conciso y clínicamente preciso a partir de los datos verificados del caso.",
                 "NO inventes pruebas estandarizadas ni puntajes numéricos si `tests_administrados` está vacío.",
+                "NO repitas el título de la sección ni el título principal 'Informe Evolutivo' dentro del campo `content`.",
                 "",
                 "ESTRUCTURA ESPERADA DE SECCIONES (en orden):",
-                "1. `informe_evolutivo`: Síntesis diagnóstica/encuadre clínico (integrando Dx si figura en `mirada_clinica`) y situación clínica/pedagógica actual del paciente en consultorio.",
+                "1. `informe_evolutivo` (título sugerido: 'Situación clínica y evolutiva', sin repetir 'Informe Evolutivo'): Síntesis diagnóstica/encuadre clínico (integrando Dx si figura en `mirada_clinica`) y situación clínica/pedagógica actual del paciente en consultorio.",
                 "2. `avances_y_plan_trabajado`: Avances observados y plan de tratamiento abordado durante el período evaluado (`evaluation_period`).",
                 "3. `objetivos_proxima_etapa`: Objetivos terapéuticos concretos y acotados para la próxima etapa o ciclo lectivo (`target_period`), ordenados por áreas si corresponde.",
                 "4. `articulacion_y_notificacion`: Intercambio/articulación realizada con la escuela o instituciones y devoluciones o notificaciones comunicadas a los padres/familia.",
@@ -192,6 +193,7 @@ class GeminiReportGenerator(ReportGeneratorPort):
         else:
             prompt = "\n".join([
                 "Redactá un informe psicopedagógico completo y bien estructurado a partir de los siguientes datos verificados del caso.",
+                "NO repitas el título de la sección ni el título principal del informe dentro del campo `content`.",
                 "",
                 "ESTRUCTURA ESPERADA DE SECCIONES (en orden):",
                 "1. `motivo_consulta`: Motivo de consulta y síntesis de antecedentes / entrevista inicial.",

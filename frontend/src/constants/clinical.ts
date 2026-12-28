@@ -23,6 +23,7 @@ export const DEFAULT_CLINICAL_PERCEPTION: ClinicalPerception = {
   school_articulation: "",
   family_notifications: "",
   general_recommendations: "",
+  custom_header_html: "",
 };
 
 export const REFERRAL_OPTIONS = [
@@ -30,7 +31,7 @@ export const REFERRAL_OPTIONS = [
   "Fonoaudiología",
   "Terapia Ocupacional",
   "Psicología",
-  "Neurología Infantil / Adultos",
+  "Neurología",
   "Psiquiatría",
 ] as const;
 
@@ -50,11 +51,11 @@ export const REPORT_STATUS_OPTIONS: ReadonlyArray<{ value: ReportStatus; label: 
 export const REPORT_STATUS_BADGE: Record<ReportStatus, { label: string; classes: string }> = {
   draft: {
     label: "Borrador",
-    classes: "bg-surface-subtle text-ink-secondary border border-line-subtle",
+    classes: "bg-warning-bg text-warning-ink border border-warning-border",
   },
   review: {
     label: "En revisión",
-    classes: "bg-warning-bg text-warning-ink border border-warning-border",
+    classes: "bg-sky-50 text-sky-800 border border-sky-200",
   },
   final: {
     label: "Finalizado",
@@ -73,7 +74,7 @@ export const WORKSPACE_STEPS: ReadonlyArray<{ id: ReportWorkflowStep; label: str
 ];
 
 export const EVOLUTIVE_WORKSPACE_STEPS: ReadonlyArray<{ id: ReportWorkflowStep; label: string }> = [
-  { id: 1, label: "1. Datos y Encuadre" },
+  { id: 1, label: "1. Datos" },
   { id: 2, label: "2. Evolución y Objetivos" },
   { id: 3, label: "3. Informe Final" },
 ];

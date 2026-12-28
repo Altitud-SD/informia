@@ -1,18 +1,75 @@
 "use client";
 
+import { useEffect, useId, useState } from "react";
 import { AlertBanner } from "@/components/ui/AlertBanner";
 import { Button } from "@/components/ui/Button";
 import { ModalDialog } from "@/components/ui/ModalDialog";
-import type { PreviewAnonymizedResponse } from "@/types";
+import type { AnonymizedOverrides, PreviewAnonymizedResponse } from "@/types";
 
-function PreviewField({ label, value }: { label: string; value: string }) {
-  if (!value.trim()) return null;
+type EditablePreviewKey = keyof AnonymizedOverrides;
+
+interface PreviewFieldConfig {
+  key: EditablePreviewKey;
+  label: string;
+  rows?: number;
+}
+
+const EVOLUTIVE_PREVIEW_FIELDS: ReadonlyArray<PreviewFieldConfig> = [
+  { key: "current_situation", label: "Situación actual", rows: 3 },
+  { key: "progress_and_work_done", label: "Avances y plan trabajado", rows: 4 },
+  { key: "next_stage_objectives", label: "Objetivos próxima etapa", rows: 4 },
+  { key: "school_articulation", label: "Articulación y orientación a escuelas / instituciones", rows: 3 },
+  { key: "family_notifications", label: "Notificaciones y devolución a padres / familia", rows: 3 },
+  { key: "key_school_notes", label: "Orientaciones a la escuela", rows: 3 },
+  { key: "general_recommendations", label: "Orientaciones y recomendaciones generales", rows: 3 },
+];
+
+const TESTS_PREVIEW_FIELDS: ReadonlyArray<PreviewFieldConfig> = [
+  { key: "reason_for_consultation", label: "Motivo de consulta y anamnesis", rows: 4 },
+  { key: "attitude_during_eval", label: "Actitud y conducta", rows: 3 },
+  { key: "clinical_hypotheses", label: "Hipótesis clínica", rows: 4 },
+  { key: "key_family_notes", label: "Notas para familia", rows: 3 },
+  { key: "key_school_notes", label: "Notas para escuela", rows: 3 },
+];
+
+function buildInitialDraft(
+  preview: PreviewAnonymizedResponse,
+  fieldConfigs: ReadonlyArray<PreviewFieldConfig>
+): AnonymizedOverrides {
+  const initial: AnonymizedOverrides = {};
+  for (const { key } of fieldConfigs) {
+    initial[key] = preview[key] ?? "";
+  }
+  return initial;
+}
+
+function EditablePreviewField({
+  label,
+  value,
+  rows = 3,
+  onChange,
+}: {
+  label: string;
+  value: string;
+  rows?: number;
+  onChange: (nextValue: string) => void;
+}) {
+  const fieldId = useId();
   return (
     <div className="space-y-1">
-      <h3 className="text-xs font-bold uppercase tracking-wide text-ink-muted">{label}</h3>
-      <p className="whitespace-pre-wrap rounded-lg border border-line-subtle bg-surface-hover p-3 text-xs leading-relaxed text-ink">
-        {value}
-      </p>
+      <label
+        htmlFor={fieldId}
+        className="block text-xs font-bold uppercase tracking-wide text-ink-muted"
+      >
+        {label}
+      </label>
+      <textarea
+        id={fieldId}
+        rows={rows}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className="w-full rounded-lg border border-line bg-surface px-3 py-2 text-xs leading-relaxed text-ink transition focus:border-brand-600 focus-visible:ring-2 focus-visible:ring-focus-ring"
+      />
     </div>
   );
 }
@@ -25,53 +82,61 @@ export function PrivacyPreviewModal({
 }: {
   preview: PreviewAnonymizedResponse;
   generating: boolean;
-  onConfirm: () => void;
+  onConfirm: (overrides: AnonymizedOverrides) => void;
   onCancel: () => void;
 }) {
   const isEvolutive = preview.report_type === "evolutive";
-  const summaryMessage = isEvolutive
-    ? `Informe evolutivo con edad (${preview.age_at_evaluation || "sin calcular"}) y ${preview.style_examples_count} modelo(s) evolutivo(s). Si notás algún nombre de un familiar o tercero que quieras reemplazar por iniciales o rol, volvé a editar antes de confirmar.`
-    : `Se incluyen ${preview.tests_count} test(s), edad (${preview.age_at_evaluation || "sin calcular"}) y ${preview.style_examples_count} modelo(s) de estilo. Si notás algún nombre de un familiar o tercero que quieras reemplazar por iniciales o rol, volvé a editar antes de confirmar.`;
+  const fieldConfigs = isEvolutive ? EVOLUTIVE_PREVIEW_FIELDS : TESTS_PREVIEW_FIELDS;
+  const [draft, setDraft] = useState<AnonymizedOverrides>(() =>
+    buildInitialDraft(preview, fieldConfigs)
+  );
+
+  useEffect(() => {
+    setDraft(buildInitialDraft(preview, fieldConfigs));
+  }, [preview, fieldConfigs]);
+
+  const visibleFields = fieldConfigs.filter(({ key }) => (preview[key] ?? "").trim().length > 0);
+
+  function updateField(key: EditablePreviewKey, nextValue: string) {
+    setDraft((prev) => ({ ...prev, [key]: nextValue }));
+  }
 
   return (
     <ModalDialog
       title="Revisar información antes de redactar"
-      subtitle="Este es el contenido exacto que se enviará para redactar (sin nombres, DNI ni escuelas)."
+      subtitle="Este es el contenido exacto que se enviará a la IA. Podés editarlo y quitar datos sensibles antes de confirmar."
       onClose={onCancel}
       maxWidthClass="max-w-2xl"
     >
       <div className="space-y-4">
-        <AlertBanner variant="info" message={summaryMessage} />
+        <AlertBanner
+          variant="info"
+          message="Revisá y editá acá cualquier dato sensible antes de enviarlo a la IA."
+        />
 
-        <div className="max-h-72 space-y-3 overflow-y-auto pr-1">
-          {isEvolutive ? (
-            <>
-              <PreviewField label="Período evaluado" value={preview.evaluation_period ?? ""} />
-              <PreviewField label="Próxima etapa objetivo" value={preview.target_period ?? ""} />
-              <PreviewField label="Situación actual" value={preview.current_situation ?? ""} />
-              <PreviewField label="Avances y plan trabajado" value={preview.progress_and_work_done ?? ""} />
-              <PreviewField label="Objetivos próxima etapa" value={preview.next_stage_objectives ?? ""} />
-              <PreviewField label="Articulación escolar" value={preview.school_articulation ?? ""} />
-              <PreviewField label="Notificación a padres" value={preview.family_notifications ?? ""} />
-              <PreviewField label="Orientaciones a la escuela" value={preview.key_school_notes} />
-              <PreviewField label="Recomendaciones generales" value={preview.general_recommendations ?? ""} />
-            </>
+        <div className="max-h-80 space-y-3 overflow-y-auto pr-1">
+          {visibleFields.length > 0 ? (
+            visibleFields.map(({ key, label, rows }) => (
+              <EditablePreviewField
+                key={key}
+                label={label}
+                rows={rows}
+                value={draft[key] ?? ""}
+                onChange={(nextValue) => updateField(key, nextValue)}
+              />
+            ))
           ) : (
-            <>
-              <PreviewField label="Motivo de consulta y anamnesis" value={preview.reason_for_consultation} />
-              <PreviewField label="Actitud y conducta" value={preview.attitude_during_eval} />
-              <PreviewField label="Hipótesis clínica" value={preview.clinical_hypotheses} />
-              <PreviewField label="Notas para familia" value={preview.key_family_notes} />
-              <PreviewField label="Notas para escuela" value={preview.key_school_notes} />
-            </>
+            <p className="rounded-lg border border-line-subtle bg-surface-hover p-3 text-xs text-ink-muted">
+              No hay notas de texto cargadas para revisar. Podés confirmar para generar el borrador.
+            </p>
           )}
         </div>
 
         <footer className="flex flex-wrap justify-end gap-2 pt-2">
           <Button variant="secondary" onClick={onCancel} disabled={generating}>
-            Volver a editar
+            Volver atrás
           </Button>
-          <Button onClick={onConfirm} loading={generating}>
+          <Button onClick={() => onConfirm(draft)} loading={generating}>
             {generating ? "Redactando..." : "Confirmar y generar borrador"}
           </Button>
         </footer>

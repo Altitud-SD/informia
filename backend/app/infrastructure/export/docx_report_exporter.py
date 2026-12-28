@@ -1,3 +1,5 @@
+import re
+import unicodedata
 from io import BytesIO
 from typing import Any
 
@@ -6,18 +8,46 @@ from docx.enum.table import WD_TABLE_ALIGNMENT
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
-from docx.shared import Inches, Pt, RGBColor
+from docx.shared import Inches, Pt
 
 from app.domain.exceptions import ErrorCode, ExternalDependencyError
-from app.domain.models import ReportAggregate, ReportType, TestResult, TestTemplate
+from app.domain.models import DiagnosisMode, ReportAggregate, ReportType, TestResult, TestTemplate
 from app.domain.ports import DocumentExporterPort
 from app.infrastructure.export.chart_renderer import render_cognitive_profile_chart
+from app.infrastructure.export.docx_formatting import (
+    HEADER_HEX,
+    apply_run_style,
+    apply_style_arial_black,
+    normalize_image_bytes,
+)
+from app.infrastructure.export.header_html_renderer import render_custom_header_html
 from app.infrastructure.logging import get_logger
 
-PRIMARY_COLOR = RGBColor(0x46, 0x84, 0x86)
-TEXT_COLOR = RGBColor(0x1F, 0x29, 0x37)
-MUTED_COLOR = RGBColor(0x6B, 0x72, 0x80)
-HEADER_HEX = "468486"
+
+def _normalize_heading(text: str) -> str:
+    stripped = unicodedata.normalize("NFKD", text or "")
+    no_accents = "".join(ch for ch in stripped if not unicodedata.combining(ch))
+    cleaned = re.sub(r"^[#*\-\d.\s]+", "", no_accents)
+    cleaned = re.sub(r"[:.*#\s]+$", "", cleaned)
+    return re.sub(r"\s+", " ", cleaned).strip().lower()
+
+
+def _strip_duplicate_leading_title(
+    text: str,
+    forbidden_titles: tuple[str, ...],
+) -> str:
+    normalized_forbidden = {_normalize_heading(t) for t in forbidden_titles if t and t.strip()}
+    lines = text.splitlines()
+    while lines and not lines[0].strip():
+        lines.pop(0)
+    if lines and _normalize_heading(lines[0]) in normalized_forbidden:
+        lines.pop(0)
+    return "\n".join(lines)
+
+
+def _normalize_signature_image(signature_bytes: bytes):
+    stream, _, _ = normalize_image_bytes(signature_bytes)
+    return stream
 
 
 def _set_cell_shading(cell, fill_hex: str) -> None:
@@ -42,8 +72,14 @@ def _resolve_table_columns(sample_row: dict[str, Any], variant: str | None) -> t
     return ["Índice / Subprueba", "Puntaje", "Nivel / Categoría"], ["label", "score", "category"]
 
 
-def _add_formatted_paragraphs(doc: Document, text: str) -> None:
-    for raw_line in text.splitlines():
+def _add_formatted_paragraphs(
+    doc: Document,
+    text: str,
+    *,
+    forbidden_titles: tuple[str, ...] = (),
+) -> None:
+    effective_text = _strip_duplicate_leading_title(text, forbidden_titles) if forbidden_titles else text
+    for raw_line in effective_text.splitlines():
         line = raw_line.strip()
         if not line:
             continue
@@ -59,10 +95,7 @@ def _add_formatted_paragraphs(doc: Document, text: str) -> None:
             if not part:
                 continue
             run = paragraph.add_run(part)
-            run.bold = idx % 2 == 1
-            run.font.name = "Calibri"
-            run.font.size = Pt(10.5)
-            run.font.color.rgb = TEXT_COLOR
+            apply_run_style(run, 10.5, bold=(idx % 2 == 1))
 
 
 def _add_test_table(doc: Document, test_result: TestResult, template_name: str) -> None:
@@ -77,10 +110,7 @@ def _add_test_table(doc: Document, test_result: TestResult, template_name: str) 
     heading.paragraph_format.space_before = Pt(6)
     heading.paragraph_format.space_after = Pt(3)
     heading_run = heading.add_run(heading_text)
-    heading_run.bold = True
-    heading_run.font.name = "Calibri"
-    heading_run.font.size = Pt(10.5)
-    heading_run.font.color.rgb = PRIMARY_COLOR
+    apply_run_style(heading_run, 10.5, bold=True)
 
     headers, col_keys = _resolve_table_columns(analysis.rows[0], test_result.variant)
     table = doc.add_table(rows=1, cols=len(headers))
@@ -93,10 +123,7 @@ def _add_test_table(doc: Document, test_result: TestResult, template_name: str) 
         p = cell.paragraphs[0]
         p.paragraph_format.space_after = Pt(2)
         run = p.add_run(header_title)
-        run.bold = True
-        run.font.name = "Calibri"
-        run.font.size = Pt(9.5)
-        run.font.color.rgb = RGBColor(0xFF, 0xFF, 0xFF)
+        apply_run_style(run, 9.5, bold=True)
 
     for row_idx, item in enumerate(analysis.rows):
         row_cells = table.add_row().cells
@@ -107,9 +134,7 @@ def _add_test_table(doc: Document, test_result: TestResult, template_name: str) 
             p = cell.paragraphs[0]
             p.paragraph_format.space_after = Pt(2)
             run = p.add_run(str(item.get(key, "—")))
-            run.font.name = "Calibri"
-            run.font.size = Pt(9.5)
-            run.font.color.rgb = TEXT_COLOR
+            apply_run_style(run, 9.5)
 
     chart_buffer = render_cognitive_profile_chart(
         analysis.chart_series,
@@ -152,39 +177,42 @@ class DocxReportExporter(DocumentExporterPort):
         signature_bytes: bytes | None,
     ) -> BytesIO:
         doc = Document()
+        apply_style_arial_black(doc.styles["Normal"])
+        if "List Bullet" in doc.styles:
+            apply_style_arial_black(doc.styles["List Bullet"])
         for section in doc.sections:
             section.top_margin = Inches(0.8)
             section.bottom_margin = Inches(0.8)
             section.left_margin = Inches(0.9)
             section.right_margin = Inches(0.9)
+            section.header_distance = Inches(0.35)
 
-        header_lines = aggregate.display_clinic_header_lines()
-        if header_lines:
-            header_p = doc.add_paragraph()
-            header_p.alignment = WD_ALIGN_PARAGRAPH.RIGHT
-            header_p.paragraph_format.space_after = Pt(12)
-            for line in header_lines:
-                run = header_p.add_run(line + "\n")
-                run.font.name = "Calibri"
-                run.font.size = Pt(9.5)
-                run.font.color.rgb = PRIMARY_COLOR
+        custom_header_html = aggregate.report.clinical_perception.custom_header_html.strip()
+        if custom_header_html:
+            render_custom_header_html(doc.sections[0].header, custom_header_html)
+        else:
+            header_lines = aggregate.display_clinic_header_lines()
+            if header_lines:
+                header_p = doc.add_paragraph()
+                header_p.alignment = WD_ALIGN_PARAGRAPH.RIGHT
+                header_p.paragraph_format.space_after = Pt(12)
+                for line in header_lines:
+                    run = header_p.add_run(line + "\n")
+                    apply_run_style(run, 9.5)
 
         is_evolutive = aggregate.report.clinical_perception.report_type == ReportType.EVOLUTIVE
         default_title = (
-            "INFORME EVOLUTIVO - ÁREA PSICOPEDAGOGÍA"
+            "INFORME EVOLUTIVO"
             if is_evolutive
             else "INFORME PSICOPEDAGÓGICO"
         )
+        effective_doc_title = aggregate.report.report_title.strip() or default_title
 
         title_p = doc.add_paragraph()
         title_p.alignment = WD_ALIGN_PARAGRAPH.CENTER
         title_p.paragraph_format.space_after = Pt(14)
-        title_run = title_p.add_run(aggregate.report.report_title or default_title)
-        title_run.bold = True
-        title_run.underline = True
-        title_run.font.name = "Calibri"
-        title_run.font.size = Pt(13)
-        title_run.font.color.rgb = PRIMARY_COLOR
+        title_run = title_p.add_run(effective_doc_title)
+        apply_run_style(title_run, 13, bold=True, underline=True)
 
         if is_evolutive:
             self._render_evolutive_header_blocks(doc, aggregate)
@@ -196,21 +224,20 @@ class DocxReportExporter(DocumentExporterPort):
             tests_by_code.setdefault(tr.template_code, []).append(tr)
 
         rendered_codes: set[str] = set()
+        seen_section_titles: set[str] = {_normalize_heading(effective_doc_title)}
         for sec in aggregate.report.generated_sections:
             sec_title = sec.title.strip()
             sec_content = sec.content.strip()
             linked_code = sec.linked_test_code
 
-            if sec_title:
+            norm_title = _normalize_heading(sec_title)
+            if sec_title and norm_title not in seen_section_titles:
+                seen_section_titles.add(norm_title)
                 sp = doc.add_paragraph()
                 sp.paragraph_format.space_before = Pt(12)
                 sp.paragraph_format.space_after = Pt(4)
                 sr = sp.add_run(sec_title.upper())
-                sr.bold = True
-                sr.underline = True
-                sr.font.name = "Calibri"
-                sr.font.size = Pt(11)
-                sr.font.color.rgb = PRIMARY_COLOR
+                apply_run_style(sr, 11, bold=True, underline=True)
 
             if linked_code and linked_code in tests_by_code and linked_code not in rendered_codes:
                 rendered_codes.add(linked_code)
@@ -220,14 +247,19 @@ class DocxReportExporter(DocumentExporterPort):
                     _add_test_table(doc, tr, tpl_name)
 
             if sec_content:
-                _add_formatted_paragraphs(doc, sec_content)
+                _add_formatted_paragraphs(
+                    doc,
+                    sec_content,
+                    forbidden_titles=(sec_title, effective_doc_title),
+                )
 
         sig_p = doc.add_paragraph()
         sig_p.alignment = WD_ALIGN_PARAGRAPH.RIGHT
         sig_p.paragraph_format.space_before = Pt(24)
         if signature_bytes:
             try:
-                sig_p.add_run().add_picture(BytesIO(signature_bytes), width=Inches(1.6))
+                normalized_sig = _normalize_signature_image(signature_bytes)
+                sig_p.add_run().add_picture(normalized_sig, width=Inches(1.6))
                 sig_p.add_run("\n")
             except Exception as exc:
                 self._logger.warning(
@@ -236,9 +268,7 @@ class DocxReportExporter(DocumentExporterPort):
                 )
         for line in aggregate.profile.display_signature_lines():
             sr = sig_p.add_run(line + "\n")
-            sr.font.name = "Calibri"
-            sr.font.size = Pt(9.5)
-            sr.font.color.rgb = MUTED_COLOR
+            apply_run_style(sr, 9.5)
 
         output = BytesIO()
         doc.save(output)
@@ -250,11 +280,7 @@ class DocxReportExporter(DocumentExporterPort):
         p.paragraph_format.space_before = Pt(10)
         p.paragraph_format.space_after = Pt(3)
         run = p.add_run(heading)
-        run.bold = True
-        run.underline = True
-        run.font.name = "Calibri"
-        run.font.size = Pt(11)
-        run.font.color.rgb = PRIMARY_COLOR
+        apply_run_style(run, 11, bold=True, underline=True)
 
     def _add_meta_rows(self, doc: Document, meta_fields: tuple[tuple[str, str], ...]) -> None:
         for label, value in meta_fields:
@@ -263,12 +289,9 @@ class DocxReportExporter(DocumentExporterPort):
             p = doc.add_paragraph()
             p.paragraph_format.space_after = Pt(2)
             r_lbl = p.add_run(f"{label}: ")
-            r_lbl.bold = True
-            r_lbl.font.name = "Calibri"
-            r_lbl.font.size = Pt(10)
+            apply_run_style(r_lbl, 10, bold=True)
             r_val = p.add_run(value)
-            r_val.font.name = "Calibri"
-            r_val.font.size = Pt(10)
+            apply_run_style(r_val, 10)
 
     def _render_evolutive_header_blocks(self, doc: Document, aggregate: ReportAggregate) -> None:
         perception = aggregate.report.clinical_perception
@@ -281,6 +304,11 @@ class DocxReportExporter(DocumentExporterPort):
             if part and part.strip()
         ]
         dx_value = " — ".join(dx_parts)
+        dx_row_label = (
+            "Dx presuntivo"
+            if perception.diagnosis_mode == DiagnosisMode.PRESUMPTIVE
+            else "Dx"
+        )
 
         self._add_sub_heading(doc, "I.- DATOS IDENTIFICATORIOS DEL PACIENTE")
         patient_fields = (
@@ -290,7 +318,7 @@ class DocxReportExporter(DocumentExporterPort):
             ("DNI", perception.patient_dni.strip()),
             ("Escolaridad", aggregate.effective_education_level()),
             ("Institución", aggregate.patient.school_name),
-            ("Dx", dx_value),
+            (dx_row_label, dx_value),
             ("Período evaluado", perception.evaluation_period.strip()),
             ("Fecha de emisión", aggregate.report.evaluation_date.isoformat()),
         )
@@ -334,5 +362,4 @@ class DocxReportExporter(DocumentExporterPort):
                 bullet_p = doc.add_paragraph(style="List Bullet")
                 bullet_p.paragraph_format.space_after = Pt(2)
                 bullet_r = bullet_p.add_run(name)
-                bullet_r.font.name = "Calibri"
-                bullet_r.font.size = Pt(10)
+                apply_run_style(bullet_r, 10)

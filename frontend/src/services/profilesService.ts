@@ -34,11 +34,15 @@ export const profilesService = {
 
   async uploadSignature(userId: string, file: File): Promise<string> {
     const supabase = createClient();
-    const extension = file.name.split(".").pop() || "png";
+    const rawExt = file.name.split(".").pop()?.toLowerCase() || "png";
+    const extension = rawExt.replace(/[^a-z0-9]/g, "") || "png";
     const path = `${userId}/signature.${extension}`;
     const { error: uploadError } = await supabase.storage
       .from("signatures")
-      .upload(path, file, { upsert: true });
+      .upload(path, file, {
+        upsert: true,
+        contentType: file.type || undefined,
+      });
     if (uploadError) {
       throw toSupabaseApiError(uploadError, "No se pudo subir la imagen de la firma.");
     }
@@ -51,6 +55,30 @@ export const profilesService = {
     }
 
     return path;
+  },
+
+  async getSignatureSignedUrl(signaturePath: string): Promise<string | null> {
+    const supabase = createClient();
+    const { data, error } = await supabase.storage
+      .from("signatures")
+      .createSignedUrl(signaturePath, 3600);
+    if (error || !data?.signedUrl) {
+      return null;
+    }
+    return data.signedUrl;
+  },
+
+  async removeSignature(userId: string, signaturePath: string | null): Promise<void> {
+    const supabase = createClient();
+    if (signaturePath) {
+      await supabase.storage.from("signatures").remove([signaturePath]);
+    }
+    const { error } = await supabase
+      .from("professional_profiles")
+      .upsert({ id: userId, signature_path: null }, { onConflict: "id" });
+    if (error) {
+      throw toSupabaseApiError(error, "No se pudo quitar la firma del perfil.");
+    }
   },
 
   extractStyleExample(file: File): Promise<ExtractStyleExampleResponse> {

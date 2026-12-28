@@ -42,6 +42,7 @@ export function DashboardView({
     errorMessage,
     clearErrorMessage,
     addCreatedPatient,
+    updatePatient,
     confirmDeleteReport,
   } = useDashboardReports(userId, initialPatients, initialReports);
 
@@ -95,6 +96,7 @@ export function DashboardView({
           patients={patients}
           patientDniById={patientDniById}
           onPatientCreated={addCreatedPatient}
+          onPatientUpdated={updatePatient}
           onClose={() => setNewReportModalOpen(false)}
         />
       )}

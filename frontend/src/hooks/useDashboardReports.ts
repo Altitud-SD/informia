@@ -2,12 +2,13 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { reportsService } from "@/services/reportsService";
-import { mergeClinicsFromReports } from "@/utils/clinicDirectory";
+import { mergeClinicsFromReports, syncClinicsFromReports } from "@/utils/clinicDirectory";
 import { formatErrorMessage } from "@/utils/errorMessages";
+import { extractPatientDni } from "@/utils/patientDni";
 import type { Patient, Report, ReportStatus } from "@/types";
 
 export function useDashboardReports(
-  userId: string,
+  _userId: string,
   initialPatients: Patient[],
   initialReports: Report[]
 ) {
@@ -24,12 +25,29 @@ export function useDashboardReports(
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   useEffect(() => {
-    const merged = mergeClinicsFromReports(userId, reports);
-    setSavedClinicNames(merged.map((clinic) => clinic.name));
-  }, [userId, reports]);
+    let active = true;
+    const localMerged = mergeClinicsFromReports(reports);
+    setSavedClinicNames(localMerged.map((clinic) => clinic.name));
+
+    void syncClinicsFromReports(reports).then((synced) => {
+      if (active) {
+        setSavedClinicNames(synced.map((clinic) => clinic.name));
+      }
+    });
+
+    return () => {
+      active = false;
+    };
+  }, [reports]);
 
   const patientDniById = useMemo(() => {
     const map: Record<string, string> = {};
+    for (const patient of patients) {
+      const dniFromPatient = extractPatientDni(patient.notes);
+      if (dniFromPatient) {
+        map[patient.id] = dniFromPatient;
+      }
+    }
     for (const report of reports) {
       const dni = (report.clinical_perception?.patient_dni ?? "").trim();
       if (dni && report.patient_id && !map[report.patient_id]) {
@@ -37,7 +55,7 @@ export function useDashboardReports(
       }
     }
     return map;
-  }, [reports]);
+  }, [patients, reports]);
 
   const clinicOptions = useMemo(() => {
     const unique = new Set<string>(savedClinicNames);
@@ -84,6 +102,10 @@ export function useDashboardReports(
     setPatients((prev) => [...prev, patient]);
   }
 
+  function updatePatient(updated: Patient) {
+    setPatients((prev) => prev.map((item) => (item.id === updated.id ? updated : item)));
+  }
+
   async function confirmDeleteReport() {
     if (!reportPendingDelete) return;
     setDeletingReport(true);
@@ -119,6 +141,7 @@ export function useDashboardReports(
     errorMessage,
     clearErrorMessage: () => setErrorMessage(null),
     addCreatedPatient,
+    updatePatient,
     confirmDeleteReport,
   };
 }

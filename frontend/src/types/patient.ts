@@ -20,4 +20,5 @@ export interface CreatePatientInput {
   gender: Gender;
   school_name: string | null;
   education_level: string;
+  notes?: string | null;
 }

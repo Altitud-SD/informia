@@ -1,15 +1,18 @@
 "use client";
 
-import { createContext, useCallback, useMemo, useState } from "react";
+import { createContext, useCallback, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { DEFAULT_CLINICAL_PERCEPTION } from "@/constants/clinical";
 import { useTestCatalog } from "@/hooks/useTestCatalog";
+import { patientsService } from "@/services/patientsService";
 import { reportsService } from "@/services/reportsService";
 import { formatErrorMessage } from "@/utils/errorMessages";
 import { triggerBrowserDownload } from "@/utils/fileDownload";
-import { rememberClinic } from "@/utils/clinicDirectory";
+import { saveGeneralClinic } from "@/utils/clinicDirectory";
+import { extractPatientDni } from "@/utils/patientDni";
 import { getIncludeSignatureDataPreference } from "@/utils/profilePreferences";
 import type {
+  AnonymizedOverrides,
   ClinicalPerception,
   GeneratedSection,
   Patient,
@@ -56,7 +59,10 @@ export interface ReportWorkflowContextValue {
   saveAll: (showToast?: boolean) => Promise<boolean>;
   computeScores: () => Promise<void>;
   requestAiPreview: () => Promise<void>;
-  generateWithAI: (mode?: ReportGenerationMode) => Promise<void>;
+  generateWithAI: (
+    mode?: ReportGenerationMode,
+    anonymizedOverrides?: AnonymizedOverrides
+  ) => Promise<void>;
   regenerateSection: (sectionKey: string, instruction: string) => Promise<void>;
   exportDocx: () => Promise<void>;
   exportDocxAndDelete: () => Promise<void>;
@@ -110,16 +116,20 @@ export function ReportWorkflowProvider({
   const [regeneratingSectionKey, setRegeneratingSectionKey] = useState<string | null>(null);
   const [anonymizedPreview, setAnonymizedPreview] = useState<PreviewAnonymizedResponse | null>(null);
   const [feedback, setFeedback] = useState<WorkspaceFeedback | null>(null);
+  const editVersionRef = useRef(0);
+  const savedVersionRef = useRef(0);
 
   const clearFeedback = useCallback(() => setFeedback(null), []);
   const clearAnonymizedPreview = useCallback(() => setAnonymizedPreview(null), []);
 
   const updateReportField = useCallback(<K extends keyof Report>(field: K, value: Report[K]) => {
+    editVersionRef.current += 1;
     setReport((prev) => ({ ...prev, [field]: value }));
   }, []);
 
   const updatePerception = useCallback(
     <K extends keyof ClinicalPerception>(field: K, value: ClinicalPerception[K]) => {
+      editVersionRef.current += 1;
       setReport((prev) => ({
         ...prev,
         clinical_perception: {
@@ -132,6 +142,7 @@ export function ReportWorkflowProvider({
   );
 
   const toggleReferral = useCallback((item: string) => {
+    editVersionRef.current += 1;
     setReport((prev) => {
       const current = prev.clinical_perception.referrals;
       const next = current.includes(item)
@@ -148,6 +159,7 @@ export function ReportWorkflowProvider({
   }, []);
 
   const updateSection = useCallback((index: number, content: string) => {
+    editVersionRef.current += 1;
     setReport((prev) => {
       const sections: GeneratedSection[] = [...prev.generated_sections];
       sections[index] = { ...sections[index], content };
@@ -157,6 +169,11 @@ export function ReportWorkflowProvider({
 
   const saveAll = useCallback(
     async (showToast = true): Promise<boolean> => {
+      const versionToSave = editVersionRef.current;
+      if (!showToast && versionToSave === savedVersionRef.current) {
+        return true;
+      }
+
       setSaving(true);
       if (showToast) {
         setFeedback(null);
@@ -177,9 +194,16 @@ export function ReportWorkflowProvider({
           },
           testResults
         );
+        savedVersionRef.current = Math.max(savedVersionRef.current, versionToSave);
         const clinicName = report.clinical_perception.clinic_name?.trim() ?? "";
         if (clinicName) {
-          rememberClinic(userId, clinicName, report.clinical_perception.clinic_address ?? "");
+          void saveGeneralClinic(clinicName, report.clinical_perception.clinic_address ?? "");
+        }
+        const currentDni = (report.clinical_perception.patient_dni ?? "").trim();
+        if (currentDni && currentDni !== extractPatientDni(patient.notes)) {
+          void patientsService
+            .updatePatientDni(patient.id, currentDni, patient.notes)
+            .catch(() => undefined);
         }
         if (showToast) {
           setFeedback({ variant: "success", text: "Cambios guardados." });
@@ -223,6 +247,7 @@ export function ReportWorkflowProvider({
   );
 
   const updateTest = useCallback((updated: ReportTestResult) => {
+    editVersionRef.current += 1;
     setTestResults((prev) =>
       prev.map((item) => (item.id === updated.id ? updated : item))
     );
@@ -293,7 +318,10 @@ export function ReportWorkflowProvider({
   }, [report.id, saveAll]);
 
   const generateWithAI = useCallback(
-    async (mode: ReportGenerationMode = "ai_assisted") => {
+    async (
+      mode: ReportGenerationMode = "ai_assisted",
+      anonymizedOverrides?: AnonymizedOverrides
+    ) => {
       const saved = await saveAll(false);
       if (!saved) return;
 
@@ -306,7 +334,11 @@ export function ReportWorkflowProvider({
             : "Redactando el borrador del informe...",
       });
       try {
-        const data = await reportsService.generateReport(report.id, mode);
+        const data = await reportsService.generateReport(
+          report.id,
+          mode,
+          anonymizedOverrides
+        );
         setAnonymizedPreview(null);
         setReport((prev) => ({
           ...prev,
@@ -375,7 +407,10 @@ export function ReportWorkflowProvider({
         includeSignatureData
       );
       triggerBrowserDownload(exported.blob, exported.filename);
-      setFeedback({ variant: "success", text: "Word descargado correctamente." });
+      setFeedback({
+        variant: "success",
+        text: "Cambios guardados y Word descargado correctamente.",
+      });
     } catch (err) {
       setFeedback({
         variant: "error",

@@ -254,7 +254,7 @@ export function StepClinicalPerception() {
         <PrivacyPreviewModal
           preview={anonymizedPreview}
           generating={generating}
-          onConfirm={() => void generateWithAI("ai_assisted")}
+          onConfirm={(overrides) => void generateWithAI("ai_assisted", overrides)}
           onCancel={clearAnonymizedPreview}
         />
       )}

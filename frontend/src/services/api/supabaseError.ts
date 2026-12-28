@@ -17,6 +17,23 @@ function translateFriendlySupabaseMessage(rawMessage: string | undefined, fallba
   if (normalized.includes("password should be at least")) {
     return "La contraseña debe tener al menos 6 caracteres.";
   }
+  if (normalized.includes("different from the old password")) {
+    return "La nueva contraseña debe ser distinta a la anterior.";
+  }
+  if (normalized.includes("weak password")) {
+    return "Elegí una contraseña más segura (mínimo 6 caracteres).";
+  }
+  if (normalized.includes("only request this after")) {
+    return "Por seguridad, esperá unos segundos antes de solicitar otro correo.";
+  }
+  if (
+    normalized.includes("auth session missing") ||
+    normalized.includes("session_not_found") ||
+    normalized.includes("otp_expired") ||
+    normalized.includes("expired")
+  ) {
+    return "El enlace de recuperación es inválido o ya venció. Solicitá uno nuevo.";
+  }
   if (normalized.includes("rate limit") || normalized.includes("too many requests")) {
     return "Hiciste demasiados intentos seguidos. Esperá unos minutos y volvé a intentar.";
   }

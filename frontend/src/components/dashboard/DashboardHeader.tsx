@@ -7,9 +7,9 @@ export function DashboardHeader({ onCreateReport }: { onCreateReport: () => void
   return (
     <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
       <div>
-        <h1 className="text-2xl font-bold text-ink">Informes Psicopedagógicos</h1>
+        <h1 className="text-2xl font-bold text-ink">Informes</h1>
         <p className="mt-1 text-sm text-ink-muted">
-          Gestioná tus evaluaciones, completá baterías y generá borradores listos para imprimir.
+          Gestioná evaluaciones y evoluciones clínicas, y generá informes listos en Word.
         </p>
       </div>
       <Button onClick={onCreateReport} icon={<Plus className="h-4 w-4" aria-hidden="true" />}>

@@ -79,7 +79,12 @@ class TemplateReportBuilder:
         if perception.diagnostic_impression.strip() or perception.diagnostic_codes:
             dx_label = perception.diagnostic_impression.strip() or "Encuadre clínico"
             codes = f" ({', '.join(perception.diagnostic_codes)})" if perception.diagnostic_codes else ""
-            situation_lines.append(f"Diagnóstico / Encuadre clínico: {dx_label}{codes}.")
+            prefix = (
+                "Diagnóstico presuntivo:"
+                if perception.diagnosis_mode == DiagnosisMode.PRESUMPTIVE
+                else "Diagnóstico / Encuadre clínico:"
+            )
+            situation_lines.append(f"{prefix} {dx_label}{codes}.")
         if perception.current_situation.strip():
             situation_lines.append(perception.current_situation.strip())
         elif case.reason_for_consultation.strip():
@@ -91,7 +96,7 @@ class TemplateReportBuilder:
         sections.append(
             ReportSection(
                 key="informe_evolutivo",
-                title=ref_titles.get("informe_evolutivo", f"Informe evolutivo y situación actual{period_suffix}"),
+                title=ref_titles.get("informe_evolutivo", f"Situación actual{period_suffix}"),
                 content="\n\n".join(situation_lines),
             )
         )

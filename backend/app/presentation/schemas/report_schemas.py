@@ -2,8 +2,25 @@ from typing import Any, Literal
 from pydantic import BaseModel, Field
 
 
+class AnonymizedOverridesSchema(BaseModel):
+    reason_for_consultation: str | None = Field(default=None, max_length=20000)
+    attitude_during_eval: str | None = Field(default=None, max_length=20000)
+    clinical_hypotheses: str | None = Field(default=None, max_length=20000)
+    key_family_notes: str | None = Field(default=None, max_length=20000)
+    key_school_notes: str | None = Field(default=None, max_length=20000)
+    evaluation_period: str | None = Field(default=None, max_length=500)
+    target_period: str | None = Field(default=None, max_length=500)
+    current_situation: str | None = Field(default=None, max_length=20000)
+    progress_and_work_done: str | None = Field(default=None, max_length=20000)
+    next_stage_objectives: str | None = Field(default=None, max_length=20000)
+    school_articulation: str | None = Field(default=None, max_length=20000)
+    family_notifications: str | None = Field(default=None, max_length=20000)
+    general_recommendations: str | None = Field(default=None, max_length=20000)
+
+
 class GenerateReportRequestSchema(BaseModel):
     mode: Literal["ai_assisted", "template_from_references"] = "ai_assisted"
+    anonymized_overrides: AnonymizedOverridesSchema | None = None
 
 
 class RegenerateSectionRequestSchema(BaseModel):

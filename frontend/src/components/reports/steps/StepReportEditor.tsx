@@ -1,10 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { Download, RefreshCw, Save, ShieldCheck } from "lucide-react";
+import { Download, RefreshCw, Save } from "lucide-react";
+import { CustomHeaderPasteBox } from "@/components/reports/CustomHeaderPasteBox";
+import { AlertBanner } from "@/components/ui/AlertBanner";
 import { Button } from "@/components/ui/Button";
 import { CardArticle, CardSection } from "@/components/ui/Card";
-import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { VoiceInlineInput, VoicePlainTextArea } from "@/components/ui/VoiceDictationButton";
 import { REPORT_STATUS_OPTIONS } from "@/constants/clinical";
 import { useReportWorkspace } from "@/hooks/useReportWorkspace";
@@ -15,18 +16,15 @@ export function StepReportEditor() {
     report,
     saving,
     exporting,
-    exportingAndDeleting,
     regeneratingSectionKey,
     updateReportField,
     updateSection,
     regenerateSection,
     saveAll,
     exportDocx,
-    exportDocxAndDelete,
   } = useReportWorkspace();
 
   const [sectionPrompts, setSectionPrompts] = useState<Record<string, string>>({});
-  const [confirmCleanupOpen, setConfirmCleanupOpen] = useState(false);
 
   return (
     <section aria-labelledby="editor-heading" className="space-y-4">
@@ -53,40 +51,23 @@ export function StepReportEditor() {
           </select>
         </div>
 
-        <div className="flex flex-wrap gap-2">
-          <Button
-            variant="secondary"
-            size="sm"
-            loading={saving}
-            onClick={() => void saveAll(true)}
-            icon={<Save className="h-3.5 w-3.5" aria-hidden="true" />}
-          >
-            Guardar cambios
-          </Button>
-          <Button
-            size="sm"
-            loading={exporting}
-            onClick={() => void exportDocx()}
-            icon={<Download className="h-3.5 w-3.5" aria-hidden="true" />}
-          >
-            Descargar Word (.docx)
-          </Button>
-          <Button
-            variant="ghostDanger"
-            size="sm"
-            loading={exportingAndDeleting}
-            onClick={() => setConfirmCleanupOpen(true)}
-            icon={<ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />}
-          >
-            Descargar y borrar de la nube
-          </Button>
-        </div>
+        <Button
+          size="sm"
+          loading={exporting}
+          onClick={() => void exportDocx()}
+          icon={<Download className="h-3.5 w-3.5" aria-hidden="true" />}
+        >
+          {exporting ? "Exportando..." : "Descargar Word (.docx)"}
+        </Button>
       </CardSection>
 
-      <p className="no-print text-xs text-ink-muted">
-        Si regenerás alguna sección con una indicación puntual, evitá incluir nombres propios o datos
-        personales (usá roles genéricos como &quot;su madre&quot;, &quot;docente&quot;, &quot;neurólogo&quot;).
-      </p>
+      <CustomHeaderPasteBox />
+
+      <AlertBanner
+        variant="info"
+        className="no-print"
+        message="Si regenerás alguna sección con una indicación puntual, evitá incluir datos personales (usá roles genéricos o iniciales)."
+      />
 
       <ol className="space-y-4">
         {report.generated_sections.map((section, idx) => {
@@ -151,19 +132,25 @@ export function StepReportEditor() {
         })}
       </ol>
 
-      {confirmCleanupOpen && (
-        <ConfirmDialog
-          title="Descargar Word y eliminar de la nube"
-          description="Se va a descargar el archivo Word en tu computadora y enseguida se borrará este informe de la plataforma (los puntajes y textos clínicos dejarán de estar guardados en línea). ¿Querés continuar?"
-          confirmLabel="Descargar y eliminar"
-          loading={exportingAndDeleting}
-          onConfirm={() => {
-            setConfirmCleanupOpen(false);
-            void exportDocxAndDelete();
-          }}
-          onCancel={() => setConfirmCleanupOpen(false)}
-        />
-      )}
+      <footer className="no-print flex flex-wrap justify-end gap-2 pt-2">
+        <Button
+          variant="secondary"
+          size="lg"
+          loading={saving}
+          onClick={() => void saveAll(true)}
+          icon={<Save className="h-4 w-4" aria-hidden="true" />}
+        >
+          {saving ? "Guardando..." : "Guardar borrador"}
+        </Button>
+        <Button
+          size="lg"
+          loading={exporting}
+          onClick={() => void exportDocx()}
+          icon={<Download className="h-4 w-4" aria-hidden="true" />}
+        >
+          {exporting ? "Exportando..." : "Descargar Word (.docx)"}
+        </Button>
+      </footer>
     </section>
   );
 }

@@ -2,6 +2,7 @@ import { createClient } from "@/lib/supabase/client";
 import { apiClient } from "@/services/api/apiClient";
 import { toSupabaseApiError } from "@/services/api/supabaseError";
 import type {
+  AnonymizedOverrides,
   ComputeReportResponse,
   CreateReportInput,
   CreateTestResultInput,
@@ -132,11 +133,14 @@ export const reportsService = {
 
   generateReport(
     reportId: string,
-    mode: ReportGenerationMode = "ai_assisted"
+    mode: ReportGenerationMode = "ai_assisted",
+    anonymizedOverrides?: AnonymizedOverrides
   ): Promise<GenerateReportResponse> {
     return apiClient.requestJson<GenerateReportResponse>(`/reports/${reportId}/generate`, {
       method: "POST",
-      body: { mode },
+      body: anonymizedOverrides
+        ? { mode, anonymized_overrides: anonymizedOverrides }
+        : { mode },
     });
   },
 

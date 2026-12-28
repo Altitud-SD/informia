@@ -29,6 +29,7 @@ export interface ClinicalPerception {
   school_articulation?: string;
   family_notifications?: string;
   general_recommendations?: string;
+  custom_header_html?: string;
 }
 
 export interface GeneratedSection {
@@ -117,4 +118,22 @@ export interface PreviewAnonymizedResponse {
   school_articulation?: string;
   family_notifications?: string;
   general_recommendations?: string;
+  custom_header_html?: string;
+}
+
+export interface AnonymizedOverrides {
+  reason_for_consultation?: string;
+  attitude_during_eval?: string;
+  clinical_hypotheses?: string;
+  key_family_notes?: string;
+  key_school_notes?: string;
+  evaluation_period?: string;
+  target_period?: string;
+  current_situation?: string;
+  progress_and_work_done?: string;
+  next_stage_objectives?: string;
+  school_articulation?: string;
+  family_notifications?: string;
+  general_recommendations?: string;
+  custom_header_html?: string;
 }

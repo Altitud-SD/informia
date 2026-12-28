@@ -49,16 +49,33 @@ function getSpeechRecognitionConstructor(): SpeechRecognitionConstructor | null 
   return win.SpeechRecognition ?? win.webkitSpeechRecognition ?? null;
 }
 
-function appendTranscript(current: string, addition: string): string {
+function capitalizeSentenceStart(text: string, locale: string): string {
+  return text.replace(/^([\s"¿¡(\[]*)([\p{L}])/u, (_match, prefix: string, firstChar: string) => {
+    return `${prefix}${firstChar.toLocaleUpperCase(locale)}`;
+  });
+}
+
+function appendTranscript(
+  current: string,
+  addition: string,
+  forceCapitalize: boolean,
+  locale: string
+): string {
   const cleanedAddition = addition.trim();
   if (!cleanedAddition) {
     return current;
   }
+  const shouldCapitalize =
+    forceCapitalize || !current.trim() || /[.!?…\n]\s*$/.test(current);
+  const formattedAddition = shouldCapitalize
+    ? capitalizeSentenceStart(cleanedAddition, locale)
+    : cleanedAddition;
+
   if (!current.trim()) {
-    return cleanedAddition;
+    return formattedAddition;
   }
   const separator = /[\s\n]$/.test(current) ? "" : " ";
-  return `${current}${separator}${cleanedAddition}`;
+  return `${current}${separator}${formattedAddition}`;
 }
 
 function mapSpeechError(code: string): string {
@@ -94,6 +111,7 @@ export function useVoiceDictation({
   const recognitionRef = useRef<SpeechRecognitionInstance | null>(null);
   const valueRef = useRef(value);
   const onChangeTextRef = useRef(onChangeText);
+  const capitalizeNextChunkRef = useRef(false);
 
   useEffect(() => {
     valueRef.current = value;
@@ -164,6 +182,7 @@ export function useVoiceDictation({
 
     setErrorMessage(null);
     setInterimText("");
+    capitalizeNextChunkRef.current = true;
 
     const recognition = new RecognitionCtor();
     recognition.lang = lang;
@@ -187,7 +206,13 @@ export function useVoiceDictation({
       setInterimText(interimChunk.trim());
 
       if (finalChunk.trim() && onChangeTextRef.current) {
-        const nextValue = appendTranscript(valueRef.current, finalChunk);
+        const nextValue = appendTranscript(
+          valueRef.current,
+          finalChunk,
+          capitalizeNextChunkRef.current,
+          lang
+        );
+        capitalizeNextChunkRef.current = false;
         valueRef.current = nextValue;
         onChangeTextRef.current(nextValue);
       }

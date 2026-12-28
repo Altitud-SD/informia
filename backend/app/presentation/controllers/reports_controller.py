@@ -80,7 +80,17 @@ def generate_report(
     use_case: GenerateReportUseCase = Depends(get_generate_report_use_case),
 ) -> GenerateReportResponseSchema:
     raw_mode = body.mode if body else GenerationMode.AI_ASSISTED.value
-    result = use_case.execute(user, report_id, mode=GenerationMode(raw_mode))
+    overrides = (
+        body.anonymized_overrides.model_dump(exclude_none=True)
+        if body and body.anonymized_overrides
+        else None
+    )
+    result = use_case.execute(
+        user,
+        report_id,
+        mode=GenerationMode(raw_mode),
+        anonymized_overrides=overrides,
+    )
     return GenerateReportResponseSchema(
         age_at_evaluation=result.age_at_evaluation,
         sections=result.sections,

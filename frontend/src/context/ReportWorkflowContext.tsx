@@ -5,10 +5,16 @@ import { useRouter } from "next/navigation";
 import { DEFAULT_CLINICAL_PERCEPTION } from "@/constants/clinical";
 import { useTestCatalog } from "@/hooks/useTestCatalog";
 import { patientsService } from "@/services/patientsService";
+import { profilesService } from "@/services/profilesService";
 import { reportsService } from "@/services/reportsService";
 import { formatErrorMessage } from "@/utils/errorMessages";
 import { triggerBrowserDownload } from "@/utils/fileDownload";
 import { saveGeneralClinic } from "@/utils/clinicDirectory";
+import {
+  buildGoogleDocsReportPayload,
+  copyHtmlReportToClipboard,
+  fetchImageAsDataUrl,
+} from "@/utils/googleDocsClipboard";
 import { extractPatientDni } from "@/utils/patientDni";
 import { getIncludeSignatureDataPreference } from "@/utils/profilePreferences";
 import type {
@@ -39,6 +45,7 @@ export interface ReportWorkflowContextValue {
   previewingPrivacy: boolean;
   generating: boolean;
   exporting: boolean;
+  copyingForGoogleDocs: boolean;
   exportingAndDeleting: boolean;
   regeneratingSectionKey: string | null;
   anonymizedPreview: PreviewAnonymizedResponse | null;
@@ -65,6 +72,7 @@ export interface ReportWorkflowContextValue {
   ) => Promise<void>;
   regenerateSection: (sectionKey: string, instruction: string) => Promise<void>;
   exportDocx: () => Promise<void>;
+  copyForGoogleDocs: () => Promise<void>;
   exportDocxAndDelete: () => Promise<void>;
 }
 
@@ -112,6 +120,7 @@ export function ReportWorkflowProvider({
   const [previewingPrivacy, setPreviewingPrivacy] = useState(false);
   const [generating, setGenerating] = useState(false);
   const [exporting, setExporting] = useState(false);
+  const [copyingForGoogleDocs, setCopyingForGoogleDocs] = useState(false);
   const [exportingAndDeleting, setExportingAndDeleting] = useState(false);
   const [regeneratingSectionKey, setRegeneratingSectionKey] = useState<string | null>(null);
   const [anonymizedPreview, setAnonymizedPreview] = useState<PreviewAnonymizedResponse | null>(null);
@@ -421,6 +430,41 @@ export function ReportWorkflowProvider({
     }
   }, [patient.full_name, report.id, saveAll, userId]);
 
+  const copyForGoogleDocs = useCallback(async () => {
+    setCopyingForGoogleDocs(true);
+    try {
+      await saveAll(false);
+      const profile = await profilesService.getProfile(userId);
+      const includeSignatureData = getIncludeSignatureDataPreference(userId);
+      const signedSigUrl = profile?.signature_path
+        ? await profilesService.getSignatureSignedUrl(profile.signature_path)
+        : null;
+      const signatureImageUrl = await fetchImageAsDataUrl(signedSigUrl);
+
+      const payload = buildGoogleDocsReportPayload({
+        report,
+        patient,
+        testResults,
+        profile,
+        includeSignatureData,
+        signatureImageUrl,
+        getTemplateByCode: getByCode,
+      });
+      await copyHtmlReportToClipboard(payload);
+      setFeedback({
+        variant: "success",
+        text: "Informe copiado para Google Docs (con encabezado y formato). Abrí un documento y pegalo con Ctrl + V.",
+      });
+    } catch (err) {
+      setFeedback({
+        variant: "error",
+        text: formatErrorMessage(err, "No se pudo copiar el informe al portapapeles."),
+      });
+    } finally {
+      setCopyingForGoogleDocs(false);
+    }
+  }, [getByCode, patient, report, saveAll, testResults, userId]);
+
   const exportDocxAndDelete = useCallback(async () => {
     const saved = await saveAll(false);
     if (!saved) return;
@@ -463,6 +507,7 @@ export function ReportWorkflowProvider({
       previewingPrivacy,
       generating,
       exporting,
+      copyingForGoogleDocs,
       exportingAndDeleting,
       regeneratingSectionKey,
       anonymizedPreview,
@@ -483,6 +528,7 @@ export function ReportWorkflowProvider({
       generateWithAI,
       regenerateSection,
       exportDocx,
+      copyForGoogleDocs,
       exportDocxAndDelete,
     }),
     [
@@ -496,6 +542,7 @@ export function ReportWorkflowProvider({
       previewingPrivacy,
       generating,
       exporting,
+      copyingForGoogleDocs,
       exportingAndDeleting,
       regeneratingSectionKey,
       anonymizedPreview,
@@ -515,6 +562,7 @@ export function ReportWorkflowProvider({
       generateWithAI,
       regenerateSection,
       exportDocx,
+      copyForGoogleDocs,
       exportDocxAndDelete,
     ]
   );
